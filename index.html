@@ -42,7 +42,7 @@
             user-select: none;
         }
         .glass-header {
-            background: rgba(22, 28, 40, 0.85);
+            background: rgba(22, 28, 40, 0.88);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
         }
@@ -102,7 +102,7 @@
             <div class="space-y-1">
                 <span id="splashDate" class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Bugün</span>
                 <h1 class="text-2xl font-extrabold text-white">Yaşam Asistanı</h1>
-                <p id="splashSub" class="text-xs text-dark-subtext">Bulut & Yerel Hafıza Hazır</p>
+                <p class="text-xs text-dark-subtext">Bulut & Yerel Hafıza Hazır</p>
             </div>
             <div class="grid grid-cols-2 gap-2.5 text-left">
                 <div class="bg-dark-bg/70 p-3 rounded-2xl border border-dark-border">
@@ -148,79 +148,15 @@
         <main class="flex-1 px-5 pt-5 space-y-5">
 
             <!-- ========================================== -->
-            <!-- 1. SEKME: BUGÜN (KALORİ, SU, ALIŞKANLIK)   -->
+            <!-- 1. SEKME: BUGÜN (SU + GÜNLÜK HEDEFLER)     -->
             <!-- ========================================== -->
             <div id="tab-today" class="tab-content space-y-5">
                 
-                <!-- Kalori & Makro Kartı -->
-                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h2 class="text-sm font-bold text-white">Kalori & Makro Hedefi</h2>
-                            <p class="text-[11px] text-dark-subtext">Gününe göre hedef seç</p>
-                        </div>
-                        <div class="inline-flex rounded-full bg-dark-bg p-1 border border-dark-border">
-                            <button id="modeRest" onclick="setCalorieMode('rest')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all">Dinlenme (2550)</button>
-                            <button id="modeActive" onclick="setCalorieMode('active')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all bg-indigo-600 text-white">Aktif (3000)</button>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-dark-bg/70 rounded-2xl p-3.5 border border-dark-border">
-                            <div class="text-[10px] font-semibold text-dark-subtext uppercase">Toplam Kalori</div>
-                            <div class="flex items-baseline gap-1 mt-1">
-                                <span id="totalCalories" class="text-2xl font-extrabold text-white">0</span>
-                                <span id="targetCalories" class="text-xs text-dark-subtext">/ 3000</span>
-                            </div>
-                        </div>
-                        <div class="bg-dark-bg/70 rounded-2xl p-3.5 border border-dark-border flex flex-col justify-between">
-                            <div class="text-[10px] font-semibold text-dark-subtext uppercase">Hızlı Kayıt</div>
-                            <button onclick="openModal('foodModal')" class="w-full mt-1.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all">
-                                + Öğün Ekle
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Hızlı Hazır Öğünler -->
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="quickAddFood('Sabah Kahvaltı Tabağı', 650, 38, 42, 34)" class="glass-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold text-left flex justify-between items-center">
-                            <span>🍳 Kahvaltı Tabağı</span>
-                            <span class="text-indigo-400">650 kcal</span>
-                        </button>
-                        <button onclick="quickAddFood('Protein Shake (Yulaf+Süt+Muz)', 560, 44, 58, 15)" class="glass-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold text-left flex justify-between items-center">
-                            <span>🥤 Protein Shake</span>
-                            <span class="text-indigo-400">560 kcal</span>
-                        </button>
-                        <button onclick="quickAddFood('Tavuk Göğüs & Pilav', 780, 95, 65, 12)" class="glass-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold text-left flex justify-between items-center">
-                            <span>🍗 Tavuk & Pilav</span>
-                            <span class="text-indigo-400">780 kcal</span>
-                        </button>
-                        <button onclick="resetCalories()" class="py-2 px-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[11px] font-semibold text-center">
-                            ↺ Kaloriyi Sıfırla
-                        </button>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-dark-border/60">
-                        <div class="bg-dark-bg/50 rounded-xl p-2 text-center border border-dark-border/50">
-                            <div class="text-[10px] text-dark-subtext">Protein</div>
-                            <div id="macroProtein" class="text-xs font-bold text-white mt-0.5">0 / 160g</div>
-                        </div>
-                        <div class="bg-dark-bg/50 rounded-xl p-2 text-center border border-dark-border/50">
-                            <div class="text-[10px] text-dark-subtext">Karbonhidrat</div>
-                            <div id="macroCarbs" class="text-xs font-bold text-white mt-0.5">0 / 320g</div>
-                        </div>
-                        <div class="bg-dark-bg/50 rounded-xl p-2 text-center border border-dark-border/50">
-                            <div class="text-[10px] text-dark-subtext">Yağ</div>
-                            <div id="macroFat" class="text-xs font-bold text-white mt-0.5">0 / 80g</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Su Tüketimi Kartı -->
+                <!-- Su Tüketimi Kartı (-200 ml Eklendi) -->
                 <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3.5">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h2 class="text-sm font-bold text-white">Günlük Su Tüketimi</h2>
+                            <h2 class="text-sm font-bold text-white">💧 Günlük Su Tüketimi</h2>
                             <p class="text-[11px] text-dark-subtext">Hedef: 3.000 ml (3.0 L)</p>
                         </div>
                         <span id="waterProgressText" class="text-lg font-extrabold text-indigo-400">0 ml</span>
@@ -228,17 +164,22 @@
                     <div class="w-full bg-dark-bg h-3 rounded-full overflow-hidden p-0.5 border border-dark-border">
                         <div id="waterProgressBar" class="bg-gradient-to-r from-indigo-500 to-sky-400 h-full rounded-full transition-all duration-300 w-0"></div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2">
+                    <div class="grid grid-cols-4 gap-2">
+                        <button onclick="addWater(-200)" class="py-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-xs font-bold text-rose-300 active:scale-95 transition-all">-200 ml</button>
                         <button onclick="addWater(200)" class="glass-btn py-2.5 rounded-2xl text-xs font-bold text-white">+200 ml</button>
                         <button onclick="addWater(330)" class="glass-btn py-2.5 rounded-2xl text-xs font-bold text-white">+330 ml</button>
                         <button onclick="addWater(500)" class="glass-btn py-2.5 rounded-2xl text-xs font-bold text-white">+500 ml</button>
                     </div>
-                    <button onclick="resetWater()" class="w-full text-center text-[11px] text-dark-subtext hover:text-rose-400 font-semibold">Suyu Sıfırla</button>
+                    <button onclick="resetWater()" class="w-full text-center text-[11px] text-dark-subtext hover:text-rose-400 font-semibold">Suyu Tamamen Sıfırla</button>
                 </div>
 
-                <!-- Günlük Temel Alışkanlıklar -->
+                <!-- Günlük Takviye & Hedefler (Yeni Seçeneklerle) -->
                 <div class="glass-card rounded-3xl p-5 shadow-xl space-y-2.5">
-                    <h2 class="text-sm font-bold text-white mb-1">Günlük Takviye & Hedefler</h2>
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="text-sm font-bold text-white">🎯 Günlük Takviye & Hedefler</h2>
+                        <span id="dailyGoalsProgress" class="text-[11px] font-bold text-indigo-400">0 / 6</span>
+                    </div>
+
                     <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
                         <div class="flex items-center gap-3">
                             <input type="checkbox" id="habit-creatine" onchange="toggleHabit('creatine', this.checked)">
@@ -249,15 +190,60 @@
                         </div>
                         <span>💊</span>
                     </label>
+
                     <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
                         <div class="flex items-center gap-3">
                             <input type="checkbox" id="habit-protein" onchange="toggleHabit('protein', this.checked)">
                             <div>
-                                <div class="text-xs font-bold text-white">Günlük Protein Hedefi Tamam</div>
+                                <div class="text-xs font-bold text-white">Günlük Protein Hedefi</div>
                                 <div class="text-[11px] text-dark-subtext">En az 150-160g protein</div>
                             </div>
                         </div>
                         <span>🥩</span>
+                    </label>
+
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="habit-reading" onchange="toggleHabit('reading', this.checked)">
+                            <div>
+                                <div class="text-xs font-bold text-white">30 Sayfa Kitap Okuma</div>
+                                <div class="text-[11px] text-dark-subtext">Günlük okuma rutini</div>
+                            </div>
+                        </div>
+                        <span>📚</span>
+                    </label>
+
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="habit-dailycare" onchange="toggleHabit('dailycare', this.checked)">
+                            <div>
+                                <div class="text-xs font-bold text-white">Günlük Bakım</div>
+                                <div class="text-[11px] text-dark-subtext">Sabah ve akşam bakım rutini</div>
+                            </div>
+                        </div>
+                        <span>🧴</span>
+                    </label>
+
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="habit-watergoal" onchange="toggleHabit('watergoal', this.checked)">
+                            <div>
+                                <div class="text-xs font-bold text-white">Su Tüketimi Tamam (3.0 L)</div>
+                                <div class="text-[11px] text-dark-subtext">Günlük su hedefi yakalandı</div>
+                            </div>
+                        </div>
+                        <span>💧</span>
+                    </label>
+
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="habit-sport" onchange="toggleHabit('sport', this.checked)">
+                            <div>
+                                <div class="text-xs font-bold text-white">Spor / Antrenman</div>
+                                <div class="text-[11px] text-dark-subtext">Günün antrenmanı tamamlandı</div>
+                            </div>
+                        </div>
+                        <span>🏋️</span>
                     </label>
                 </div>
             </div>
@@ -267,42 +253,24 @@
             <!-- ========================================== -->
             <div id="tab-care" class="tab-content space-y-5 hidden">
                 
-                <!-- Sabah Cilt Bakımı -->
+                <!-- Sabah Bakımı (Sadeleştirildi: 1. Diş Fırçalama, 2. Pembe Tonik, 3. Güneş Kremi) -->
                 <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h2 class="text-sm font-bold text-white">☀️ Sabah Cilt Bakımı</h2>
-                            <p id="acidDayBadge" class="text-[11px] text-indigo-400 font-semibold">Pazartesi & Perşembe Glikolik Asit Günü</p>
-                        </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white">☀️ Sabah Bakımı</h2>
+                        <p id="acidDayBadge" class="text-[11px] text-indigo-400 font-semibold">Temel sabah rutini</p>
                     </div>
 
                     <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
                         <div>
-                            <div class="text-xs font-bold text-white">1. Yüz Yıkama Jeli</div>
-                            <div class="text-[11px] text-dark-subtext">Cildi arındır ve kurula</div>
+                            <div class="text-xs font-bold text-white">1. Diş Fırçalama</div>
+                            <div class="text-[11px] text-dark-subtext">Sabah ağız temizliği</div>
                         </div>
-                        <input type="checkbox" id="care-m-wash" onchange="toggleCare('m-wash', this.checked)">
-                    </label>
-
-                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-indigo-500/30 cursor-pointer">
-                        <div>
-                            <div class="text-xs font-bold text-indigo-300">2. Mavi Şeritli Glikolik Asit Tonik (Pzt/Perş)</div>
-                            <div class="text-[11px] text-dark-subtext">Sürdükten sonra 5 dk bekle (Tıraş günü sürme!)</div>
-                        </div>
-                        <input type="checkbox" id="care-m-glycolic" onchange="toggleCare('m-glycolic', this.checked)">
+                        <input type="checkbox" id="care-m-brush" onchange="toggleCare('m-brush', this.checked)">
                     </label>
 
                     <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
                         <div>
-                            <div class="text-xs font-bold text-white">3. Alpha Arbutin Leke Serumu</div>
-                            <div class="text-[11px] text-dark-subtext">Leke bölgelerine yedirilerek uygulanır</div>
-                        </div>
-                        <input type="checkbox" id="care-m-arbutin" onchange="toggleCare('m-arbutin', this.checked)">
-                    </label>
-
-                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
-                        <div>
-                            <div class="text-xs font-bold text-white">4. Pembe Şeritli Hyaluronik Asit Tonik</div>
+                            <div class="text-xs font-bold text-white">2. Pembe Şeritli Hyaluronik Asit Tonik</div>
                             <div class="text-[11px] text-dark-subtext">Cildi yatıştırma ve nem tutma</div>
                         </div>
                         <input type="checkbox" id="care-m-hyaluronic" onchange="toggleCare('m-hyaluronic', this.checked)">
@@ -310,14 +278,14 @@
 
                     <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
                         <div>
-                            <div class="text-xs font-bold text-white">5. Güneş Kremi (SPF 50+)</div>
+                            <div class="text-xs font-bold text-white">3. Güneş Kremi (SPF 50+)</div>
                             <div class="text-[11px] text-dark-subtext">Dışarı çıkmadan 15 dk önce</div>
                         </div>
                         <input type="checkbox" id="care-m-sunscreen" onchange="toggleCare('m-sunscreen', this.checked)">
                     </label>
                 </div>
 
-                <!-- Akşam Bakımı & Hijyen (Sadeleştirilmiş 5 Adım) -->
+                <!-- Akşam Bakımı & Hijyen (5 Adım) -->
                 <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3">
                     <div>
                         <h2 class="text-sm font-bold text-white">🌙 Akşam Bakımı & Hijyen (5 Adım)</h2>
@@ -353,7 +321,7 @@
                     </label>
                 </div>
 
-                <!-- Duş & Koltuk Altı Bakımı (3 Seçenek + Uyarı) -->
+                <!-- Duş & Koltuk Altı Bakımı -->
                 <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3.5">
                     <div>
                         <h2 class="text-sm font-bold text-white">🚿 Duş & Koltuk Altı Bakımı</h2>
@@ -369,658 +337,4 @@
                             <span class="text-lg">🧪</span>
                             <span>Tonik Sürdüm</span>
                         </button>
-                        <button id="btn-shower-stick" onclick="toggleShowerOption('stick')" class="py-3 px-2 rounded-2xl glass-btn text-xs font-bold flex flex-col items-center gap-1">
-                            <span class="text-lg">🧴</span>
-                            <span>Stick Sürdüm</span>
-                        </button>
-                    </div>
-
-                    <div id="shaveWarningBox" class="hidden p-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300 font-semibold">
-                        ⚠️ Bugün tıraş oldun! Tahriş olmaması için koltuk altına Glikolik Asit toniği sürme.
-                    </div>
-                </div>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- 3. SEKME: ANTRENMAN (CORE + AĞIRLIK)       -->
-            <!-- ========================================== -->
-            <div id="tab-exercises" class="tab-content space-y-5 hidden">
-                
-                <!-- Sabah Aç Karnına Core (Buraya Taşındı) -->
-                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h2 class="text-sm font-bold text-white">🌀 Sabah Aç Karnına Core</h2>
-                            <p class="text-[11px] text-dark-subtext">Vakum, Kegel ve Karın Aktivasyonu</p>
-                        </div>
-                        <label class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 cursor-pointer">
-                            <input type="checkbox" id="core-done-check" onchange="toggleHabit('vacuum', this.checked)">
-                            <span>Tamamlandı</span>
-                        </label>
-                    </div>
-
-                    <!-- Sayaçlar -->
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-dark-bg/70 p-3.5 rounded-2xl border border-dark-border text-center space-y-2">
-                            <div class="text-[11px] font-bold text-indigo-400">Stomach Vacuum</div>
-                            <div id="vacuumTimerDisplay" class="text-2xl font-extrabold text-white">00:20</div>
-                            <div class="flex justify-center gap-1.5">
-                                <button onclick="startVacuumTimer(20)" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-[11px] font-bold">20sn</button>
-                                <button onclick="startVacuumTimer(30)" class="px-2.5 py-1 rounded-lg bg-indigo-600/60 text-[11px] font-bold">30sn</button>
-                                <button onclick="resetVacuumTimer()" class="px-2 py-1 rounded-lg bg-dark-card text-[11px]">↺</button>
-                            </div>
-                        </div>
-
-                        <div class="bg-dark-bg/70 p-3.5 rounded-2xl border border-dark-border text-center space-y-2">
-                            <div class="text-[11px] font-bold text-emerald-400">Kegel Sayacı</div>
-                            <div id="kegelCountDisplay" class="text-2xl font-extrabold text-white">0 / 15</div>
-                            <div class="flex justify-center gap-1.5">
-                                <button onclick="incrementKegel()" class="px-3 py-1 rounded-lg bg-emerald-600 text-[11px] font-bold">+1 Sık</button>
-                                <button onclick="resetKegel()" class="px-2 py-1 rounded-lg bg-dark-card text-[11px]">↺</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2">
-                        <label class="flex items-center justify-between p-2.5 rounded-xl bg-dark-bg/60 border border-dark-border cursor-pointer">
-                            <span class="text-xs font-semibold">Plank (3 Set)</span>
-                            <input type="checkbox" id="core-plank" onchange="toggleCoreItem('plank', this.checked)">
-                        </label>
-                        <label class="flex items-center justify-between p-2.5 rounded-xl bg-dark-bg/60 border border-dark-border cursor-pointer">
-                            <span class="text-xs font-semibold">Karın Devresi</span>
-                            <input type="checkbox" id="core-abs" onchange="toggleCoreItem('abs', this.checked)">
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Ağırlık Günlüğü (Geri Yüklendi) -->
-                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h2 class="text-sm font-bold text-white">🏋️ Antrenman & Ağırlık Günlüğü</h2>
-                            <p class="text-[11px] text-dark-subtext">Hareketini seç, kilo ve tekrarını kaydet</p>
-                        </div>
-                        <button onclick="toggleWorkout('upper')" id="btn-workout-upper" class="px-3 py-1.5 rounded-xl glass-btn text-[11px] font-bold">
-                            💪 İdman Bitti
-                        </button>
-                    </div>
-
-                    <div class="space-y-2.5">
-                        <select id="exerciseSelect" onchange="showLastWeightForExercise()" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-indigo-500">
-                            <option value="Flat Barbell Bench Press">Flat Barbell Bench Press</option>
-                            <option value="Incline Barbell Bench Press">Incline Barbell Bench Press</option>
-                            <option value="Barbell Row">Barbell Row</option>
-                            <option value="Destekli Barfiks">Destekli Barfiks</option>
-                            <option value="Barbell Shoulder Press">Barbell Shoulder Press</option>
-                            <option value="Dumbbell Lateral Raise">Dumbbell Lateral Raise</option>
-                            <option value="Incline Dumbbell Curl">Incline Dumbbell Curl</option>
-                            <option value="Hanging Knee Raise + Crunch">Hanging Knee Raise + Crunch</option>
-                            <option value="Kardiyo (Koşu / Yürüyüş dk)">Kardiyo (Koşu / Yürüyüş dk)</option>
-                        </select>
-
-                        <div id="lastExerciseRecord" class="text-[11px] text-indigo-400 font-semibold px-1">
-                            Son kayıt: Henüz girilmedi
-                        </div>
-
-                        <div class="grid grid-cols-3 gap-2">
-                            <input type="number" id="exWeight" placeholder="Kilo (kg)" class="bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-                            <input type="number" id="exReps" placeholder="Tekrar" class="bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-                            <input type="number" id="exSets" placeholder="Set (3)" value="3" class="bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-                        </div>
-
-                        <button onclick="saveExerciseLog()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/20">
-                            + Set / Ağırlık Kaydet
-                        </button>
-                    </div>
-
-                    <!-- Bugün Yapılan Ağırlık Kayıtları -->
-                    <div class="space-y-1.5 pt-2 border-t border-dark-border">
-                        <div class="text-[11px] font-bold text-dark-subtext uppercase">Bugünkü Kayıtlar</div>
-                        <div id="todayWorkoutList" class="space-y-1.5 text-xs">
-                            <div class="text-dark-subtext opacity-60 text-[11px]">Bugün henüz set girilmedi.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- 4. SEKME: İSTATİSTİK & GEÇMİŞ              -->
-            <!-- ========================================== -->
-            <div id="tab-stats" class="tab-content space-y-5 hidden">
-                
-                <!-- Son 7 Gün Duş / Tıraş / Tonik / Stick Geçmişi -->
-                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3">
-                    <h2 class="text-sm font-bold text-white">📅 Son 7 Gün Duş & Koltuk Altı Geçmişi</h2>
-                    <div id="showerHistoryList" class="space-y-2 text-xs"></div>
-                </div>
-
-                <!-- İşlem Kayıtları -->
-                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-bold text-white">Canlı İşlem Geçmişi</h2>
-                        <button onclick="clearAllLogs()" class="text-[11px] text-rose-400 font-semibold">Temizle</button>
-                    </div>
-                    <div id="logsContainer" class="space-y-1.5 max-h-60 overflow-y-auto text-[11px] text-dark-subtext font-mono"></div>
-                </div>
-            </div>
-
-        </main>
-
-        <!-- ALT NAVİGASYON BAR -->
-        <nav class="glass-header fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto px-5 py-3 flex items-center justify-around border-t border-dark-border">
-            <button onclick="switchTab('today')" id="tabBtn-today" class="flex flex-col items-center gap-1 text-indigo-400 font-bold">
-                <span class="text-lg">🏠</span>
-                <span class="text-[11px]">Bugün</span>
-            </button>
-            <button onclick="switchTab('care')" id="tabBtn-care" class="flex flex-col items-center gap-1 text-dark-subtext">
-                <span class="text-lg">🧴</span>
-                <span class="text-[11px]">Bakım</span>
-            </button>
-            <button onclick="switchTab('exercises')" id="tabBtn-exercises" class="flex flex-col items-center gap-1 text-dark-subtext">
-                <span class="text-lg">🏋️</span>
-                <span class="text-[11px]">Antrenman</span>
-            </button>
-            <button onclick="switchTab('stats')" id="tabBtn-stats" class="flex flex-col items-center gap-1 text-dark-subtext">
-                <span class="text-lg">📊</span>
-                <span class="text-[11px]">Geçmiş</span>
-            </button>
-        </nav>
-    </div>
-
-    <!-- MANUEL ÖĞÜN EKLEME MODALI -->
-    <div id="foodModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="glass-card w-full max-w-sm rounded-3xl p-6 space-y-4">
-            <div class="flex items-center justify-between border-b border-dark-border pb-3">
-                <h3 class="text-sm font-bold text-white">Öğün & Makro Ekle</h3>
-                <button onclick="closeModal('foodModal')" class="text-dark-subtext hover:text-white">✕</button>
-            </div>
-            <div class="space-y-3">
-                <input type="text" id="foodName" placeholder="Besin Adı (Örn: 450g Tavuk + Pilav)" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white">
-                <div class="grid grid-cols-2 gap-2.5">
-                    <input type="number" id="foodCal" placeholder="Kalori (kcal)" class="bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white">
-                    <input type="number" id="foodProtein" placeholder="Protein (g)" class="bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white">
-                    <input type="number" id="foodCarbs" placeholder="Karbonhidrat (g)" class="bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white">
-                    <input type="number" id="foodFat" placeholder="Yağ (g)" class="bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white">
-                </div>
-                <button onclick="saveFoodEntry()" class="w-full py-3 bg-indigo-600 text-white text-xs font-bold rounded-xl">Kaydet</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyBoriLs8DZxVIjvLM1mr13R7GbizPATXR8",
-            authDomain: "asistans31.firebaseapp.com",
-            databaseURL: "https://asistans31-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "asistans31",
-            storageBucket: "asistans31.firebasestorage.app",
-            messagingSenderId: "402909846582",
-            appId: "1:402909846582:web:5acb05320a7ab713404c97",
-            measurementId: "G-WJVFXWJ1BQ"
-        };
-
-        let db = null;
-        try {
-            firebase.initializeApp(firebaseConfig);
-            db = firebase.database();
-        } catch (e) {
-            console.warn("Firebase başlatılamadı, yerel mod aktif.");
-        }
-
-        function getTodayKey() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-
-        const defaultState = {
-            mode: 'active',
-            calories: 0,
-            protein: 0,
-            carbs: 0,
-            fat: 0,
-            water: 0,
-            habits: { vacuum: false, creatine: false, protein: false },
-            core: { plank: false, abs: false, kegel: 0 },
-            care: {
-                'm-wash': false, 'm-glycolic': false, 'm-arbutin': false, 'm-hyaluronic': false, 'm-sunscreen': false,
-                'e-brush': false, 'e-floss': false, 'e-tongue': false, 'e-wash': false, 'e-sorbet': false
-            },
-            shower: { shave: false, toner: false, stick: false },
-            workouts: { upper: false },
-            workoutLogs: [],
-            logs: []
-        };
-
-        let state = JSON.parse(JSON.stringify(defaultState));
-        let allDaysHistory = {};
-        let exerciseRecords = {};
-
-        const TARGETS = {
-            rest: { cal: 2550, protein: 160, carbs: 260, fat: 75 },
-            active: { cal: 3000, protein: 160, carbs: 330, fat: 80 }
-        };
-
-        // BAŞLATMA (Sıfır Takılma)
-        function initApp() {
-            const todayKey = getTodayKey();
-            updateSplashInfo();
-
-            // 1. Önce yerel hafızadan anında yükle
-            const localToday = localStorage.getItem(`yasam_day_${todayKey}`);
-            if (localToday) {
-                try { state = { ...defaultState, ...JSON.parse(localToday) }; } catch (e) {}
-            }
-            const localHistory = localStorage.getItem('yasam_all_days');
-            if (localHistory) {
-                try { allDaysHistory = JSON.parse(localHistory); } catch (e) {}
-            }
-            const localEx = localStorage.getItem('yasam_ex_records');
-            if (localEx) {
-                try { exerciseRecords = JSON.parse(localEx); } catch (e) {}
-            }
-
-            renderAll();
-
-            // Otomatik geçiş seçiliyse giriş ekranını hemen kapat
-            if (localStorage.getItem('yasam_skip_splash') === 'true') {
-                document.getElementById('skipSplashCheck').checked = true;
-                enterApp();
-            }
-
-            // 2. Arka planda Firebase senkronizasyonu (ekranı kilitlemez)
-            if (db) {
-                setCloudBadge('Eşitleniyor...', 'amber');
-                db.ref('users/user_main').once('value').then(snap => {
-                    const val = snap.val();
-                    if (val) {
-                        if (val.days && val.days[todayKey]) {
-                            state = { ...defaultState, ...val.days[todayKey] };
-                            localStorage.setItem(`yasam_day_${todayKey}`, JSON.stringify(state));
-                        }
-                        if (val.days) {
-                            allDaysHistory = val.days;
-                            localStorage.setItem('yasam_all_days', JSON.stringify(allDaysHistory));
-                        }
-                        if (val.exerciseRecords) {
-                            exerciseRecords = val.exerciseRecords;
-                            localStorage.setItem('yasam_ex_records', JSON.stringify(exerciseRecords));
-                        }
-                        renderAll();
-                    }
-                    setCloudBadge('Bulut Aktif', 'emerald');
-                }).catch(() => {
-                    setCloudBadge('Yerel Kayıt', 'amber');
-                });
-            }
-        }
-
-        function setCloudBadge(text, color) {
-            const el = document.getElementById('cloudStatus');
-            document.getElementById('cloudText').innerText = text;
-            if (color === 'emerald') {
-                el.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
-            } else {
-                el.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
-            }
-        }
-
-        function saveState() {
-            const todayKey = getTodayKey();
-            allDaysHistory[todayKey] = state;
-            localStorage.setItem(`yasam_day_${todayKey}`, JSON.stringify(state));
-            localStorage.setItem('yasam_all_days', JSON.stringify(allDaysHistory));
-            localStorage.setItem('yasam_ex_records', JSON.stringify(exerciseRecords));
-
-            if (db) {
-                setCloudBadge('Kaydediliyor...', 'amber');
-                Promise.all([
-                    db.ref(`users/user_main/days/${todayKey}`).set(state),
-                    db.ref('users/user_main/exerciseRecords').set(exerciseRecords)
-                ]).then(() => {
-                    setCloudBadge('Bulut Aktif', 'emerald');
-                }).catch(() => {
-                    setCloudBadge('Yerel Kayıt', 'amber');
-                });
-            }
-        }
-
-        function logAction(msg) {
-            const time = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-            if (!state.logs) state.logs = [];
-            state.logs.unshift(`[${time}] ${msg}`);
-            if (state.logs.length > 40) state.logs.pop();
-        }
-
-        // SPLASH KONTROLLERİ
-        function updateSplashInfo() {
-            const now = new Date();
-            const daysTr = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-            const dayName = daysTr[now.getDay()];
-            document.getElementById('splashDate').innerText = `${now.toLocaleDateString('tr-TR')} • ${dayName}`;
-            const isAcidDay = (now.getDay() === 1 || now.getDay() === 4);
-            document.getElementById('splashAcidNote').innerText = isAcidDay ? "🧪 Glikolik Asit Günü" : "✨ Normal Bakım Günü";
-            document.getElementById('acidDayBadge').innerText = isAcidDay ? "🔥 Bugün Glikolik Asit Günü!" : "Pazartesi & Perşembe Glikolik Asit Günü";
-        }
-
-        function enterApp() {
-            const sp = document.getElementById('splashScreen');
-            sp.style.opacity = '0';
-            setTimeout(() => { sp.style.display = 'none'; }, 300);
-        }
-
-        function showSplashAgain() {
-            const sp = document.getElementById('splashScreen');
-            sp.style.display = 'flex';
-            setTimeout(() => { sp.style.opacity = '1'; }, 10);
-        }
-
-        function toggleSkipSplash(val) {
-            localStorage.setItem('yasam_skip_splash', val ? 'true' : 'false');
-        }
-
-        // KALORİ & SU
-        function setCalorieMode(mode) {
-            state.mode = mode;
-            logAction(`Hedef modu: ${mode === 'active' ? 'Aktif (3000)' : 'Dinlenme (2550)'}`);
-            renderAll();
-            saveState();
-        }
-
-        function quickAddFood(name, cal, p, c, f) {
-            state.calories += cal;
-            state.protein += p;
-            state.carbs += c;
-            state.fat += f;
-            logAction(`${name} (+${cal} kcal)`);
-            renderAll();
-            saveState();
-        }
-
-        function saveFoodEntry() {
-            const name = document.getElementById('foodName').value || 'Öğün';
-            const cal = parseInt(document.getElementById('foodCal').value) || 0;
-            const p = parseInt(document.getElementById('foodProtein').value) || 0;
-            const c = parseInt(document.getElementById('foodCarbs').value) || 0;
-            const f = parseInt(document.getElementById('foodFat').value) || 0;
-            if (cal === 0 && p === 0) return;
-            quickAddFood(name, cal, p, c, f);
-            document.getElementById('foodName').value = '';
-            document.getElementById('foodCal').value = '';
-            document.getElementById('foodProtein').value = '';
-            document.getElementById('foodCarbs').value = '';
-            document.getElementById('foodFat').value = '';
-            closeModal('foodModal');
-        }
-
-        function resetCalories() {
-            state.calories = 0; state.protein = 0; state.carbs = 0; state.fat = 0;
-            logAction('Kalori sıfırlandı');
-            renderAll();
-            saveState();
-        }
-
-        function addWater(ml) {
-            state.water += ml;
-            logAction(`+${ml} ml su içildi`);
-            renderAll();
-            saveState();
-        }
-
-        function resetWater() {
-            state.water = 0;
-            logAction('Su sıfırlandı');
-            renderAll();
-            saveState();
-        }
-
-        // ALIŞKANLIK & BAKIM & DUŞ
-        function toggleHabit(key, val) {
-            state.habits[key] = val;
-            logAction(`${key} ${val ? 'tamamlandı' : 'geri alındı'}`);
-            renderAll();
-            saveState();
-        }
-
-        function toggleCare(key, val) {
-            state.care[key] = val;
-            logAction(`Bakım: ${key} ${val ? '✓' : '✕'}`);
-            renderAll();
-            saveState();
-        }
-
-        function toggleShowerOption(opt) {
-            if (!state.shower) state.shower = { shave: false, toner: false, stick: false };
-            state.shower[opt] = !state.shower[opt];
-            const labels = { shave: 'Tıraş Oldum', toner: 'Tonik Sürdüm', stick: 'Stick Sürdüm' };
-            logAction(`Duş Sonrası: ${labels[opt]} (${state.shower[opt] ? 'Evet' : 'İptal'})`);
-            renderAll();
-            saveState();
-        }
-
-        // CORE SAYAÇLARI & AĞIRLIK GÜNLÜĞÜ
-        let vacuumInterval = null;
-        function startVacuumTimer(sec) {
-            clearInterval(vacuumInterval);
-            let remaining = sec;
-            document.getElementById('vacuumTimerDisplay').innerText = `00:${String(remaining).padStart(2, '0')}`;
-            vacuumInterval = setInterval(() => {
-                remaining--;
-                document.getElementById('vacuumTimerDisplay').innerText = `00:${String(remaining).padStart(2, '0')}`;
-                if (remaining <= 0) {
-                    clearInterval(vacuumInterval);
-                    document.getElementById('vacuumTimerDisplay').innerText = "BİTTİ!";
-                    state.habits.vacuum = true;
-                    logAction(`${sec}sn Stomach Vacuum tamamlandı`);
-                    renderAll();
-                    saveState();
-                }
-            }, 1000);
-        }
-
-        function resetVacuumTimer() {
-            clearInterval(vacuumInterval);
-            document.getElementById('vacuumTimerDisplay').innerText = "00:20";
-        }
-
-        function incrementKegel() {
-            if (!state.core) state.core = { plank: false, abs: false, kegel: 0 };
-            state.core.kegel = (state.core.kegel || 0) + 1;
-            renderAll();
-            saveState();
-        }
-
-        function resetKegel() {
-            if (!state.core) state.core = { plank: false, abs: false, kegel: 0 };
-            state.core.kegel = 0;
-            renderAll();
-            saveState();
-        }
-
-        function toggleCoreItem(key, val) {
-            if (!state.core) state.core = { plank: false, abs: false, kegel: 0 };
-            state.core[key] = val;
-            renderAll();
-            saveState();
-        }
-
-        function toggleWorkout(type) {
-            state.workouts[type] = !state.workouts[type];
-            logAction(`Üst vücut antrenmanı ${state.workouts[type] ? 'tamamlandı' : 'iptal edildi'}`);
-            renderAll();
-            saveState();
-        }
-
-        function saveExerciseLog() {
-            const name = document.getElementById('exerciseSelect').value;
-            const weight = document.getElementById('exWeight').value;
-            const reps = document.getElementById('exReps').value;
-            const sets = document.getElementById('exSets').value || '3';
-            if (!weight && !reps) return;
-
-            const entry = {
-                name,
-                weight: weight || '0',
-                reps: reps || '0',
-                sets,
-                date: getTodayKey()
-            };
-
-            if (!state.workoutLogs) state.workoutLogs = [];
-            state.workoutLogs.unshift(entry);
-            exerciseRecords[name] = entry;
-
-            document.getElementById('exWeight').value = '';
-            document.getElementById('exReps').value = '';
-
-            logAction(`${name}: ${entry.sets}×${entry.reps} (${entry.weight} kg)`);
-            renderAll();
-            saveState();
-        }
-
-        function showLastWeightForExercise() {
-            const name = document.getElementById('exerciseSelect').value;
-            const rec = exerciseRecords[name];
-            const el = document.getElementById('lastExerciseRecord');
-            if (rec) {
-                el.innerText = `Son kayıt (${rec.date}): ${rec.sets} set × ${rec.reps} tekrar @ ${rec.weight} kg`;
-            } else {
-                el.innerText = `Son kayıt: Henüz girilmedi`;
-            }
-        }
-
-        // EKRAN GÜNCELLEME
-        function renderAll() {
-            // Kalori & Mod
-            document.getElementById('modeRest').className = state.mode === 'rest'
-                ? "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-600 text-white"
-                : "px-2.5 py-1 rounded-full text-[11px] font-semibold text-dark-subtext";
-            document.getElementById('modeActive').className = state.mode === 'active'
-                ? "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-600 text-white"
-                : "px-2.5 py-1 rounded-full text-[11px] font-semibold text-dark-subtext";
-
-            const t = TARGETS[state.mode];
-            document.getElementById('totalCalories').innerText = state.calories;
-            document.getElementById('targetCalories').innerText = `/ ${t.cal}`;
-            document.getElementById('macroProtein').innerText = `${state.protein} / ${t.protein}g`;
-            document.getElementById('macroCarbs').innerText = `${state.carbs} / ${t.carbs}g`;
-            document.getElementById('macroFat').innerText = `${state.fat} / ${t.fat}g`;
-
-            // Su
-            const waterPct = Math.min(Math.round((state.water / 3000) * 100), 100);
-            document.getElementById('waterProgressText').innerText = `${state.water} ml`;
-            document.getElementById('waterProgressBar').style.width = `${waterPct}%`;
-
-            // Alışkanlıklar & Core
-            document.getElementById('habit-creatine').checked = !!state.habits.creatine;
-            document.getElementById('habit-protein').checked = !!state.habits.protein;
-            document.getElementById('core-done-check').checked = !!state.habits.vacuum;
-            document.getElementById('core-plank').checked = !!(state.core && state.core.plank);
-            document.getElementById('core-abs').checked = !!(state.core && state.core.abs);
-            document.getElementById('kegelCountDisplay').innerText = `${(state.core && state.core.kegel) || 0} / 15`;
-
-            // Bakım
-            Object.keys(defaultState.care).forEach(k => {
-                const el = document.getElementById(`care-${k}`);
-                if (el) el.checked = !!(state.care && state.care[k]);
-            });
-
-            // Duş Seçenekleri
-            const sh = state.shower || { shave: false, toner: false, stick: false };
-            document.getElementById('btn-shower-shave').className = `py-3 px-2 rounded-2xl text-xs font-bold flex flex-col items-center gap-1 ${sh.shave ? 'bg-rose-600 text-white border border-rose-400' : 'glass-btn'}`;
-            document.getElementById('btn-shower-toner').className = `py-3 px-2 rounded-2xl text-xs font-bold flex flex-col items-center gap-1 ${sh.toner ? 'bg-indigo-600 text-white border border-indigo-400' : 'glass-btn'}`;
-            document.getElementById('btn-shower-stick').className = `py-3 px-2 rounded-2xl text-xs font-bold flex flex-col items-center gap-1 ${sh.stick ? 'bg-emerald-600 text-white border border-emerald-400' : 'glass-btn'}`;
-            document.getElementById('shaveWarningBox').classList.toggle('hidden', !sh.shave);
-
-            // Antrenman
-            const btnUp = document.getElementById('btn-workout-upper');
-            btnUp.className = state.workouts.upper
-                ? "px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold"
-                : "px-3 py-1.5 rounded-xl glass-btn text-[11px] font-bold";
-
-            showLastWeightForExercise();
-
-            const wList = document.getElementById('todayWorkoutList');
-            if (state.workoutLogs && state.workoutLogs.length > 0) {
-                wList.innerHTML = state.workoutLogs.map(item => `
-                    <div class="flex justify-between items-center p-2.5 rounded-xl bg-dark-bg/70 border border-dark-border">
-                        <span class="font-semibold text-white">${item.name}</span>
-                        <span class="text-indigo-400 font-bold">${item.sets}×${item.reps} • ${item.weight} kg</span>
-                    </div>
-                `).join('');
-            } else {
-                wList.innerHTML = `<div class="text-dark-subtext opacity-60 text-[11px]">Bugün henüz set girilmedi.</div>`;
-            }
-
-            // Seri Hesaplama
-            const streakCount = Object.keys(allDaysHistory).length || (state.water > 0 || state.calories > 0 ? 1 : 0);
-            document.getElementById('activeStreak').innerText = `🔥 ${streakCount}`;
-            document.getElementById('splashStreak').innerText = `🔥 ${streakCount} Gün`;
-
-            // Geçmiş Tablosu
-            renderShowerHistory();
-            renderLogs();
-        }
-
-        function renderShowerHistory() {
-            const container = document.getElementById('showerHistoryList');
-            const keys = Object.keys(allDaysHistory).sort().reverse().slice(0, 7);
-            if (keys.length === 0) {
-                container.innerHTML = `<div class="text-dark-subtext opacity-60">Henüz geçmiş kaydı yok.</div>`;
-                return;
-            }
-            container.innerHTML = keys.map(k => {
-                const d = allDaysHistory[k];
-                const sh = (d && d.shower) || {};
-                const badges = [
-                    sh.shave ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">🪒 Tıraş</span>' : '',
-                    sh.toner ? '<span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">🧪 Tonik</span>' : '',
-                    sh.stick ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">🧴 Stick</span>' : ''
-                ].filter(Boolean).join(' ') || '<span class="text-dark-subtext opacity-50">Kayıt yok</span>';
-
-                return `
-                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-dark-bg/60 border border-dark-border">
-                        <span class="font-semibold text-white">${k}</span>
-                        <div class="flex gap-1">${badges}</div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderLogs() {
-            const c = document.getElementById('logsContainer');
-            if (!state.logs || state.logs.length === 0) {
-                c.innerHTML = `<div class="opacity-60">Henüz işlem kaydı yok.</div>`;
-                return;
-            }
-            c.innerHTML = state.logs.map(l => `<div class="py-1 border-b border-dark-border/40">${l}</div>`).join('');
-        }
-
-        function clearAllLogs() {
-            state.logs = [];
-            renderLogs();
-            saveState();
-        }
-
-        function switchTab(id) {
-            ['today', 'care', 'exercises', 'stats'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.add('hidden');
-                document.getElementById(`tabBtn-${t}`).className = "flex flex-col items-center gap-1 text-dark-subtext";
-            });
-            document.getElementById(`tab-${id}`).classList.remove('hidden');
-            document.getElementById(`tabBtn-${id}`).className = "flex flex-col items-center gap-1 text-indigo-400 font-bold";
-        }
-
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-            document.getElementById(id).classList.add('flex');
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-            document.getElementById(id).classList.remove('flex');
-        }
-
-        window.onload = initApp;
-    </script>
-</body>
-</html>
+                        <button id="btn-shower-stick" onclick="toggleShowerOption('stick')" class="py-3 px-2 rounded-2xl glass-btn text-xs font-bold flex flex-col items-center gap-
