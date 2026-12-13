@@ -1,1515 +1,1026 @@
 <!DOCTYPE html>
-<html lang="tr" class="dark">
+<html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Yaşam & Bakım Asistanı</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
-  <!-- Firebase Compat SDK (Asenkron yüklenir, arayüzü kesinlikle bekletmez) -->
-  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-  <style>
-    :root {
-      --bg-main: #0b1120;
-      --bg-card: #111827;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-    }
-    * {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      background-color: var(--bg-main);
-      color: #f8fafc;
-      overflow-x: hidden;
-    }
-    /* Glassmorphism Giriş Ekranı Efektleri */
-    .glass-panel {
-      background: rgba(17, 24, 39, 0.72);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
-    }
-    .ambient-orb-1 {
-      position: fixed;
-      top: -10%;
-      left: -15%;
-      width: 340px;
-      height: 340px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0) 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .ambient-orb-2 {
-      position: fixed;
-      bottom: -10%;
-      right: -15%;
-      width: 360px;
-      height: 360px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(6, 182, 212, 0.2) 0%, rgba(6, 182, 212, 0) 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-    /* Özel Scrollbar */
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0b1120;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    .tab-content {
-      animation: fadeIn 0.22s ease-out;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yaşam Asistanı</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0B0F17',
+                            card: '#161C28',
+                            hover: '#1E293B',
+                            border: '#26334D',
+                            text: '#F8FAFC',
+                            subtext: '#94A3B8'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0B0F17;
+            color: #F8FAFC;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .glass-header {
+            background: rgba(22, 28, 40, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .glass-card {
+            background: rgba(22, 28, 40, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid #26334D;
+        }
+        .glass-btn {
+            background: rgba(99, 102, 241, 0.14);
+            border: 1px solid rgba(99, 102, 241, 0.28);
+            transition: all 0.18s ease;
+        }
+        .glass-btn:active {
+            transform: scale(0.96);
+        }
+        input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            background: #0B0F17;
+            border: 2px solid #26334D;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        input[type="checkbox"]:checked {
+            background: #6366F1;
+            border-color: #6366F1;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+        }
+        input[type="checkbox"]:checked::after {
+            content: '✓';
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+        }
+    </style>
 </head>
-<body class="min-h-screen pb-24 selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="bg-dark-bg text-dark-text min-h-screen flex flex-col justify-between">
 
-  <!-- Arka Plan Işık Efektleri -->
-  <div class="ambient-orb-1"></div>
-  <div class="ambient-orb-2"></div>
-
-  <!-- ===================================================================== -->
-  <!-- 1. GLASSMORPHISM GİRİŞ EKRANI (0ms ANINDA AÇILIŞ)                      -->
-  <!-- ===================================================================== -->
-  <div id="welcomeScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0b1120]/95 backdrop-blur-xl transition-all duration-300">
-    <div class="glass-panel relative w-full max-w-md rounded-3xl p-6 sm:p-8 text-center z-10">
-      <!-- Üst Bulut Durum Rozeti -->
-      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-xs font-medium mb-6">
-        <span id="welcomeCloudDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        <span id="welcomeCloudText" class="text-slate-300">Bulut Bağlantısı Hazırlanıyor...</span>
-      </div>
-
-      <!-- İkon & Başlık -->
-      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/25">
-        <svg class="w-8 h-8 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-        </svg>
-      </div>
-
-      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-1">
-        Hoş Geldin, Ekrem
-      </h1>
-      <p id="welcomeDateSubtitle" class="text-sm text-slate-400 mb-6">
-        13 Aralık Pazar • Kişisel Performans & Bakım
-      </p>
-
-      <!-- Hızlı Özet Kartları -->
-      <div class="grid grid-cols-3 gap-2.5 mb-6 text-left">
-        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
-          <div class="text-[11px] text-slate-400 font-medium">Seri</div>
-          <div id="welcomeStreakVal" class="text-lg font-extrabold text-emerald-400 mt-0.5">1 Gün</div>
+    <!-- GİRİŞ (SPLASH) EKRANI -->
+    <div id="splashScreen" class="fixed inset-0 z-50 bg-dark-bg flex flex-col items-center justify-center p-6 transition-opacity duration-300">
+        <div class="w-full max-w-sm glass-card rounded-3xl p-7 text-center space-y-6 shadow-2xl border border-indigo-500/30">
+            <div class="relative flex items-center justify-center">
+                <div class="absolute w-20 h-20 bg-indigo-500/20 rounded-full blur-xl"></div>
+                <div class="relative w-16 h-16 rounded-2xl bg-indigo-500/15 border border-indigo-500/40 flex items-center justify-center text-3xl">
+                    ⚡
+                </div>
+            </div>
+            <div class="space-y-1">
+                <span id="splashDate" class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Bugün</span>
+                <h1 class="text-2xl font-extrabold text-white">Yaşam Asistanı</h1>
+                <p id="splashSub" class="text-xs text-dark-subtext">Bulut & Yerel Hafıza Hazır</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-left">
+                <div class="bg-dark-bg/70 p-3 rounded-2xl border border-dark-border">
+                    <div class="text-[10px] text-dark-subtext uppercase">Günlük Seri</div>
+                    <div id="splashStreak" class="text-sm font-bold text-amber-400 mt-0.5">🔥 0 Gün</div>
+                </div>
+                <div class="bg-dark-bg/70 p-3 rounded-2xl border border-dark-border">
+                    <div class="text-[10px] text-dark-subtext uppercase">Bakım Durumu</div>
+                    <div id="splashAcidNote" class="text-xs font-bold text-indigo-400 mt-0.5">Normal Gün</div>
+                </div>
+            </div>
+            <button onclick="enterApp()" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all active:scale-95">
+                Asistanı Başlat →
+            </button>
+            <label class="flex items-center justify-center gap-2 text-xs text-dark-subtext cursor-pointer">
+                <input type="checkbox" id="skipSplashCheck" onchange="toggleSkipSplash(this.checked)">
+                <span>Sonraki açılışlarda otomatik geç</span>
+            </label>
         </div>
-        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
-          <div class="text-[11px] text-slate-400 font-medium">Gün Modu</div>
-          <div id="welcomeModeVal" class="text-sm font-bold text-cyan-400 mt-1">Aktif Gün</div>
-        </div>
-        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
-          <div class="text-[11px] text-slate-400 font-medium">Cilt Protokolü</div>
-          <div id="welcomeSkinVal" class="text-xs font-bold text-amber-300 mt-1">Standart</div>
-        </div>
-      </div>
-
-      <!-- Giriş Butonu -->
-      <button onclick="enterApp()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 active:scale-[0.98] text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
-        <span>Asistanı Başlat</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-        </svg>
-      </button>
-
-      <!-- Otomatik Geçiş Seçeneği -->
-      <label class="mt-4 inline-flex items-center justify-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
-        <input type="checkbox" id="autoSkipWelcomeChk" onchange="toggleAutoSkipWelcome(this.checked)" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-0">
-        <span>Sonraki açılışlarda giriş ekranını otomatik geç</span>
-      </label>
     </div>
-  </div>
 
-  <!-- ===================================================================== -->
-  <!-- 2. ÜST SABİT BAŞLIK (HEADER)                                          -->
-  <!-- ===================================================================== -->
-  <header class="sticky top-0 z-30 bg-[#0b1120]/85 backdrop-blur-md border-b border-slate-800/80">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
-            Yaşam Asistanı
-          </span>
-          <span id="headerAcidBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-            🧪 Glikolik Asit Günü
-          </span>
-        </div>
-        <p id="headerDateText" class="text-xs text-slate-400 mt-0.5">Yükleniyor...</p>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <!-- Canlı Bulut Durum Göstergesi -->
-        <button onclick="forceCloudSync()" id="headerCloudBadge" title="Firebase Bulut Durumu" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-medium text-slate-300 hover:border-slate-700 transition">
-          <span id="headerCloudDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="headerCloudLabel" class="hidden sm:inline">Yerel Hazır</span>
-          <span id="headerCloudShort" class="sm:hidden">Bulut</span>
-        </button>
-
-        <!-- Giriş Ekranını Tekrar Aç -->
-        <button onclick="showWelcomeScreen()" title="Karşılama Ekranı" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- ===================================================================== -->
-  <!-- 3. ANA İÇERİK ALANI                                                   -->
-  <!-- ===================================================================== -->
-  <main class="relative z-10 max-w-3xl mx-auto px-4 pt-4 space-y-5">
-
-    <!-- ======================= TAB 1: GÜNLÜK & BAKIM ======================= -->
-    <section id="tab-bakim" class="tab-content space-y-5">
-
-      <!-- A. SABAH CORE & VAKUM / KEGEL SAYAÇLARI -->
-      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <span>🧘‍♂️ Sabah Aç Karnına Core</span>
-            </h2>
-            <p class="text-xs text-slate-400">Su ve kahvaltıdan önce bel & pelvik taban aktivasyonu</p>
-          </div>
-          <span id="coreProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">0/2</span>
-        </div>
-
-        <!-- Etkileşimli Zamanlayıcı Kartları -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <!-- Vakum Sayacı -->
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold text-cyan-400">Stomach Vakum (3 Set)</span>
-              <span id="vacSetBadge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">Set 1/3</span>
-            </div>
-            <div class="flex items-baseline justify-between my-2">
-              <div id="vacTimerDisplay" class="text-2xl font-extrabold text-white tabular-nums">00:20</div>
-              <div id="vacPhaseLabel" class="text-xs font-semibold text-slate-400">Tutma Süresi</div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="toggleTimer('vac')" id="vacStartBtn" class="flex-1 py-2 px-3 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition">
-                ▶ Başlat
-              </button>
-              <button onclick="resetTimer('vac')" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
-                ↺
-              </button>
-            </div>
-          </div>
-
-          <!-- Kegel Sayacı -->
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold text-emerald-400">Kegel Egzersizi (10 Tekrar)</span>
-              <span id="kegRepBadge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">1/10</span>
-            </div>
-            <div class="flex items-baseline justify-between my-2">
-              <div id="kegTimerDisplay" class="text-2xl font-extrabold text-white tabular-nums">00:05</div>
-              <div id="kegPhaseLabel" class="text-xs font-semibold text-slate-400">Sık & Tut</div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="toggleTimer('keg')" id="kegStartBtn" class="flex-1 py-2 px-3 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition">
-                ▶ Başlat
-              </button>
-              <button onclick="resetTimer('keg')" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
-                ↺
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Core Onay Kutuları -->
-        <div id="coreChecklist" class="space-y-2"></div>
-      </div>
-
-      <!-- B. SABAH CİLT BAKIMI (PAZARTESİ & PERŞEMBE GLİKOLİK ASİT OTOMATİK) -->
-      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg">
-        <div class="flex items-start justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <span>☀️ Sabah Cilt Bakımı</span>
-            </h2>
-            <p id="morningSkinSubtitle" class="text-xs text-slate-400 mt-0.5">Günlük koruma ve nem bariyeri</p>
-          </div>
-          <span id="morningProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-400">0/4</span>
-        </div>
-
-        <!-- Glikolik Asit 5 Dk Bekleme Sayacı (Sadece Pzt & Perş görünür) -->
-        <div id="glycolicWaitBox" class="hidden mb-3 p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-xs font-bold text-indigo-300">⏳ Glikolik Asit Bekleme Süresi</div>
-            <div class="text-[11px] text-indigo-200/70">Tonik sonrası Alpha Arbutin için 5 dk bekle</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="glycTimerDisplay" class="text-base font-extrabold text-white tabular-nums">05:00</span>
-            <button onclick="toggleTimer('glyc')" id="glycStartBtn" class="px-3 py-1.5 rounded-lg bg-indigo-500 text-white text-xs font-bold">
-              Başlat
-            </button>
-          </div>
-        </div>
-
-        <div id="morningChecklist" class="space-y-2"></div>
-      </div>
-
-      <!-- C. SADELEŞTİRİLMİŞ 5 ADIMLI AKŞAM RUTİNİ -->
-      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <span>🌙 Akşam Bakım & Hijyen</span>
-            </h2>
-            <p class="text-xs text-slate-400">Sadeleştirilmiş 5 adımlı gece rutini</p>
-          </div>
-          <span id="eveningProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300">0/5</span>
-        </div>
-
-        <div id="eveningChecklist" class="space-y-2"></div>
-      </div>
-
-      <!-- D. DUŞ & KOLTUK ALTI KARARMASI TAKİP MODÜLÜ (3 SEÇENEKLİ) -->
-      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg">
-        <div class="flex items-start justify-between gap-2 mb-3">
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-base font-bold text-white">🚿 Duş & Koltuk Altı Bakımı</h2>
-              <div id="showerActiveBadges" class="flex items-center gap-1.5 flex-wrap"></div>
-            </div>
-            <p class="text-xs text-slate-400 mt-0.5">Duş sonrası uyguladığın işlemi işaretle (Geçmişe kaydedilir)</p>
-          </div>
-          <button onclick="toggleUnderarmGuide()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 shrink-0">
-            💡 Protokol
-          </button>
-        </div>
-
-        <!-- Ana Duş Kutusu -->
-        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer hover:border-slate-700 transition mb-3">
-          <input type="checkbox" id="showerMainCheckbox" onchange="toggleShowerMain(this.checked)" class="w-5 h-5 rounded-md bg-slate-800 border-slate-600 text-emerald-500 focus:ring-0">
-          <div class="flex-1">
-            <div class="text-sm font-bold text-white">Duş & Vücut Hijyeni Tamamlandı</div>
-            <div class="text-xs text-slate-400">Duş sonrası bölgeyi nazikçe kurula</div>
-          </div>
-        </label>
-
-        <!-- 3 Seçenekli İşlem Hapları -->
-        <div class="grid grid-cols-3 gap-2 mb-2">
-          <button onclick="toggleShowerOption('tiras')" id="optBtn-tiras" class="py-2.5 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center justify-center gap-1 bg-slate-900 border-slate-800 text-slate-300">
-            <span class="text-base">🪒</span>
-            <span>Tıraş Oldum</span>
-          </button>
-          <button onclick="toggleShowerOption('tonik')" id="optBtn-tonik" class="py-2.5 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center justify-center gap-1 bg-slate-900 border-slate-800 text-slate-300">
-            <span class="text-base">🧪</span>
-            <span>Tonik / Bakım</span>
-          </button>
-          <button onclick="toggleShowerOption('stick')" id="optBtn-stick" class="py-2.5 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center justify-center gap-1 bg-slate-900 border-slate-800 text-slate-300">
-            <span class="text-base">🧴</span>
-            <span>Stick Sürdüm</span>
-          </button>
-        </div>
-
-        <!-- Tıraş Günü Uyarı Bandı -->
-        <div id="shaveWarningAlert" class="hidden mt-3 p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs font-semibold flex items-center gap-2">
-          <span class="text-base">⚠️</span>
-          <span>Tıraş günü koltuk altına glikolik asit sürme! Cildi dinlendir.</span>
-        </div>
-
-        <!-- Koltuk Altı Kararması Protokol Rehberi (Açılır/Kapanır) -->
-        <div id="underarmGuideBox" class="hidden mt-3 p-3.5 rounded-xl bg-slate-900/95 border border-amber-500/25 text-xs text-slate-300 space-y-2">
-          <div class="font-bold text-amber-300">Koltuk Altı Kararması Bakım Protokolü (Haftada 2 Gün: Pzt / Perş)</div>
-          <ol class="list-decimal list-inside space-y-1 text-slate-300">
-            <li>Duş sonrası koltuk altını havluyla <strong>tamamen</strong> kurula (nemli cilde asit sürülmez).</li>
-            <li><strong>Mavi Şeritli Glikolik Asit Toniği</strong> ile nazikçe sil ve <strong>5 dakika</strong> bekle.</li>
-            <li>Ardından <strong>Alpha Arbutin Leke Serumu</strong> uygula.</li>
-            <li>Son olarak <strong>Pembe Şeritli Hyaluronik Asit Toniği</strong> ile cildi yatıştır.</li>
-          </ol>
-          <p class="text-[11px] text-rose-300 font-medium pt-1">Not: Tıraş/ağda yapılan günlerde kesinlikle asit uygulama.</p>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ======================= TAB 2: BESLENME & SU ======================== -->
-    <section id="tab-beslenme" class="tab-content hidden space-y-5">
-
-      <!-- Gün Modu Seçici (Aktif Gün vs Dinlenme Günü) -->
-      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 shadow-lg">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-base font-bold text-white">🔥 Günlük Kalori & Makro Hedefi</h2>
-            <p class="text-xs text-slate-400">Antrenman durumuna göre hedefini seç</p>
-          </div>
-          <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
-            <button onclick="setDayMode('active')" id="modeBtn-active" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
-              🏃 Aktif (2950)
-            </button>
-            <button onclick="setDayMode('rest')" id="modeBtn-rest" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
-              🛋️ Dinlenme (2550)
-            </button>
-          </div>
-        </div>
-
-        <!-- Kalori İlerleme Çubuğu -->
-        <div class="mb-4">
-          <div class="flex justify-between text-xs font-bold mb-1.5">
-            <span class="text-slate-300">Toplam Kalori</span>
-            <span id="calProgressText" class="text-emerald-400">0 / 2950 kcal</span>
-          </div>
-          <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-            <div id="calProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <!-- 3 Makro Özeti (Protein, Karb, Yağ) -->
-        <div class="grid grid-cols-3 gap-2.5">
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-center">
-            <div class="text-[11px] text-slate-400">Protein</div>
-            <div id="macroProteinText" class="text-sm font-extrabold text-emerald-400 mt-0.5">0 / 165g</div>
-          </div>
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-center">
-            <div class="text-[11px] text-slate-400">Karbonhidrat</div>
-            <div id="macroCarbText" class="text-sm font-extrabold text-cyan-400 mt-0.5">0 / 320g</div>
-          </div>
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-center">
-            <div class="text-[11px] text-slate-400">Yağ</div>
-            <div id="macroFatText" class="text-sm font-extrabold text-amber-400 mt-0.5">0 / 85g</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Su Takibi (Hedef: 3.0 L) -->
-      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 shadow-lg">
-        <div class="flex items-center justify-between mb-2">
-          <div>
-            <h2 class="text-base font-bold text-white">💧 Günlük Su Tüketimi</h2>
-            <p class="text-xs text-slate-400">Hedef: 3.000 ml (3.0 Litre)</p>
-          </div>
-          <span id="waterTotalText" class="text-base font-extrabold text-cyan-400">0 ml</span>
-        </div>
-
-        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-800 mb-3">
-          <div id="waterProgressBar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300" style="width: 0%"></div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="addWater(250)" class="py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-bold transition">
-            +250 ml (Bardak)
-          </button>
-          <button onclick="addWater(500)" class="py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-bold transition">
-            +500 ml (Şişe)
-          </button>
-          <button onclick="addWater(-250)" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 text-xs font-semibold transition">
-            -250 ml Geri Al
-          </button>
-        </div>
-      </div>
-
-      <!-- Hızlı Öğün Ekleme & Özel Giriş -->
-      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 shadow-lg space-y-3">
-        <h2 class="text-base font-bold text-white">🍽️ Hızlı Öğün Ekle</h2>
+    <!-- ANA UYGULAMA -->
+    <div class="flex-1 flex flex-col max-w-md mx-auto w-full pb-24">
         
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="addPresetMeal('Sabah Kahvaltısı', 700, 36, 79, 25)" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left transition">
-            <div class="text-xs font-bold text-white">🍳 Sabah Kahvaltısı</div>
-            <div class="text-[11px] text-slate-400">700 kcal • 36g P</div>
-          </button>
-          <button onclick="addPresetMeal('Protein Shake (Yulaflı)', 573, 43, 68, 15)" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left transition">
-            <div class="text-xs font-bold text-white">🥤 Protein Shake</div>
-            <div class="text-[11px] text-slate-400">573 kcal • 43g P</div>
-          </button>
-          <button onclick="addPresetMeal('Tavuk But & Pilav', 1265, 92, 68, 65)" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left transition">
-            <div class="text-xs font-bold text-white">🍗 Tavuk & Pilav</div>
-            <div class="text-[11px] text-slate-400">1265 kcal • 92g P</div>
-          </button>
-          <button onclick="addPresetMeal('3 Haşlanmış Yumurta', 230, 19, 2, 16)" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left transition">
-            <div class="text-xs font-bold text-white">🥚 3 Yumurta</div>
-            <div class="text-[11px] text-slate-400">230 kcal • 19g P</div>
-          </button>
-        </div>
-
-        <!-- Manuel Öğün Formu -->
-        <form onsubmit="handleCustomMealSubmit(event)" class="pt-2 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-5 gap-2">
-          <input type="text" id="mealNameInput" placeholder="Öğün adı" required class="col-span-2 sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500">
-          <input type="number" id="mealCalInput" placeholder="Kalori" required min="1" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500">
-          <input type="number" id="mealProInput" placeholder="Protein (g)" min="0" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500">
-          <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
-            + Ekle
-          </button>
-        </form>
-
-        <!-- Bugünün Öğün Listesi -->
-        <div id="todayMealsList" class="space-y-2 pt-2"></div>
-      </div>
-
-    </section>
-
-    <!-- ======================= TAB 3: ANTRENMAN ============================ -->
-    <section id="tab-antrenman" class="tab-content hidden space-y-5">
-
-      <!-- Set Arası Dinlenme Sayacı -->
-      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 shadow-lg flex items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-bold text-emerald-400">⏱️ Set Arası Dinlenme Sayacı</div>
-          <div class="text-[11px] text-slate-400">Ağırlık setleri ve karın turları arası</div>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="restTimerDisplay" class="text-xl font-extrabold text-white tabular-nums mr-1">01:00</span>
-          <button onclick="startRestTimer(60)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300">60s</button>
-          <button onclick="startRestTimer(90)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300">90s</button>
-          <button onclick="stopRestTimer()" class="px-2 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">■</button>
-        </div>
-      </div>
-
-      <!-- Hareket & Ağırlık Takibi -->
-      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-base font-bold text-white">🏋️ Antrenman & Ağırlık Günlüğü</h2>
-            <p class="text-xs text-slate-400">Son kaldırdığın kg × tekrar otomatik hatırlanır</p>
-          </div>
-        </div>
-
-        <!-- Yeni Hareket Ekleme -->
-        <form onsubmit="addNewExercise(event)" class="flex gap-2">
-          <input type="text" id="newExerciseName" placeholder="Yeni hareket adı (örn: Dumbbell Fly)" required class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500">
-          <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-bold border border-slate-700">
-            + Hareket
-          </button>
-        </form>
-
-        <!-- Hareket Kartları -->
-        <div id="exerciseListContainer" class="space-y-2.5"></div>
-      </div>
-
-    </section>
-
-    <!-- ======================= TAB 4: İSTATİSTİK & BULUT =================== -->
-    <section id="tab-istatistik" class="tab-content hidden space-y-5">
-
-      <!-- Son 7 Günlük Performans & Duş Geçmişi -->
-      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-bold text-white">📅 Son 7 Günlük Geçmiş & Duş Kaydı</h2>
-            <p class="text-xs text-slate-400">Günlük rutin, kalori ve duş sonrası işlem geçmişin</p>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400">
-                <th class="py-2.5 pr-2 font-semibold">Tarih</th>
-                <th class="py-2.5 px-2 font-semibold">Kalori / Su</th>
-                <th class="py-2.5 px-2 font-semibold">Bakım</th>
-                <th class="py-2.5 pl-2 font-semibold">Duş Sonrası</th>
-              </tr>
-            </thead>
-            <tbody id="historyTableBody" class="divide-y divide-slate-800/70"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Firebase Bulut & JSON Yedekleme Merkezi -->
-      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-base font-bold text-white">☁️ Bulut Senkronizasyon & Yedek</h2>
-            <p class="text-xs text-slate-400">Firebase Realtime Database (europe-west1)</p>
-          </div>
-          <span id="settingsCloudPill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400">
-            Aktif
-          </span>
-        </div>
-
-        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 space-y-1">
-          <div class="flex justify-between">
-            <span class="text-slate-400">Veritabanı Kimliği:</span>
-            <span class="font-mono text-cyan-400">asistans31</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Son Bulut Eşitleme:</span>
-            <span id="lastSyncTimeText" class="font-semibold text-white">Henüz yapılmadı</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button onclick="forceCloudSync()" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
-            🔄 Şimdi Buluta Eşitle
-          </button>
-          <button onclick="exportJsonBackup()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition">
-            📥 JSON Yedek İndir
-          </button>
-          <label class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition text-center cursor-pointer">
-            📤 Yedekten Yükle
-            <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden">
-          </label>
-        </div>
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- 4. ALT NAVİGASYON BARI (MOBİL UYUMLU)                                 -->
-  <!-- ===================================================================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0b1120]/95 backdrop-blur-lg border-t border-slate-800/90">
-    <div class="max-w-3xl mx-auto grid grid-cols-4 px-2 py-1.5">
-      <button onclick="switchTab('bakim')" id="nav-bakim" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400">
-        <span class="text-lg">🧴</span>
-        <span class="text-[11px] font-bold mt-0.5">Bakım</span>
-      </button>
-      <button onclick="switchTab('beslenme')" id="nav-beslenme" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200">
-        <span class="text-lg">🥗</span>
-        <span class="text-[11px] font-semibold mt-0.5">Beslenme</span>
-      </button>
-      <button onclick="switchTab('antrenman')" id="nav-antrenman" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200">
-        <span class="text-lg">💪</span>
-        <span class="text-[11px] font-semibold mt-0.5">Antrenman</span>
-      </button>
-      <button onclick="switchTab('istatistik')" id="nav-istatistik" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200">
-        <span class="text-lg">📊</span>
-        <span class="text-[11px] font-semibold mt-0.5">Geçmiş</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Bildirim Toast Kutusu -->
-  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
-
-  <!-- ===================================================================== -->
-  <!-- 5. UYGULAMA & FIREBASE SENKRONİZASYON MOTORU                          -->
-  <!-- ===================================================================== -->
-  <script>
-    // 1. Kullanıcının Firebase Yapılandırması
-    const firebaseConfig = {
-      apiKey: "AIzaSyBoriLs8DZxVIjvLM1mr13R7GbizPATXR8",
-      authDomain: "asistans31.firebaseapp.com",
-      databaseURL: "https://asistans31-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "asistans31",
-      storageBucket: "asistans31.firebasestorage.app",
-      messagingSenderId: "402909846582",
-      appId: "1:402909846582:web:5acb05320a7ab713404c97",
-      measurementId: "G-WJVFXWJ1BQ"
-    };
-
-    const STORAGE_KEY = 'asistans_v3_data';
-    const CLOUD_PATH = 'users/ekrem_asistans_data';
-    let dbRef = null;
-    let cloudSyncTimeout = null;
-    let isCloudConnected = false;
-
-    // Tarih Yardımcıları
-    function getTodayKey(offsetDays = 0) {
-      const d = new Date();
-      d.setDate(d.getDate() + offsetDays);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    function formatTurkishDate(dateObj = new Date()) {
-      const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-      const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-      return `${dateObj.getDate()} ${months[dateObj.getMonth()]} ${days[dateObj.getDay()]}`;
-    }
-
-    function isAcidDay(dateObj = new Date()) {
-      const day = dateObj.getDay(); // 1 = Pazartesi, 4 = Perşembe
-      return day === 1 || day === 4;
-    }
-
-    // Varsayılan Egzersiz Listesi
-    const DEFAULT_EXERCISES = [
-      { id: 'ex1', name: 'Flat Barbell Bench Press', lastWeight: '30 kg', lastReps: '20 tekrar' },
-      { id: 'ex2', name: 'Barbell Row', lastWeight: '25 kg', lastReps: '12 tekrar' },
-      { id: 'ex3', name: 'Incline Barbell Bench Press', lastWeight: '25 kg', lastReps: '12 tekrar' },
-      { id: 'ex4', name: 'Destekli Barfiks', lastWeight: 'Vücut Ağırlığı', lastReps: '8 tekrar' },
-      { id: 'ex5', name: 'Barbell Shoulder Press', lastWeight: '20 kg', lastReps: '10 tekrar' },
-      { id: 'ex6', name: 'Dumbbell Lateral Raise', lastWeight: '5 kg', lastReps: '15 tekrar' },
-      { id: 'ex7', name: 'Incline Dumbbell Curl', lastWeight: '7.5 kg', lastReps: '12 tekrar' },
-      { id: 'ex8', name: 'Karın Devresi (3 Set)', lastWeight: '246 Tekrar', lastReps: '+2d 15s Plank' },
-      { id: 'ex9', name: 'Kardiyo (Yürüyüş / Koşu)', lastWeight: '40 Dk', lastReps: 'Zone 2 Tempo' }
-    ];
-
-    // Varsayılan Günlük Veri Yapısı
-    function createEmptyDayRecord() {
-      return {
-        mode: 'active',
-        core: { vakum: false, kegel: false },
-        morning: {},
-        evening: {},
-        shower: { done: false, options: [] },
-        waterMl: 0,
-        meals: [],
-        workoutLogs: []
-      };
-    }
-
-    // Ana Uygulama Durumu (State)
-    let appState = {
-      updatedAt: 0,
-      autoSkipWelcome: false,
-      exercises: JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
-      days: {}
-    };
-
-    // LocalStorage'dan Anında Oku (0ms)
-    function loadFromLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            appState = {
-              ...appState,
-              ...parsed,
-              exercises: Array.isArray(parsed.exercises) && parsed.exercises.length ? parsed.exercises : appState.exercises,
-              days: parsed.days || {}
-            };
-          }
-        }
-      } catch (e) {
-        console.warn('Yerel veri okuma hatası:', e);
-      }
-      const todayKey = getTodayKey();
-      if (!appState.days[todayKey]) {
-        appState.days[todayKey] = createEmptyDayRecord();
-      }
-    }
-
-    // Veriyi Kaydet (Hem LocalStorage hem Debounced Firebase Bulut)
-    function saveState(skipCloud = false) {
-      appState.updatedAt = Date.now();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        console.warn('LocalStorage yazma hatası:', e);
-      }
-      if (!skipCloud) {
-        scheduleCloudSave();
-      }
-    }
-
-    function scheduleCloudSave() {
-      updateCloudUI('syncing', 'Kaydediliyor...');
-      clearTimeout(cloudSyncTimeout);
-      cloudSyncTimeout = setTimeout(() => {
-        pushToFirebase();
-      }, 500);
-    }
-
-    function pushToFirebase() {
-      if (!dbRef) return;
-      dbRef.set(appState)
-        .then(() => {
-          isCloudConnected = true;
-          const timeStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-          updateCloudUI('synced', `Bulutta (${timeStr})`);
-          const syncEl = document.getElementById('lastSyncTimeText');
-          if (syncEl) syncEl.textContent = `Bugün ${timeStr}`;
-        })
-        .catch((err) => {
-          console.warn('Firebase yazma hatası:', err);
-          updateCloudUI('offline', 'Çevrimdışı Kayıt');
-        });
-    }
-
-    function forceCloudSync() {
-      if (!dbRef) {
-        initFirebase();
-        showToast('Firebase bağlantısı başlatılıyor...');
-        return;
-      }
-      pushToFirebase();
-      showToast('☁️ Veriler Firebase bulutuna eşitlendi!');
-    }
-
-    function updateCloudUI(status, text) {
-      const wDot = document.getElementById('welcomeCloudDot');
-      const wText = document.getElementById('welcomeCloudText');
-      const hDot = document.getElementById('headerCloudDot');
-      const hLabel = document.getElementById('headerCloudLabel');
-      const sPill = document.getElementById('settingsCloudPill');
-
-      let colorClass = 'bg-amber-400';
-      if (status === 'synced') colorClass = 'bg-emerald-400';
-      if (status === 'syncing') colorClass = 'bg-cyan-400 animate-ping';
-      if (status === 'offline') colorClass = 'bg-rose-400';
-
-      if (wDot) wDot.className = `w-2 h-2 rounded-full ${colorClass}`;
-      if (wText) wText.textContent = status === 'synced' ? '🟢 Bulut Senkronize & Hazır' : text;
-      if (hDot) hDot.className = `w-2 h-2 rounded-full ${colorClass}`;
-      if (hLabel) hLabel.textContent = text;
-      if (sPill) sPill.textContent = text;
-    }
-
-    // Firebase SDK Hazır Olduğunda Başlat (Asenkron)
-    function initFirebase() {
-      if (typeof firebase === 'undefined') {
-        setTimeout(initFirebase, 400);
-        return;
-      }
-      try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
-        dbRef = firebase.database().ref(CLOUD_PATH);
-
-        // Bağlantı durumunu izle
-        firebase.database().ref('.info/connected').on('value', (snap) => {
-          if (snap.val() === true) {
-            isCloudConnected = true;
-            updateCloudUI('synced', 'Bulut Bağlı');
-          } else {
-            updateCloudUI('offline', 'Yerel Mod');
-          }
-        });
-
-        // Buluttaki mevcut veriyi çek ve yerel veriyle karşılaştır
-        dbRef.once('value').then((snapshot) => {
-          const cloudData = snapshot.val();
-          if (cloudData && typeof cloudData === 'object') {
-            const localUpdated = appState.updatedAt || 0;
-            const cloudUpdated = cloudData.updatedAt || 0;
-
-            // Eğer buluttaki veri daha yeniyse veya yerel hafıza boşsa buluttan geri yükle
-            if (cloudUpdated > localUpdated || Object.keys(appState.days).length <= 1 && !hasAnyTodayActivity()) {
-              appState = {
-                ...appState,
-                ...cloudData,
-                exercises: Array.isArray(cloudData.exercises) && cloudData.exercises.length ? cloudData.exercises : appState.exercises,
-                days: cloudData.days || {}
-              };
-              const todayKey = getTodayKey();
-              if (!appState.days[todayKey]) {
-                appState.days[todayKey] = createEmptyDayRecord();
-              }
-              saveState(true);
-              renderAll();
-              updateCloudUI('synced', 'Buluttan Yüklendi');
-            } else if (localUpdated > cloudUpdated) {
-              pushToFirebase();
-            } else {
-              updateCloudUI('synced', 'Bulut Senkronize');
-            }
-          } else {
-            // Bulut henüz boşsa ilk veriyi gönder
-            pushToFirebase();
-          }
-        }).catch((err) => {
-          console.warn('Bulut okuma hatası:', err);
-          updateCloudUI('offline', 'Yerel Mod');
-        });
-      } catch (e) {
-        console.warn('Firebase başlatma hatası:', e);
-      }
-    }
-
-    function hasAnyTodayActivity() {
-      const t = getTodayRecord();
-      return t.waterMl > 0 || t.meals.length > 0 || t.shower.done || t.shower.options.length > 0 || Object.values(t.morning).some(Boolean) || Object.values(t.evening).some(Boolean);
-    }
-
-    function getTodayRecord() {
-      const key = getTodayKey();
-      if (!appState.days[key]) {
-        appState.days[key] = createEmptyDayRecord();
-      }
-      return appState.days[key];
-    }
-
-    // ===================================================================== -->
-    // GİRİŞ EKRANI KONTROLÜ
-    // ===================================================================== -->
-    function enterApp() {
-      const ws = document.getElementById('welcomeScreen');
-      ws.style.opacity = '0';
-      ws.style.pointerEvents = 'none';
-      setTimeout(() => {
-        ws.classList.add('hidden');
-      }, 280);
-    }
-
-    function showWelcomeScreen() {
-      const ws = document.getElementById('welcomeScreen');
-      ws.classList.remove('hidden');
-      ws.style.pointerEvents = 'auto';
-      requestAnimationFrame(() => {
-        ws.style.opacity = '1';
-      });
-    }
-
-    function toggleAutoSkipWelcome(checked) {
-      appState.autoSkipWelcome = checked;
-      saveState();
-    }
-
-    // ===================================================================== -->
-    // RUTİN LİSTELERİ VE BAKIM İŞLEMLERİ
-    // ===================================================================== -->
-    const MORNING_ITEMS_ACID = [
-      { id: 'm_wash', title: 'Yüz Yıkama Jeli', desc: 'Cildi arındır ve havluyla tamamen kurula' },
-      { id: 'm_glycolic', title: 'Mavi Şeritli Glikolik Asit Toniği', desc: 'Kuru cilde uygula ve 5 dakika bekle' },
-      { id: 'm_arbutin', title: 'Alpha Arbutin Leke Serumu', desc: 'Tonik kuruduktan sonra leke karşıtı serum' },
-      { id: 'm_hyaluronic', title: 'Pembe Şeritli Hyaluronik Asit Toniği', desc: 'Cildi derinlemesine nemlendir ve yatıştır' },
-      { id: 'm_spf', title: 'Güneş Kremi (SPF 50+)', desc: 'Asit günlerinde kesinlikle atlama!' }
-    ];
-
-    const MORNING_ITEMS_NORMAL = [
-      { id: 'm_wash', title: 'Su / Hafif Yüz Temizliği', desc: 'Gece biriken yağı nazikçe arındır' },
-      { id: 'm_arbutin', title: 'Alpha Arbutin Leke Serumu', desc: 'Ton eşitleyici sabah bakımı' },
-      { id: 'm_hyaluronic', title: 'Pembe Şeritli Hyaluronik Asit Toniği', desc: 'Gün boyu nem bariyeri desteği' },
-      { id: 'm_spf', title: 'Güneş Kremi (SPF 50+)', desc: 'Dışarı çıkmadan 15 dk önce uygula' }
-    ];
-
-    // Kullanıcının İstediği Sadeleştirilmiş 5 Adımlı Akşam Rutini
-    const EVENING_ITEMS = [
-      { id: 'e_brush', title: 'Diş Fırçalama', desc: 'En az 2 dakika dairesel hareketlerle' },
-      { id: 'e_floss', title: 'Diş İpi', desc: 'Diş aralarındaki plakları temizle' },
-      { id: 'e_tongue', title: 'Dil Temizliği', desc: 'Dil sıyırıcı ile arka kısımdan öne doğru' },
-      { id: 'e_wash', title: 'Yüz Yıkama Jeli', desc: 'Gün boyu biriken kir ve güneş kremini arındır' },
-      { id: 'e_green_moist', title: 'Yeşil Salisilik Sorbe Nemlendirici', desc: 'Sabah glikolik asit sürdüysen hassasiyet varsa ince uygula 💡' }
-    ];
-
-    function renderCareTab() {
-      const today = getTodayRecord();
-      const acidToday = isAcidDay();
-
-      // Core Listesi
-      const coreItems = [
-        { id: 'vakum', title: 'Stomach Vakum (3 Set × 20 sn)', desc: 'Sabah aç karnına bel inceltme & transversus abdominis' },
-        { id: 'kegel', title: 'Kegel Egzersizi (10 Tekrar)', desc: 'Pelvik taban kontrolü ve dayanıklılık' }
-      ];
-      const coreContainer = document.getElementById('coreChecklist');
-      coreContainer.innerHTML = coreItems.map(item => {
-        const checked = !!today.core[item.id];
-        return `
-          <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border ${checked ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-slate-800'} cursor-pointer transition">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('core', '${item.id}', this.checked)" class="w-5 h-5 rounded-md bg-slate-800 border-slate-600 text-emerald-500 focus:ring-0">
-            <div class="flex-1">
-              <div class="text-sm font-semibold ${checked ? 'line-through text-slate-400' : 'text-white'}">${item.title}</div>
-              <div class="text-xs text-slate-400">${item.desc}</div>
+        <!-- ÜST BAR -->
+        <header class="glass-header sticky top-0 z-30 px-5 py-3.5 flex items-center justify-between border-b border-dark-border">
+            <div class="flex items-center gap-2.5">
+                <button onclick="showSplashAgain()" class="w-9 h-9 rounded-xl bg-dark-bg border border-dark-border flex items-center justify-center text-sm hover:border-indigo-500/50" title="Giriş Ekranı">🏠</button>
+                <div>
+                    <span id="greeting" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400 block">Hoş Geldin</span>
+                    <h1 class="text-base font-bold text-white leading-tight">Yaşam Asistanı</h1>
+                </div>
             </div>
-          </label>
-        `;
-      }).join('');
-      const coreDone = Object.values(today.core).filter(Boolean).length;
-      document.getElementById('coreProgressBadge').textContent = `${coreDone}/2`;
-
-      // Sabah Rutini (Pzt & Perş Glikolik Asit)
-      const mItems = acidToday ? MORNING_ITEMS_ACID : MORNING_ITEMS_NORMAL;
-      document.getElementById('morningSkinSubtitle').textContent = acidToday
-        ? '🧪 Bugün Pazartesi/Perşembe: Glikolik Asit Protokolü Aktif'
-        : 'Standart nemlendirme ve güneş koruma rutini';
-      
-      const glycBox = document.getElementById('glycolicWaitBox');
-      if (acidToday) {
-        glycBox.classList.remove('hidden');
-      } else {
-        glycBox.classList.add('hidden');
-      }
-
-      const mContainer = document.getElementById('morningChecklist');
-      mContainer.innerHTML = mItems.map(item => {
-        const checked = !!today.morning[item.id];
-        return `
-          <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border ${checked ? 'border-cyan-500/40 bg-cyan-950/20' : 'border-slate-800'} cursor-pointer transition">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('morning', '${item.id}', this.checked)" class="w-5 h-5 rounded-md bg-slate-800 border-slate-600 text-cyan-500 focus:ring-0">
-            <div class="flex-1">
-              <div class="text-sm font-semibold ${checked ? 'line-through text-slate-400' : 'text-white'}">${item.title}</div>
-              <div class="text-xs text-slate-400">${item.desc}</div>
+            <div class="flex items-center gap-2">
+                <span id="cloudStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span id="cloudText">Hazır</span>
+                </span>
+                <span id="activeStreak" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">🔥 0</span>
             </div>
-          </label>
-        `;
-      }).join('');
-      const mDone = mItems.filter(i => today.morning[i.id]).length;
-      document.getElementById('morningProgressBadge').textContent = `${mDone}/${mItems.length}`;
+        </header>
 
-      // Sadeleştirilmiş 5 Adımlı Akşam Rutini
-      const eContainer = document.getElementById('eveningChecklist');
-      eContainer.innerHTML = EVENING_ITEMS.map(item => {
-        const checked = !!today.evening[item.id];
-        return `
-          <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border ${checked ? 'border-purple-500/40 bg-purple-950/20' : 'border-slate-800'} cursor-pointer transition">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('evening', '${item.id}', this.checked)" class="w-5 h-5 rounded-md bg-slate-800 border-slate-600 text-purple-500 focus:ring-0">
-            <div class="flex-1">
-              <div class="text-sm font-semibold ${checked ? 'line-through text-slate-400' : 'text-white'}">${item.title}</div>
-              <div class="text-xs text-slate-400">${item.desc}</div>
+        <main class="flex-1 px-5 pt-5 space-y-5">
+
+            <!-- ========================================== -->
+            <!-- 1. SEKME: BUGÜN (KALORİ, SU, ALIŞKANLIK)   -->
+            <!-- ========================================== -->
+            <div id="tab-today" class="tab-content space-y-5">
+                
+                <!-- Kalori & Makro Kartı -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-bold text-white">Kalori & Makro Hedefi</h2>
+                            <p class="text-[11px] text-dark-subtext">Gününe göre hedef seç</p>
+                        </div>
+                        <div class="inline-flex rounded-full bg-dark-bg p-1 border border-dark-border">
+                            <button id="modeRest" onclick="setCalorieMode('rest')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all">Dinlenme (2550)</button>
+                            <button id="modeActive" onclick="setCalorieMode('active')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all bg-indigo-600 text-white">Aktif (3000)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-dark-bg/70 rounded-2xl p-3.5 border border-dark-border">
+                            <div class="text-[10px] font-semibold text-dark-subtext uppercase">Toplam Kalori</div>
+                            <div class="flex items-baseline gap-1 mt-1">
+                                <span id="totalCalories" class="text-2xl font-extrabold text-white">0</span>
+                                <span id="targetCalories" class="text-xs text-dark-subtext">/ 3000</span>
+                            </div>
+                        </div>
+                        <div class="bg-dark-bg/70 rounded-2xl p-3.5 border border-dark-border flex flex-col justify-between">
+                            <div class="text-[10px] font-semibold text-dark-subtext uppercase">Hızlı Kayıt</div>
+                            <button onclick="openModal('foodModal')" class="w-full mt-1.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all">
+                                + Öğün Ekle
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hızlı Hazır Öğünler -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="quickAddFood('Sabah Kahvaltı Tabağı', 650, 38, 42, 34)" class="glass-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold text-left flex justify-between items-center">
+                            <span>🍳 Kahvaltı Tabağı</span>
+                            <span class="text-indigo-400">650 kcal</span>
+                        </button>
+                        <button onclick="quickAddFood('Protein Shake (Yulaf+Süt+Muz)', 560, 44, 58, 15)" class="glass-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold text-left flex justify-between items-center">
+                            <span>🥤 Protein Shake</span>
+                            <span class="text-indigo-400">560 kcal</span>
+                        </button>
+                        <button onclick="quickAddFood('Tavuk Göğüs & Pilav', 780, 95, 65, 12)" class="glass-btn py-2 px-2.5 rounded-xl text-[11px] font-semibold text-left flex justify-between items-center">
+                            <span>🍗 Tavuk & Pilav</span>
+                            <span class="text-indigo-400">780 kcal</span>
+                        </button>
+                        <button onclick="resetCalories()" class="py-2 px-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[11px] font-semibold text-center">
+                            ↺ Kaloriyi Sıfırla
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-dark-border/60">
+                        <div class="bg-dark-bg/50 rounded-xl p-2 text-center border border-dark-border/50">
+                            <div class="text-[10px] text-dark-subtext">Protein</div>
+                            <div id="macroProtein" class="text-xs font-bold text-white mt-0.5">0 / 160g</div>
+                        </div>
+                        <div class="bg-dark-bg/50 rounded-xl p-2 text-center border border-dark-border/50">
+                            <div class="text-[10px] text-dark-subtext">Karbonhidrat</div>
+                            <div id="macroCarbs" class="text-xs font-bold text-white mt-0.5">0 / 320g</div>
+                        </div>
+                        <div class="bg-dark-bg/50 rounded-xl p-2 text-center border border-dark-border/50">
+                            <div class="text-[10px] text-dark-subtext">Yağ</div>
+                            <div id="macroFat" class="text-xs font-bold text-white mt-0.5">0 / 80g</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Su Tüketimi Kartı -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-bold text-white">Günlük Su Tüketimi</h2>
+                            <p class="text-[11px] text-dark-subtext">Hedef: 3.000 ml (3.0 L)</p>
+                        </div>
+                        <span id="waterProgressText" class="text-lg font-extrabold text-indigo-400">0 ml</span>
+                    </div>
+                    <div class="w-full bg-dark-bg h-3 rounded-full overflow-hidden p-0.5 border border-dark-border">
+                        <div id="waterProgressBar" class="bg-gradient-to-r from-indigo-500 to-sky-400 h-full rounded-full transition-all duration-300 w-0"></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="addWater(200)" class="glass-btn py-2.5 rounded-2xl text-xs font-bold text-white">+200 ml</button>
+                        <button onclick="addWater(330)" class="glass-btn py-2.5 rounded-2xl text-xs font-bold text-white">+330 ml</button>
+                        <button onclick="addWater(500)" class="glass-btn py-2.5 rounded-2xl text-xs font-bold text-white">+500 ml</button>
+                    </div>
+                    <button onclick="resetWater()" class="w-full text-center text-[11px] text-dark-subtext hover:text-rose-400 font-semibold">Suyu Sıfırla</button>
+                </div>
+
+                <!-- Günlük Temel Alışkanlıklar -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-2.5">
+                    <h2 class="text-sm font-bold text-white mb-1">Günlük Takviye & Hedefler</h2>
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="habit-creatine" onchange="toggleHabit('creatine', this.checked)">
+                            <div>
+                                <div class="text-xs font-bold text-white">Sabah Kreatin (5g)</div>
+                                <div class="text-[11px] text-dark-subtext">Bol su ile birlikte</div>
+                            </div>
+                        </div>
+                        <span>💊</span>
+                    </label>
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="habit-protein" onchange="toggleHabit('protein', this.checked)">
+                            <div>
+                                <div class="text-xs font-bold text-white">Günlük Protein Hedefi Tamam</div>
+                                <div class="text-[11px] text-dark-subtext">En az 150-160g protein</div>
+                            </div>
+                        </div>
+                        <span>🥩</span>
+                    </label>
+                </div>
             </div>
-          </label>
-        `;
-      }).join('');
-      const eDone = EVENING_ITEMS.filter(i => today.evening[i.id]).length;
-      document.getElementById('eveningProgressBadge').textContent = `${eDone}/5`;
 
-      // Duş & 3 Seçenekli Koltuk Altı Takibi
-      document.getElementById('showerMainCheckbox').checked = !!today.shower.done;
-      const opts = today.shower.options || [];
+            <!-- ========================================== -->
+            <!-- 2. SEKME: BAKIM (SABAH, AKŞAM, DUŞ)        -->
+            <!-- ========================================== -->
+            <div id="tab-care" class="tab-content space-y-5 hidden">
+                
+                <!-- Sabah Cilt Bakımı -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-bold text-white">☀️ Sabah Cilt Bakımı</h2>
+                            <p id="acidDayBadge" class="text-[11px] text-indigo-400 font-semibold">Pazartesi & Perşembe Glikolik Asit Günü</p>
+                        </div>
+                    </div>
 
-      const optStyles = {
-        tiras: { active: 'bg-rose-500/20 border-rose-500 text-rose-200', badge: '🪒 Tıraş', badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
-        tonik: { active: 'bg-indigo-500/20 border-indigo-500 text-indigo-200', badge: '🧪 Tonik', badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' },
-        stick: { active: 'bg-emerald-500/20 border-emerald-500 text-emerald-200', badge: '🧴 Stick', badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' }
-      };
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div>
+                            <div class="text-xs font-bold text-white">1. Yüz Yıkama Jeli</div>
+                            <div class="text-[11px] text-dark-subtext">Cildi arındır ve kurula</div>
+                        </div>
+                        <input type="checkbox" id="care-m-wash" onchange="toggleCare('m-wash', this.checked)">
+                    </label>
 
-      ['tiras', 'tonik', 'stick'].forEach(key => {
-        const btn = document.getElementById(`optBtn-${key}`);
-        if (!btn) return;
-        if (opts.includes(key)) {
-          btn.className = `py-2.5 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center justify-center gap-1 ${optStyles[key].active}`;
-        } else {
-          btn.className = 'py-2.5 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center justify-center gap-1 bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700';
-        }
-      });
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-indigo-500/30 cursor-pointer">
+                        <div>
+                            <div class="text-xs font-bold text-indigo-300">2. Mavi Şeritli Glikolik Asit Tonik (Pzt/Perş)</div>
+                            <div class="text-[11px] text-dark-subtext">Sürdükten sonra 5 dk bekle (Tıraş günü sürme!)</div>
+                        </div>
+                        <input type="checkbox" id="care-m-glycolic" onchange="toggleCare('m-glycolic', this.checked)">
+                    </label>
 
-      // Başlık rozetleri
-      const badgesEl = document.getElementById('showerActiveBadges');
-      badgesEl.innerHTML = opts.map(k => `
-        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${optStyles[k].badgeClass}">
-          ${optStyles[k].badge}
-        </span>
-      `).join('');
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div>
+                            <div class="text-xs font-bold text-white">3. Alpha Arbutin Leke Serumu</div>
+                            <div class="text-[11px] text-dark-subtext">Leke bölgelerine yedirilerek uygulanır</div>
+                        </div>
+                        <input type="checkbox" id="care-m-arbutin" onchange="toggleCare('m-arbutin', this.checked)">
+                    </label>
 
-      // Tıraş Uyarısı
-      const shaveAlert = document.getElementById('shaveWarningAlert');
-      if (opts.includes('tiras')) {
-        shaveAlert.classList.remove('hidden');
-      } else {
-        shaveAlert.classList.add('hidden');
-      }
-    }
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div>
+                            <div class="text-xs font-bold text-white">4. Pembe Şeritli Hyaluronik Asit Tonik</div>
+                            <div class="text-[11px] text-dark-subtext">Cildi yatıştırma ve nem tutma</div>
+                        </div>
+                        <input type="checkbox" id="care-m-hyaluronic" onchange="toggleCare('m-hyaluronic', this.checked)">
+                    </label>
 
-    function toggleCheck(group, id, val) {
-      const today = getTodayRecord();
-      today[group][id] = val;
-      saveState();
-      renderCareTab();
-    }
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div>
+                            <div class="text-xs font-bold text-white">5. Güneş Kremi (SPF 50+)</div>
+                            <div class="text-[11px] text-dark-subtext">Dışarı çıkmadan 15 dk önce</div>
+                        </div>
+                        <input type="checkbox" id="care-m-sunscreen" onchange="toggleCare('m-sunscreen', this.checked)">
+                    </label>
+                </div>
 
-    function toggleShowerMain(val) {
-      const today = getTodayRecord();
-      today.shower.done = val;
-      saveState();
-      renderCareTab();
-    }
+                <!-- Akşam Bakımı & Hijyen (Sadeleştirilmiş 5 Adım) -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">🌙 Akşam Bakımı & Hijyen (5 Adım)</h2>
+                        <p class="text-[11px] text-dark-subtext">Yatmadan önce temel ağız ve yüz bakımı</p>
+                    </div>
 
-    function toggleShowerOption(optKey) {
-      const today = getTodayRecord();
-      if (!Array.isArray(today.shower.options)) today.shower.options = [];
-      const idx = today.shower.options.indexOf(optKey);
-      if (idx > -1) {
-        today.shower.options.splice(idx, 1);
-      } else {
-        today.shower.options.push(optKey);
-        today.shower.done = true; // Herhangi biri seçilince duşu otomatik işaretle
-      }
-      saveState();
-      renderCareTab();
-    }
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <span class="text-xs font-bold text-white">1. Diş Fırçalama</span>
+                        <input type="checkbox" id="care-e-brush" onchange="toggleCare('e-brush', this.checked)">
+                    </label>
 
-    function toggleUnderarmGuide() {
-      document.getElementById('underarmGuideBox').classList.toggle('hidden');
-    }
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <span class="text-xs font-bold text-white">2. Diş İpi</span>
+                        <input type="checkbox" id="care-e-floss" onchange="toggleCare('e-floss', this.checked)">
+                    </label>
 
-    // ===================================================================== -->
-    // ZAMANLAYICILAR (VAKUM, KEGEL, GLİKOLİK ASİT, DİNLENME)
-    // ===================================================================== -->
-    const timers = {
-      vac: { running: false, interval: null, seconds: 20, set: 1, maxSets: 3, isRest: false },
-      keg: { running: false, interval: null, seconds: 5, rep: 1, maxReps: 10, isRest: false },
-      glyc: { running: false, interval: null, seconds: 300 },
-      rest: { interval: null, seconds: 60 }
-    };
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <span class="text-xs font-bold text-white">3. Dil Temizliği</span>
+                        <input type="checkbox" id="care-e-tongue" onchange="toggleCare('e-tongue', this.checked)">
+                    </label>
 
-    function formatMMSS(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${m}:${s}`;
-    }
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <span class="text-xs font-bold text-white">4. Yüz Yıkama Jeli</span>
+                        <input type="checkbox" id="care-e-wash" onchange="toggleCare('e-wash', this.checked)">
+                    </label>
 
-    function beepFeedback() {
-      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.frequency.value = 660;
-        gain.gain.value = 0.08;
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 180);
-      } catch (e) {}
-    }
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div>
+                            <div class="text-xs font-bold text-white">5. Yeşil Salisilik Sorbe Nemlendirici</div>
+                            <div class="text-[11px] text-dark-subtext">Glikolik asit akşamları kullanma</div>
+                        </div>
+                        <input type="checkbox" id="care-e-sorbet" onchange="toggleCare('e-sorbet', this.checked)">
+                    </label>
+                </div>
 
-    function toggleTimer(type) {
-      const t = timers[type];
-      if (t.running) {
-        clearInterval(t.interval);
-        t.running = false;
-        document.getElementById(`${type}StartBtn`).textContent = '▶ Devam';
-        return;
-      }
-      t.running = true;
-      document.getElementById(`${type}StartBtn`).textContent = '⏸ Duraklat';
+                <!-- Duş & Koltuk Altı Bakımı (3 Seçenek + Uyarı) -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3.5">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">🚿 Duş & Koltuk Altı Bakımı</h2>
+                        <p class="text-[11px] text-dark-subtext">Duş sonrası yaptığın işlemleri işaretle (Geçmişe kaydedilir)</p>
+                    </div>
 
-      t.interval = setInterval(() => {
-        t.seconds--;
-        if (type === 'vac') {
-          if (t.seconds <= 0) {
-            beepFeedback();
-            if (!t.isRest) {
-              if (t.set >= t.maxSets) {
-                resetTimer('vac');
-                toggleCheck('core', 'vakum', true);
-                showToast('🎉 Vakum tamamlandı!');
-                return;
-              }
-              t.isRest = true;
-              t.seconds = 15;
-              document.getElementById('vacPhaseLabel').textContent = 'Nefes Al & Dinlen';
-            } else {
-              t.isRest = false;
-              t.set++;
-              t.seconds = 20;
-              document.getElementById('vacSetBadge').textContent = `Set ${t.set}/3`;
-              document.getElementById('vacPhaseLabel').textContent = 'Vakum Tut!';
-            }
-          }
-          document.getElementById('vacTimerDisplay').textContent = formatMMSS(t.seconds);
-        } else if (type === 'keg') {
-          if (t.seconds <= 0) {
-            beepFeedback();
-            if (!t.isRest) {
-              t.isRest = true;
-              t.seconds = 5;
-              document.getElementById('kegPhaseLabel').textContent = 'Gevşe (5 sn)';
-            } else {
-              if (t.rep >= t.maxReps) {
-                resetTimer('keg');
-                toggleCheck('core', 'kegel', true);
-                showToast('🎉 Kegel egzersizi tamamlandı!');
-                return;
-              }
-              t.isRest = false;
-              t.rep++;
-              t.seconds = 5;
-              document.getElementById('kegRepBadge').textContent = `${t.rep}/10`;
-              document.getElementById('kegPhaseLabel').textContent = 'Sık & Tut (5 sn)';
-            }
-          }
-          document.getElementById('kegTimerDisplay').textContent = formatMMSS(t.seconds);
-        } else if (type === 'glyc') {
-          if (t.seconds <= 0) {
-            beepFeedback();
-            clearInterval(t.interval);
-            t.running = false;
-            t.seconds = 300;
-            document.getElementById('glycStartBtn').textContent = 'Bitti ✓';
-            showToast('⏳ 5 dakika doldu! Alpha Arbutin sürebilirsin.');
-          }
-          document.getElementById('glycTimerDisplay').textContent = formatMMSS(t.seconds);
-        }
-      }, 1000);
-    }
+                    <div class="grid grid-cols-3 gap-2">
+                        <button id="btn-shower-shave" onclick="toggleShowerOption('shave')" class="py-3 px-2 rounded-2xl glass-btn text-xs font-bold flex flex-col items-center gap-1">
+                            <span class="text-lg">🪒</span>
+                            <span>Tıraş Oldum</span>
+                        </button>
+                        <button id="btn-shower-toner" onclick="toggleShowerOption('toner')" class="py-3 px-2 rounded-2xl glass-btn text-xs font-bold flex flex-col items-center gap-1">
+                            <span class="text-lg">🧪</span>
+                            <span>Tonik Sürdüm</span>
+                        </button>
+                        <button id="btn-shower-stick" onclick="toggleShowerOption('stick')" class="py-3 px-2 rounded-2xl glass-btn text-xs font-bold flex flex-col items-center gap-1">
+                            <span class="text-lg">🧴</span>
+                            <span>Stick Sürdüm</span>
+                        </button>
+                    </div>
 
-    function resetTimer(type) {
-      const t = timers[type];
-      clearInterval(t.interval);
-      t.running = false;
-      if (type === 'vac') {
-        t.seconds = 20; t.set = 1; t.isRest = false;
-        document.getElementById('vacTimerDisplay').textContent = '00:20';
-        document.getElementById('vacSetBadge').textContent = 'Set 1/3';
-        document.getElementById('vacPhaseLabel').textContent = 'Tutma Süresi';
-        document.getElementById('vacStartBtn').textContent = '▶ Başlat';
-      } else if (type === 'keg') {
-        t.seconds = 5; t.rep = 1; t.isRest = false;
-        document.getElementById('kegTimerDisplay').textContent = '00:05';
-        document.getElementById('kegRepBadge').textContent = '1/10';
-        document.getElementById('kegPhaseLabel').textContent = 'Sık & Tut';
-        document.getElementById('kegStartBtn').textContent = '▶ Başlat';
-      }
-    }
-
-    function startRestTimer(sec) {
-      clearInterval(timers.rest.interval);
-      timers.rest.seconds = sec;
-      document.getElementById('restTimerDisplay').textContent = formatMMSS(sec);
-      timers.rest.interval = setInterval(() => {
-        timers.rest.seconds--;
-        document.getElementById('restTimerDisplay').textContent = formatMMSS(Math.max(0, timers.rest.seconds));
-        if (timers.rest.seconds <= 0) {
-          clearInterval(timers.rest.interval);
-          beepFeedback();
-          showToast('⏱️ Dinlenme süresi doldu, sıradaki sete geç!');
-        }
-      }, 1000);
-    }
-
-    function stopRestTimer() {
-      clearInterval(timers.rest.interval);
-      timers.rest.seconds = 60;
-      document.getElementById('restTimerDisplay').textContent = '01:00';
-    }
-
-    // ===================================================================== -->
-    // BESLENME & SU TAKİBİ
-    // ===================================================================== -->
-    function setDayMode(mode) {
-      const today = getTodayRecord();
-      today.mode = mode;
-      saveState();
-      renderNutritionTab();
-      updateHeaderAndWelcome();
-    }
-
-    function addWater(ml) {
-      const today = getTodayRecord();
-      today.waterMl = Math.max(0, (today.waterMl || 0) + ml);
-      saveState();
-      renderNutritionTab();
-      if (ml > 0) showToast(`💧 +${ml} ml su eklendi`);
-    }
-
-    function addPresetMeal(name, cal, pro, carb, fat) {
-      const today = getTodayRecord();
-      today.meals.push({ id: Date.now(), name, cal, pro, carb, fat });
-      saveState();
-      renderNutritionTab();
-      showToast(`🍽️ ${name} (+${cal} kcal) eklendi`);
-    }
-
-    function handleCustomMealSubmit(e) {
-      e.preventDefault();
-      const name = document.getElementById('mealNameInput').value.trim();
-      const cal = parseInt(document.getElementById('mealCalInput').value, 10) || 0;
-      const pro = parseInt(document.getElementById('mealProInput').value, 10) || 0;
-      if (!name || cal <= 0) return;
-      addPresetMeal(name, cal, pro, Math.round(cal * 0.1), Math.round(cal * 0.03));
-      e.target.reset();
-    }
-
-    function deleteMeal(id) {
-      const today = getTodayRecord();
-      today.meals = today.meals.filter(m => m.id !== id);
-      saveState();
-      renderNutritionTab();
-    }
-
-    function renderNutritionTab() {
-      const today = getTodayRecord();
-      const isAct = today.mode !== 'rest';
-      const targetCal = isAct ? 2950 : 2550;
-      const targetPro = 165;
-      const targetCarb = isAct ? 330 : 250;
-      const targetFat = isAct ? 90 : 80;
-
-      // Mod butonları
-      document.getElementById('modeBtn-active').className = isAct
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-      document.getElementById('modeBtn-rest').className = !isAct
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-
-      // Makro toplamları
-      const totals = today.meals.reduce((acc, m) => {
-        acc.cal += (m.cal || 0);
-        acc.pro += (m.pro || 0);
-        acc.carb += (m.carb || 0);
-        acc.fat += (m.fat || 0);
-        return acc;
-      }, { cal: 0, pro: 0, carb: 0, fat: 0 });
-
-      document.getElementById('calProgressText').textContent = `${totals.cal} / ${targetCal} kcal`;
-      document.getElementById('calProgressBar').style.width = `${Math.min(100, (totals.cal / targetCal) * 100)}%`;
-      document.getElementById('macroProteinText').textContent = `${totals.pro} / ${targetPro}g`;
-      document.getElementById('macroCarbText').textContent = `${totals.carb} / ${targetCarb}g`;
-      document.getElementById('macroFatText').textContent = `${totals.fat} / ${targetFat}g`;
-
-      // Su durumu
-      const wMl = today.waterMl || 0;
-      document.getElementById('waterTotalText').textContent = `${wMl} ml`;
-      document.getElementById('waterProgressBar').style.width = `${Math.min(100, (wMl / 3000) * 100)}%`;
-
-      // Öğün Listesi
-      const listEl = document.getElementById('todayMealsList');
-      if (!today.meals.length) {
-        listEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-3">Bugün henüz öğün eklenmedi.</div>`;
-      } else {
-        listEl.innerHTML = today.meals.map(m => `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
-            <div>
-              <div class="font-bold text-white">${m.name}</div>
-              <div class="text-[11px] text-slate-400">${m.cal} kcal • ${m.pro}g Protein</div>
+                    <div id="shaveWarningBox" class="hidden p-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300 font-semibold">
+                        ⚠️ Bugün tıraş oldun! Tahriş olmaması için koltuk altına Glikolik Asit toniği sürme.
+                    </div>
+                </div>
             </div>
-            <button onclick="deleteMeal(${m.id})" class="p-1.5 text-slate-500 hover:text-rose-400">✕</button>
-          </div>
-        `).join('');
-      }
-    }
 
-    // ===================================================================== -->
-    // ANTRENMAN & AĞIRLIK TAKİBİ
-    // ===================================================================== -->
-    function renderWorkoutTab() {
-      const container = document.getElementById('exerciseListContainer');
-      container.innerHTML = appState.exercises.map(ex => `
-        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-sm font-bold text-white">${ex.name}</div>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">
-              Son: ${ex.lastWeight} × ${ex.lastReps}
-            </span>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <input type="text" id="w-kg-${ex.id}" placeholder="Ağırlık (örn: 32.5 kg)" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500">
-            <input type="text" id="w-rep-${ex.id}" placeholder="Tekrar (örn: 3×12)" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500">
-            <button onclick="logExerciseSet('${ex.id}')" class="py-1.5 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
-              ✓ Kaydet
+            <!-- ========================================== -->
+            <!-- 3. SEKME: ANTRENMAN (CORE + AĞIRLIK)       -->
+            <!-- ========================================== -->
+            <div id="tab-exercises" class="tab-content space-y-5 hidden">
+                
+                <!-- Sabah Aç Karnına Core (Buraya Taşındı) -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-bold text-white">🌀 Sabah Aç Karnına Core</h2>
+                            <p class="text-[11px] text-dark-subtext">Vakum, Kegel ve Karın Aktivasyonu</p>
+                        </div>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 cursor-pointer">
+                            <input type="checkbox" id="core-done-check" onchange="toggleHabit('vacuum', this.checked)">
+                            <span>Tamamlandı</span>
+                        </label>
+                    </div>
+
+                    <!-- Sayaçlar -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-dark-bg/70 p-3.5 rounded-2xl border border-dark-border text-center space-y-2">
+                            <div class="text-[11px] font-bold text-indigo-400">Stomach Vacuum</div>
+                            <div id="vacuumTimerDisplay" class="text-2xl font-extrabold text-white">00:20</div>
+                            <div class="flex justify-center gap-1.5">
+                                <button onclick="startVacuumTimer(20)" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-[11px] font-bold">20sn</button>
+                                <button onclick="startVacuumTimer(30)" class="px-2.5 py-1 rounded-lg bg-indigo-600/60 text-[11px] font-bold">30sn</button>
+                                <button onclick="resetVacuumTimer()" class="px-2 py-1 rounded-lg bg-dark-card text-[11px]">↺</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-dark-bg/70 p-3.5 rounded-2xl border border-dark-border text-center space-y-2">
+                            <div class="text-[11px] font-bold text-emerald-400">Kegel Sayacı</div>
+                            <div id="kegelCountDisplay" class="text-2xl font-extrabold text-white">0 / 15</div>
+                            <div class="flex justify-center gap-1.5">
+                                <button onclick="incrementKegel()" class="px-3 py-1 rounded-lg bg-emerald-600 text-[11px] font-bold">+1 Sık</button>
+                                <button onclick="resetKegel()" class="px-2 py-1 rounded-lg bg-dark-card text-[11px]">↺</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center justify-between p-2.5 rounded-xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                            <span class="text-xs font-semibold">Plank (3 Set)</span>
+                            <input type="checkbox" id="core-plank" onchange="toggleCoreItem('plank', this.checked)">
+                        </label>
+                        <label class="flex items-center justify-between p-2.5 rounded-xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                            <span class="text-xs font-semibold">Karın Devresi</span>
+                            <input type="checkbox" id="core-abs" onchange="toggleCoreItem('abs', this.checked)">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Ağırlık Günlüğü (Geri Yüklendi) -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-bold text-white">🏋️ Antrenman & Ağırlık Günlüğü</h2>
+                            <p class="text-[11px] text-dark-subtext">Hareketini seç, kilo ve tekrarını kaydet</p>
+                        </div>
+                        <button onclick="toggleWorkout('upper')" id="btn-workout-upper" class="px-3 py-1.5 rounded-xl glass-btn text-[11px] font-bold">
+                            💪 İdman Bitti
+                        </button>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <select id="exerciseSelect" onchange="showLastWeightForExercise()" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-indigo-500">
+                            <option value="Flat Barbell Bench Press">Flat Barbell Bench Press</option>
+                            <option value="Incline Barbell Bench Press">Incline Barbell Bench Press</option>
+                            <option value="Barbell Row">Barbell Row</option>
+                            <option value="Destekli Barfiks">Destekli Barfiks</option>
+                            <option value="Barbell Shoulder Press">Barbell Shoulder Press</option>
+                            <option value="Dumbbell Lateral Raise">Dumbbell Lateral Raise</option>
+                            <option value="Incline Dumbbell Curl">Incline Dumbbell Curl</option>
+                            <option value="Hanging Knee Raise + Crunch">Hanging Knee Raise + Crunch</option>
+                            <option value="Kardiyo (Koşu / Yürüyüş dk)">Kardiyo (Koşu / Yürüyüş dk)</option>
+                        </select>
+
+                        <div id="lastExerciseRecord" class="text-[11px] text-indigo-400 font-semibold px-1">
+                            Son kayıt: Henüz girilmedi
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="exWeight" placeholder="Kilo (kg)" class="bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            <input type="number" id="exReps" placeholder="Tekrar" class="bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            <input type="number" id="exSets" placeholder="Set (3)" value="3" class="bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+
+                        <button onclick="saveExerciseLog()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/20">
+                            + Set / Ağırlık Kaydet
+                        </button>
+                    </div>
+
+                    <!-- Bugün Yapılan Ağırlık Kayıtları -->
+                    <div class="space-y-1.5 pt-2 border-t border-dark-border">
+                        <div class="text-[11px] font-bold text-dark-subtext uppercase">Bugünkü Kayıtlar</div>
+                        <div id="todayWorkoutList" class="space-y-1.5 text-xs">
+                            <div class="text-dark-subtext opacity-60 text-[11px]">Bugün henüz set girilmedi.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 4. SEKME: İSTATİSTİK & GEÇMİŞ              -->
+            <!-- ========================================== -->
+            <div id="tab-stats" class="tab-content space-y-5 hidden">
+                
+                <!-- Son 7 Gün Duş / Tıraş / Tonik / Stick Geçmişi -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3">
+                    <h2 class="text-sm font-bold text-white">📅 Son 7 Gün Duş & Koltuk Altı Geçmişi</h2>
+                    <div id="showerHistoryList" class="space-y-2 text-xs"></div>
+                </div>
+
+                <!-- İşlem Kayıtları -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-white">Canlı İşlem Geçmişi</h2>
+                        <button onclick="clearAllLogs()" class="text-[11px] text-rose-400 font-semibold">Temizle</button>
+                    </div>
+                    <div id="logsContainer" class="space-y-1.5 max-h-60 overflow-y-auto text-[11px] text-dark-subtext font-mono"></div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- ALT NAVİGASYON BAR -->
+        <nav class="glass-header fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto px-5 py-3 flex items-center justify-around border-t border-dark-border">
+            <button onclick="switchTab('today')" id="tabBtn-today" class="flex flex-col items-center gap-1 text-indigo-400 font-bold">
+                <span class="text-lg">🏠</span>
+                <span class="text-[11px]">Bugün</span>
             </button>
-          </div>
+            <button onclick="switchTab('care')" id="tabBtn-care" class="flex flex-col items-center gap-1 text-dark-subtext">
+                <span class="text-lg">🧴</span>
+                <span class="text-[11px]">Bakım</span>
+            </button>
+            <button onclick="switchTab('exercises')" id="tabBtn-exercises" class="flex flex-col items-center gap-1 text-dark-subtext">
+                <span class="text-lg">🏋️</span>
+                <span class="text-[11px]">Antrenman</span>
+            </button>
+            <button onclick="switchTab('stats')" id="tabBtn-stats" class="flex flex-col items-center gap-1 text-dark-subtext">
+                <span class="text-lg">📊</span>
+                <span class="text-[11px]">Geçmiş</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- MANUEL ÖĞÜN EKLEME MODALI -->
+    <div id="foodModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-card w-full max-w-sm rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-dark-border pb-3">
+                <h3 class="text-sm font-bold text-white">Öğün & Makro Ekle</h3>
+                <button onclick="closeModal('foodModal')" class="text-dark-subtext hover:text-white">✕</button>
+            </div>
+            <div class="space-y-3">
+                <input type="text" id="foodName" placeholder="Besin Adı (Örn: 450g Tavuk + Pilav)" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="number" id="foodCal" placeholder="Kalori (kcal)" class="bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white">
+                    <input type="number" id="foodProtein" placeholder="Protein (g)" class="bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white">
+                    <input type="number" id="foodCarbs" placeholder="Karbonhidrat (g)" class="bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white">
+                    <input type="number" id="foodFat" placeholder="Yağ (g)" class="bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white">
+                </div>
+                <button onclick="saveFoodEntry()" class="w-full py-3 bg-indigo-600 text-white text-xs font-bold rounded-xl">Kaydet</button>
+            </div>
         </div>
-      `).join('');
-    }
+    </div>
 
-    function logExerciseSet(exId) {
-      const kgInput = document.getElementById(`w-kg-${exId}`);
-      const repInput = document.getElementById(`w-rep-${exId}`);
-      const kgVal = kgInput.value.trim();
-      const repVal = repInput.value.trim();
-      if (!kgVal && !repVal) return;
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBoriLs8DZxVIjvLM1mr13R7GbizPATXR8",
+            authDomain: "asistans31.firebaseapp.com",
+            databaseURL: "https://asistans31-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "asistans31",
+            storageBucket: "asistans31.firebasestorage.app",
+            messagingSenderId: "402909846582",
+            appId: "1:402909846582:web:5acb05320a7ab713404c97",
+            measurementId: "G-WJVFXWJ1BQ"
+        };
 
-      const ex = appState.exercises.find(e => e.id === exId);
-      if (ex) {
-        if (kgVal) ex.lastWeight = kgVal;
-        if (repVal) ex.lastReps = repVal;
-      }
-
-      const today = getTodayRecord();
-      today.workoutLogs.push({
-        time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
-        name: ex ? ex.name : exId,
-        weight: kgVal || ex.lastWeight,
-        reps: repVal || ex.lastReps
-      });
-
-      saveState();
-      renderWorkoutTab();
-      showToast(`💪 ${ex.name} güncellendi!`);
-    }
-
-    function addNewExercise(e) {
-      e.preventDefault();
-      const input = document.getElementById('newExerciseName');
-      const name = input.value.trim();
-      if (!name) return;
-      appState.exercises.unshift({
-        id: 'ex_' + Date.now(),
-        name,
-        lastWeight: '-',
-        lastReps: 'Yeni'
-      });
-      input.value = '';
-      saveState();
-      renderWorkoutTab();
-      showToast('➕ Yeni hareket listeye eklendi');
-    }
-
-    // ===================================================================== -->
-    // GEÇMİŞ TABLOSU & JSON YEDEKLEME
-    // ===================================================================== -->
-    function renderHistoryTab() {
-      const tbody = document.getElementById('historyTableBody');
-      const rows = [];
-
-      for (let i = 0; i < 7; i++) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        const key = getTodayKey(-i);
-        const rec = appState.days[key];
-        const dateLabel = i === 0 ? 'Bugün' : `${d.getDate()} ${['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'][d.getMonth()]}`;
-
-        if (!rec) {
-          rows.push(`
-            <tr>
-              <td class="py-2.5 pr-2 font-semibold text-slate-300">${dateLabel}</td>
-              <td class="py-2.5 px-2 text-slate-500">-</td>
-              <td class="py-2.5 px-2 text-slate-500">-</td>
-              <td class="py-2.5 pl-2 text-slate-500">-</td>
-            </tr>
-          `);
-          continue;
-        }
-
-        const totalCal = (rec.meals || []).reduce((s, m) => s + (m.cal || 0), 0);
-        const waterL = ((rec.waterMl || 0) / 1000).toFixed(1);
-        const mCount = Object.values(rec.morning || {}).filter(Boolean).length;
-        const eCount = Object.values(rec.evening || {}).filter(Boolean).length;
-
-        // Duş sonrası rozetleri
-        const opts = (rec.shower && Array.isArray(rec.shower.options)) ? rec.shower.options : [];
-        let showerHtml = '';
-        if (opts.length > 0) {
-          const mapBadge = {
-            tiras: '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">🪒 Tıraş</span>',
-            tonik: '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">🧪 Tonik</span>',
-            stick: '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">🧴 Stick</span>'
-          };
-          showerHtml = `<div class="flex flex-wrap gap-1">${opts.map(o => mapBadge[o] || '').join('')}</div>`;
-        } else if (rec.shower && rec.shower.done) {
-          showerHtml = '<span class="text-emerald-400 font-semibold">🚿 Duş ✓</span>';
-        } else {
-          showerHtml = '<span class="text-slate-500">—</span>';
-        }
-
-        rows.push(`
-          <tr>
-            <td class="py-2.5 pr-2 font-bold ${i === 0 ? 'text-emerald-400' : 'text-slate-200'}">${dateLabel}</td>
-            <td class="py-2.5 px-2 text-slate-300">${totalCal} kcal • ${waterL}L</td>
-            <td class="py-2.5 px-2 text-slate-300">☀️${mCount} 🌙${eCount}</td>
-            <td class="py-2.5 pl-2">${showerHtml}</td>
-          </tr>
-        `);
-      }
-
-      tbody.innerHTML = rows.join('');
-    }
-
-    function exportJsonBackup() {
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appState, null, 2));
-      const a = document.createElement('a');
-      a.setAttribute('href', dataStr);
-      a.setAttribute('download', `asistans_yedek_${getTodayKey()}.json`);
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      showToast('📥 JSON yedek dosyası indirildi');
-    }
-
-    function importJsonBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
+        let db = null;
         try {
-          const imported = JSON.parse(e.target.result);
-          if (imported && imported.days) {
-            appState = imported;
-            saveState();
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.database();
+        } catch (e) {
+            console.warn("Firebase başlatılamadı, yerel mod aktif.");
+        }
+
+        function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        const defaultState = {
+            mode: 'active',
+            calories: 0,
+            protein: 0,
+            carbs: 0,
+            fat: 0,
+            water: 0,
+            habits: { vacuum: false, creatine: false, protein: false },
+            core: { plank: false, abs: false, kegel: 0 },
+            care: {
+                'm-wash': false, 'm-glycolic': false, 'm-arbutin': false, 'm-hyaluronic': false, 'm-sunscreen': false,
+                'e-brush': false, 'e-floss': false, 'e-tongue': false, 'e-wash': false, 'e-sorbet': false
+            },
+            shower: { shave: false, toner: false, stick: false },
+            workouts: { upper: false },
+            workoutLogs: [],
+            logs: []
+        };
+
+        let state = JSON.parse(JSON.stringify(defaultState));
+        let allDaysHistory = {};
+        let exerciseRecords = {};
+
+        const TARGETS = {
+            rest: { cal: 2550, protein: 160, carbs: 260, fat: 75 },
+            active: { cal: 3000, protein: 160, carbs: 330, fat: 80 }
+        };
+
+        // BAŞLATMA (Sıfır Takılma)
+        function initApp() {
+            const todayKey = getTodayKey();
+            updateSplashInfo();
+
+            // 1. Önce yerel hafızadan anında yükle
+            const localToday = localStorage.getItem(`yasam_day_${todayKey}`);
+            if (localToday) {
+                try { state = { ...defaultState, ...JSON.parse(localToday) }; } catch (e) {}
+            }
+            const localHistory = localStorage.getItem('yasam_all_days');
+            if (localHistory) {
+                try { allDaysHistory = JSON.parse(localHistory); } catch (e) {}
+            }
+            const localEx = localStorage.getItem('yasam_ex_records');
+            if (localEx) {
+                try { exerciseRecords = JSON.parse(localEx); } catch (e) {}
+            }
+
             renderAll();
-            showToast('✅ Yedek başarıyla geri yüklendi ve buluta aktarıldı!');
-          }
-        } catch (err) {
-          showToast('❌ Geçersiz yedek dosyası!');
+
+            // Otomatik geçiş seçiliyse giriş ekranını hemen kapat
+            if (localStorage.getItem('yasam_skip_splash') === 'true') {
+                document.getElementById('skipSplashCheck').checked = true;
+                enterApp();
+            }
+
+            // 2. Arka planda Firebase senkronizasyonu (ekranı kilitlemez)
+            if (db) {
+                setCloudBadge('Eşitleniyor...', 'amber');
+                db.ref('users/user_main').once('value').then(snap => {
+                    const val = snap.val();
+                    if (val) {
+                        if (val.days && val.days[todayKey]) {
+                            state = { ...defaultState, ...val.days[todayKey] };
+                            localStorage.setItem(`yasam_day_${todayKey}`, JSON.stringify(state));
+                        }
+                        if (val.days) {
+                            allDaysHistory = val.days;
+                            localStorage.setItem('yasam_all_days', JSON.stringify(allDaysHistory));
+                        }
+                        if (val.exerciseRecords) {
+                            exerciseRecords = val.exerciseRecords;
+                            localStorage.setItem('yasam_ex_records', JSON.stringify(exerciseRecords));
+                        }
+                        renderAll();
+                    }
+                    setCloudBadge('Bulut Aktif', 'emerald');
+                }).catch(() => {
+                    setCloudBadge('Yerel Kayıt', 'amber');
+                });
+            }
         }
-      };
-      reader.readAsText(file);
-    }
 
-    // ===================================================================== -->
-    // NAVİGASYON, BAŞLIKLAR & BAŞLATMA
-    // ===================================================================== -->
-    function switchTab(tabName) {
-      ['bakim', 'beslenme', 'antrenman', 'istatistik'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.add('hidden');
-        const btn = document.getElementById(`nav-${t}`);
-        btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200';
-      });
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-      document.getElementById(`nav-${tabName}`).className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400';
-
-      if (tabName === 'istatistik') renderHistoryTab();
-    }
-
-    function calculateStreak() {
-      let streak = 0;
-      for (let i = 0; i < 60; i++) {
-        const key = getTodayKey(-i);
-        const rec = appState.days[key];
-        if (rec && (rec.waterMl > 0 || (rec.meals && rec.meals.length > 0) || (rec.shower && rec.shower.done) || Object.values(rec.morning || {}).some(Boolean) || Object.values(rec.evening || {}).some(Boolean))) {
-          streak++;
-        } else if (i > 0) {
-          break;
+        function setCloudBadge(text, color) {
+            const el = document.getElementById('cloudStatus');
+            document.getElementById('cloudText').innerText = text;
+            if (color === 'emerald') {
+                el.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+            } else {
+                el.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+            }
         }
-      }
-      return Math.max(1, streak);
-    }
 
-    function updateHeaderAndWelcome() {
-      const now = new Date();
-      const dateStr = formatTurkishDate(now);
-      const acidToday = isAcidDay(now);
-      const today = getTodayRecord();
+        function saveState() {
+            const todayKey = getTodayKey();
+            allDaysHistory[todayKey] = state;
+            localStorage.setItem(`yasam_day_${todayKey}`, JSON.stringify(state));
+            localStorage.setItem('yasam_all_days', JSON.stringify(allDaysHistory));
+            localStorage.setItem('yasam_ex_records', JSON.stringify(exerciseRecords));
 
-      document.getElementById('headerDateText').textContent = dateStr;
-      document.getElementById('welcomeDateSubtitle').textContent = `${dateStr} • Kişisel Performans & Bakım`;
-      document.getElementById('welcomeStreakVal').textContent = `${calculateStreak()} Gün`;
-      document.getElementById('welcomeModeVal').textContent = today.mode === 'rest' ? 'Dinlenme' : 'Aktif Gün';
-      document.getElementById('welcomeSkinVal').textContent = acidToday ? '🧪 Glikolik Asit' : 'Standart';
+            if (db) {
+                setCloudBadge('Kaydediliyor...', 'amber');
+                Promise.all([
+                    db.ref(`users/user_main/days/${todayKey}`).set(state),
+                    db.ref('users/user_main/exerciseRecords').set(exerciseRecords)
+                ]).then(() => {
+                    setCloudBadge('Bulut Aktif', 'emerald');
+                }).catch(() => {
+                    setCloudBadge('Yerel Kayıt', 'amber');
+                });
+            }
+        }
 
-      const acidBadge = document.getElementById('headerAcidBadge');
-      if (acidToday) {
-        acidBadge.classList.remove('hidden');
-      } else {
-        acidBadge.classList.add('hidden');
-      }
+        function logAction(msg) {
+            const time = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            if (!state.logs) state.logs = [];
+            state.logs.unshift(`[${time}] ${msg}`);
+            if (state.logs.length > 40) state.logs.pop();
+        }
 
-      document.getElementById('autoSkipWelcomeChk').checked = !!appState.autoSkipWelcome;
-    }
+        // SPLASH KONTROLLERİ
+        function updateSplashInfo() {
+            const now = new Date();
+            const daysTr = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+            const dayName = daysTr[now.getDay()];
+            document.getElementById('splashDate').innerText = `${now.toLocaleDateString('tr-TR')} • ${dayName}`;
+            const isAcidDay = (now.getDay() === 1 || now.getDay() === 4);
+            document.getElementById('splashAcidNote').innerText = isAcidDay ? "🧪 Glikolik Asit Günü" : "✨ Normal Bakım Günü";
+            document.getElementById('acidDayBadge').innerText = isAcidDay ? "🔥 Bugün Glikolik Asit Günü!" : "Pazartesi & Perşembe Glikolik Asit Günü";
+        }
 
-    function showToast(msg) {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.style.opacity = '1';
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        box.style.opacity = '0';
-      }, 2400);
-    }
+        function enterApp() {
+            const sp = document.getElementById('splashScreen');
+            sp.style.opacity = '0';
+            setTimeout(() => { sp.style.display = 'none'; }, 300);
+        }
 
-    function renderAll() {
-      updateHeaderAndWelcome();
-      renderCareTab();
-      renderNutritionTab();
-      renderWorkoutTab();
-      renderHistoryTab();
-    }
+        function showSplashAgain() {
+            const sp = document.getElementById('splashScreen');
+            sp.style.display = 'flex';
+            setTimeout(() => { sp.style.opacity = '1'; }, 10);
+        }
 
-    // Sayfa Açılış Akışı (0ms Sıfır Bekleme)
-    loadFromLocal();
-    renderAll();
+        function toggleSkipSplash(val) {
+            localStorage.setItem('yasam_skip_splash', val ? 'true' : 'false');
+        }
 
-    if (appState.autoSkipWelcome) {
-      document.getElementById('welcomeScreen').classList.add('hidden');
-    }
+        // KALORİ & SU
+        function setCalorieMode(mode) {
+            state.mode = mode;
+            logAction(`Hedef modu: ${mode === 'active' ? 'Aktif (3000)' : 'Dinlenme (2550)'}`);
+            renderAll();
+            saveState();
+        }
 
-    // Arka planda Firebase bulut senkronizasyonunu başlat
-    initFirebase();
-  </script>
+        function quickAddFood(name, cal, p, c, f) {
+            state.calories += cal;
+            state.protein += p;
+            state.carbs += c;
+            state.fat += f;
+            logAction(`${name} (+${cal} kcal)`);
+            renderAll();
+            saveState();
+        }
+
+        function saveFoodEntry() {
+            const name = document.getElementById('foodName').value || 'Öğün';
+            const cal = parseInt(document.getElementById('foodCal').value) || 0;
+            const p = parseInt(document.getElementById('foodProtein').value) || 0;
+            const c = parseInt(document.getElementById('foodCarbs').value) || 0;
+            const f = parseInt(document.getElementById('foodFat').value) || 0;
+            if (cal === 0 && p === 0) return;
+            quickAddFood(name, cal, p, c, f);
+            document.getElementById('foodName').value = '';
+            document.getElementById('foodCal').value = '';
+            document.getElementById('foodProtein').value = '';
+            document.getElementById('foodCarbs').value = '';
+            document.getElementById('foodFat').value = '';
+            closeModal('foodModal');
+        }
+
+        function resetCalories() {
+            state.calories = 0; state.protein = 0; state.carbs = 0; state.fat = 0;
+            logAction('Kalori sıfırlandı');
+            renderAll();
+            saveState();
+        }
+
+        function addWater(ml) {
+            state.water += ml;
+            logAction(`+${ml} ml su içildi`);
+            renderAll();
+            saveState();
+        }
+
+        function resetWater() {
+            state.water = 0;
+            logAction('Su sıfırlandı');
+            renderAll();
+            saveState();
+        }
+
+        // ALIŞKANLIK & BAKIM & DUŞ
+        function toggleHabit(key, val) {
+            state.habits[key] = val;
+            logAction(`${key} ${val ? 'tamamlandı' : 'geri alındı'}`);
+            renderAll();
+            saveState();
+        }
+
+        function toggleCare(key, val) {
+            state.care[key] = val;
+            logAction(`Bakım: ${key} ${val ? '✓' : '✕'}`);
+            renderAll();
+            saveState();
+        }
+
+        function toggleShowerOption(opt) {
+            if (!state.shower) state.shower = { shave: false, toner: false, stick: false };
+            state.shower[opt] = !state.shower[opt];
+            const labels = { shave: 'Tıraş Oldum', toner: 'Tonik Sürdüm', stick: 'Stick Sürdüm' };
+            logAction(`Duş Sonrası: ${labels[opt]} (${state.shower[opt] ? 'Evet' : 'İptal'})`);
+            renderAll();
+            saveState();
+        }
+
+        // CORE SAYAÇLARI & AĞIRLIK GÜNLÜĞÜ
+        let vacuumInterval = null;
+        function startVacuumTimer(sec) {
+            clearInterval(vacuumInterval);
+            let remaining = sec;
+            document.getElementById('vacuumTimerDisplay').innerText = `00:${String(remaining).padStart(2, '0')}`;
+            vacuumInterval = setInterval(() => {
+                remaining--;
+                document.getElementById('vacuumTimerDisplay').innerText = `00:${String(remaining).padStart(2, '0')}`;
+                if (remaining <= 0) {
+                    clearInterval(vacuumInterval);
+                    document.getElementById('vacuumTimerDisplay').innerText = "BİTTİ!";
+                    state.habits.vacuum = true;
+                    logAction(`${sec}sn Stomach Vacuum tamamlandı`);
+                    renderAll();
+                    saveState();
+                }
+            }, 1000);
+        }
+
+        function resetVacuumTimer() {
+            clearInterval(vacuumInterval);
+            document.getElementById('vacuumTimerDisplay').innerText = "00:20";
+        }
+
+        function incrementKegel() {
+            if (!state.core) state.core = { plank: false, abs: false, kegel: 0 };
+            state.core.kegel = (state.core.kegel || 0) + 1;
+            renderAll();
+            saveState();
+        }
+
+        function resetKegel() {
+            if (!state.core) state.core = { plank: false, abs: false, kegel: 0 };
+            state.core.kegel = 0;
+            renderAll();
+            saveState();
+        }
+
+        function toggleCoreItem(key, val) {
+            if (!state.core) state.core = { plank: false, abs: false, kegel: 0 };
+            state.core[key] = val;
+            renderAll();
+            saveState();
+        }
+
+        function toggleWorkout(type) {
+            state.workouts[type] = !state.workouts[type];
+            logAction(`Üst vücut antrenmanı ${state.workouts[type] ? 'tamamlandı' : 'iptal edildi'}`);
+            renderAll();
+            saveState();
+        }
+
+        function saveExerciseLog() {
+            const name = document.getElementById('exerciseSelect').value;
+            const weight = document.getElementById('exWeight').value;
+            const reps = document.getElementById('exReps').value;
+            const sets = document.getElementById('exSets').value || '3';
+            if (!weight && !reps) return;
+
+            const entry = {
+                name,
+                weight: weight || '0',
+                reps: reps || '0',
+                sets,
+                date: getTodayKey()
+            };
+
+            if (!state.workoutLogs) state.workoutLogs = [];
+            state.workoutLogs.unshift(entry);
+            exerciseRecords[name] = entry;
+
+            document.getElementById('exWeight').value = '';
+            document.getElementById('exReps').value = '';
+
+            logAction(`${name}: ${entry.sets}×${entry.reps} (${entry.weight} kg)`);
+            renderAll();
+            saveState();
+        }
+
+        function showLastWeightForExercise() {
+            const name = document.getElementById('exerciseSelect').value;
+            const rec = exerciseRecords[name];
+            const el = document.getElementById('lastExerciseRecord');
+            if (rec) {
+                el.innerText = `Son kayıt (${rec.date}): ${rec.sets} set × ${rec.reps} tekrar @ ${rec.weight} kg`;
+            } else {
+                el.innerText = `Son kayıt: Henüz girilmedi`;
+            }
+        }
+
+        // EKRAN GÜNCELLEME
+        function renderAll() {
+            // Kalori & Mod
+            document.getElementById('modeRest').className = state.mode === 'rest'
+                ? "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-600 text-white"
+                : "px-2.5 py-1 rounded-full text-[11px] font-semibold text-dark-subtext";
+            document.getElementById('modeActive').className = state.mode === 'active'
+                ? "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-600 text-white"
+                : "px-2.5 py-1 rounded-full text-[11px] font-semibold text-dark-subtext";
+
+            const t = TARGETS[state.mode];
+            document.getElementById('totalCalories').innerText = state.calories;
+            document.getElementById('targetCalories').innerText = `/ ${t.cal}`;
+            document.getElementById('macroProtein').innerText = `${state.protein} / ${t.protein}g`;
+            document.getElementById('macroCarbs').innerText = `${state.carbs} / ${t.carbs}g`;
+            document.getElementById('macroFat').innerText = `${state.fat} / ${t.fat}g`;
+
+            // Su
+            const waterPct = Math.min(Math.round((state.water / 3000) * 100), 100);
+            document.getElementById('waterProgressText').innerText = `${state.water} ml`;
+            document.getElementById('waterProgressBar').style.width = `${waterPct}%`;
+
+            // Alışkanlıklar & Core
+            document.getElementById('habit-creatine').checked = !!state.habits.creatine;
+            document.getElementById('habit-protein').checked = !!state.habits.protein;
+            document.getElementById('core-done-check').checked = !!state.habits.vacuum;
+            document.getElementById('core-plank').checked = !!(state.core && state.core.plank);
+            document.getElementById('core-abs').checked = !!(state.core && state.core.abs);
+            document.getElementById('kegelCountDisplay').innerText = `${(state.core && state.core.kegel) || 0} / 15`;
+
+            // Bakım
+            Object.keys(defaultState.care).forEach(k => {
+                const el = document.getElementById(`care-${k}`);
+                if (el) el.checked = !!(state.care && state.care[k]);
+            });
+
+            // Duş Seçenekleri
+            const sh = state.shower || { shave: false, toner: false, stick: false };
+            document.getElementById('btn-shower-shave').className = `py-3 px-2 rounded-2xl text-xs font-bold flex flex-col items-center gap-1 ${sh.shave ? 'bg-rose-600 text-white border border-rose-400' : 'glass-btn'}`;
+            document.getElementById('btn-shower-toner').className = `py-3 px-2 rounded-2xl text-xs font-bold flex flex-col items-center gap-1 ${sh.toner ? 'bg-indigo-600 text-white border border-indigo-400' : 'glass-btn'}`;
+            document.getElementById('btn-shower-stick').className = `py-3 px-2 rounded-2xl text-xs font-bold flex flex-col items-center gap-1 ${sh.stick ? 'bg-emerald-600 text-white border border-emerald-400' : 'glass-btn'}`;
+            document.getElementById('shaveWarningBox').classList.toggle('hidden', !sh.shave);
+
+            // Antrenman
+            const btnUp = document.getElementById('btn-workout-upper');
+            btnUp.className = state.workouts.upper
+                ? "px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold"
+                : "px-3 py-1.5 rounded-xl glass-btn text-[11px] font-bold";
+
+            showLastWeightForExercise();
+
+            const wList = document.getElementById('todayWorkoutList');
+            if (state.workoutLogs && state.workoutLogs.length > 0) {
+                wList.innerHTML = state.workoutLogs.map(item => `
+                    <div class="flex justify-between items-center p-2.5 rounded-xl bg-dark-bg/70 border border-dark-border">
+                        <span class="font-semibold text-white">${item.name}</span>
+                        <span class="text-indigo-400 font-bold">${item.sets}×${item.reps} • ${item.weight} kg</span>
+                    </div>
+                `).join('');
+            } else {
+                wList.innerHTML = `<div class="text-dark-subtext opacity-60 text-[11px]">Bugün henüz set girilmedi.</div>`;
+            }
+
+            // Seri Hesaplama
+            const streakCount = Object.keys(allDaysHistory).length || (state.water > 0 || state.calories > 0 ? 1 : 0);
+            document.getElementById('activeStreak').innerText = `🔥 ${streakCount}`;
+            document.getElementById('splashStreak').innerText = `🔥 ${streakCount} Gün`;
+
+            // Geçmiş Tablosu
+            renderShowerHistory();
+            renderLogs();
+        }
+
+        function renderShowerHistory() {
+            const container = document.getElementById('showerHistoryList');
+            const keys = Object.keys(allDaysHistory).sort().reverse().slice(0, 7);
+            if (keys.length === 0) {
+                container.innerHTML = `<div class="text-dark-subtext opacity-60">Henüz geçmiş kaydı yok.</div>`;
+                return;
+            }
+            container.innerHTML = keys.map(k => {
+                const d = allDaysHistory[k];
+                const sh = (d && d.shower) || {};
+                const badges = [
+                    sh.shave ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">🪒 Tıraş</span>' : '',
+                    sh.toner ? '<span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">🧪 Tonik</span>' : '',
+                    sh.stick ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">🧴 Stick</span>' : ''
+                ].filter(Boolean).join(' ') || '<span class="text-dark-subtext opacity-50">Kayıt yok</span>';
+
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-dark-bg/60 border border-dark-border">
+                        <span class="font-semibold text-white">${k}</span>
+                        <div class="flex gap-1">${badges}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderLogs() {
+            const c = document.getElementById('logsContainer');
+            if (!state.logs || state.logs.length === 0) {
+                c.innerHTML = `<div class="opacity-60">Henüz işlem kaydı yok.</div>`;
+                return;
+            }
+            c.innerHTML = state.logs.map(l => `<div class="py-1 border-b border-dark-border/40">${l}</div>`).join('');
+        }
+
+        function clearAllLogs() {
+            state.logs = [];
+            renderLogs();
+            saveState();
+        }
+
+        function switchTab(id) {
+            ['today', 'care', 'exercises', 'stats'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                document.getElementById(`tabBtn-${t}`).className = "flex flex-col items-center gap-1 text-dark-subtext";
+            });
+            document.getElementById(`tab-${id}`).classList.remove('hidden');
+            document.getElementById(`tabBtn-${id}`).className = "flex flex-col items-center gap-1 text-indigo-400 font-bold";
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).classList.add('flex');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+
+        window.onload = initApp;
+    </script>
 </body>
 </html>
