@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -139,7 +140,7 @@
             <div class="flex items-center gap-2">
                 <span id="cloudStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span id="cloudText">Hazır</span>
+                    <span id="cloudText">Bulut Aktif</span>
                 </span>
                 <span id="activeStreak" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">🔥 0</span>
             </div>
@@ -148,11 +149,11 @@
         <main class="flex-1 px-5 pt-5 space-y-5">
 
             <!-- ========================================== -->
-            <!-- 1. SEKME: BUGÜN (SU + GÜNLÜK HEDEFLER)     -->
+            <!-- 1. SEKME: BUGÜN (SADE: SU + GÜNLÜK HEDEFLER)-->
             <!-- ========================================== -->
             <div id="tab-today" class="tab-content space-y-5">
                 
-                <!-- Su Tüketimi Kartı (-200 ml Eklendi) -->
+                <!-- Su Tüketimi Kartı -->
                 <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3.5">
                     <div class="flex items-center justify-between">
                         <div>
@@ -173,12 +174,34 @@
                     <button onclick="resetWater()" class="w-full text-center text-[11px] text-dark-subtext hover:text-rose-400 font-semibold">Suyu Tamamen Sıfırla</button>
                 </div>
 
-                <!-- Günlük Takviye & Hedefler (Yeni Seçeneklerle) -->
+                <!-- Günlük Takviye & Hedefler (Vakum ve Kegel İşaretleme Dahil) -->
                 <div class="glass-card rounded-3xl p-5 shadow-xl space-y-2.5">
                     <div class="flex items-center justify-between mb-1">
                         <h2 class="text-sm font-bold text-white">🎯 Günlük Takviye & Hedefler</h2>
-                        <span id="dailyGoalsProgress" class="text-[11px] font-bold text-indigo-400">0 / 6</span>
+                        <span id="dailyGoalsProgress" class="text-[11px] font-bold text-indigo-400">0 / 8</span>
                     </div>
+
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="habit-vacuum" onchange="toggleHabit('vacuum', this.checked)">
+                            <div>
+                                <div class="text-xs font-bold text-white">Sabah Karın Vakumu</div>
+                                <div class="text-[11px] text-dark-subtext">Aç karnına 3 set (Sayacı Antrenman'da)</div>
+                            </div>
+                        </div>
+                        <span>🌀</span>
+                    </label>
+
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="habit-kegel" onchange="toggleHabit('kegel', this.checked)">
+                            <div>
+                                <div class="text-xs font-bold text-white">Kegel Egzersizi</div>
+                                <div class="text-[11px] text-dark-subtext">Pelvik taban aktivasyonu</div>
+                            </div>
+                        </div>
+                        <span>⚡</span>
+                    </label>
 
                     <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
                         <div class="flex items-center gap-3">
@@ -253,7 +276,7 @@
             <!-- ========================================== -->
             <div id="tab-care" class="tab-content space-y-5 hidden">
                 
-                <!-- Sabah Bakımı (Sadeleştirildi: 1. Diş Fırçalama, 2. Pembe Tonik, 3. Güneş Kremi) -->
+                <!-- Sabah Bakımı (Dil Temizliği Buraya Alındı) -->
                 <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3">
                     <div>
                         <h2 class="text-sm font-bold text-white">☀️ Sabah Bakımı</h2>
@@ -262,7 +285,15 @@
 
                     <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
                         <div>
-                            <div class="text-xs font-bold text-white">1. Diş Fırçalama</div>
+                            <div class="text-xs font-bold text-white">1. Dil Temizliği</div>
+                            <div class="text-[11px] text-dark-subtext">Sabah uyanınca arkadan öne temizlik</div>
+                        </div>
+                        <input type="checkbox" id="care-m-tongue" onchange="toggleCare('m-tongue', this.checked)">
+                    </label>
+
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
+                        <div>
+                            <div class="text-xs font-bold text-white">2. Diş Fırçalama</div>
                             <div class="text-[11px] text-dark-subtext">Sabah ağız temizliği</div>
                         </div>
                         <input type="checkbox" id="care-m-brush" onchange="toggleCare('m-brush', this.checked)">
@@ -270,7 +301,7 @@
 
                     <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
                         <div>
-                            <div class="text-xs font-bold text-white">2. Pembe Şeritli Hyaluronik Asit Tonik</div>
+                            <div class="text-xs font-bold text-white">3. Pembe Şeritli Hyaluronik Asit Tonik</div>
                             <div class="text-[11px] text-dark-subtext">Cildi yatıştırma ve nem tutma</div>
                         </div>
                         <input type="checkbox" id="care-m-hyaluronic" onchange="toggleCare('m-hyaluronic', this.checked)">
@@ -278,17 +309,17 @@
 
                     <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
                         <div>
-                            <div class="text-xs font-bold text-white">3. Güneş Kremi (SPF 50+)</div>
+                            <div class="text-xs font-bold text-white">4. Güneş Kremi (SPF 50+)</div>
                             <div class="text-[11px] text-dark-subtext">Dışarı çıkmadan 15 dk önce</div>
                         </div>
                         <input type="checkbox" id="care-m-sunscreen" onchange="toggleCare('m-sunscreen', this.checked)">
                     </label>
                 </div>
 
-                <!-- Akşam Bakımı & Hijyen (5 Adım) -->
+                <!-- Akşam Bakımı & Hijyen (4 Adım) -->
                 <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3">
                     <div>
-                        <h2 class="text-sm font-bold text-white">🌙 Akşam Bakımı & Hijyen (5 Adım)</h2>
+                        <h2 class="text-sm font-bold text-white">🌙 Akşam Bakımı & Hijyen (4 Adım)</h2>
                         <p class="text-[11px] text-dark-subtext">Yatmadan önce temel ağız ve yüz bakımı</p>
                     </div>
 
@@ -303,18 +334,13 @@
                     </label>
 
                     <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
-                        <span class="text-xs font-bold text-white">3. Dil Temizliği</span>
-                        <input type="checkbox" id="care-e-tongue" onchange="toggleCare('e-tongue', this.checked)">
-                    </label>
-
-                    <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
-                        <span class="text-xs font-bold text-white">4. Yüz Yıkama Jeli</span>
+                        <span class="text-xs font-bold text-white">3. Yüz Yıkama Jeli</span>
                         <input type="checkbox" id="care-e-wash" onchange="toggleCare('e-wash', this.checked)">
                     </label>
 
                     <label class="flex items-center justify-between p-3 rounded-2xl bg-dark-bg/60 border border-dark-border cursor-pointer">
                         <div>
-                            <div class="text-xs font-bold text-white">5. Yeşil Salisilik Sorbe Nemlendirici</div>
+                            <div class="text-xs font-bold text-white">4. Yeşil Salisilik Sorbe Nemlendirici</div>
                             <div class="text-[11px] text-dark-subtext">Glikolik asit akşamları kullanma</div>
                         </div>
                         <input type="checkbox" id="care-e-sorbet" onchange="toggleCare('e-sorbet', this.checked)">
@@ -350,16 +376,16 @@
             </div>
 
             <!-- ========================================== -->
-            <!-- 3. SEKME: ANTRENMAN (CORE + AĞIRLIK)       -->
+            <!-- 3. SEKME: ANTRENMAN (GELİŞMİŞ CORE + 60SN) -->
             <!-- ========================================== -->
             <div id="tab-exercises" class="tab-content space-y-5 hidden">
                 
-                <!-- Sabah Aç Karnına Core -->
-                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-4">
+                <!-- 1. GELİŞMİŞ STOMACH VAKUM SAYACI -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3.5">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h2 class="text-sm font-bold text-white">🌀 Sabah Aç Karnına Core</h2>
-                            <p class="text-[11px] text-dark-subtext">Vakum, Kegel ve Karın Aktivasyonu</p>
+                            <h2 class="text-sm font-bold text-white">🌀 Stomach Vakum Sayacı</h2>
+                            <p class="text-[11px] text-dark-subtext">Hafta hafta kademeli tutuş • 3 Set</p>
                         </div>
                         <label class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 cursor-pointer">
                             <input type="checkbox" id="core-done-check" onchange="toggleHabit('vacuum', this.checked)">
@@ -367,40 +393,122 @@
                         </label>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-dark-bg/70 p-3.5 rounded-2xl border border-dark-border text-center space-y-2">
-                            <div class="text-[11px] font-bold text-indigo-400">Stomach Vacuum</div>
-                            <div id="vacuumTimerDisplay" class="text-2xl font-extrabold text-white">00:20</div>
-                            <div class="flex justify-center gap-1.5">
-                                <button onclick="startVacuumTimer(20)" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-[11px] font-bold">20sn</button>
-                                <button onclick="startVacuumTimer(30)" class="px-2.5 py-1 rounded-lg bg-indigo-600/60 text-[11px] font-bold">30sn</button>
-                                <button onclick="resetVacuumTimer()" class="px-2 py-1 rounded-lg bg-dark-card text-[11px]">↺</button>
-                            </div>
-                        </div>
+                    <!-- Seviye Seçici -->
+                    <div class="grid grid-cols-4 gap-1.5 bg-dark-bg p-1 rounded-xl border border-dark-border">
+                        <button onclick="selectVacLevel('w1', 15, 15, 3, this)" class="vac-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition">1. Hafta (15s)</button>
+                        <button onclick="selectVacLevel('w2', 20, 15, 3, this)" class="vac-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold text-dark-subtext transition">2. Hafta (20s)</button>
+                        <button onclick="selectVacLevel('w3', 30, 15, 4, this)" class="vac-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold text-dark-subtext transition">3. Hafta+ (30s)</button>
+                        <button onclick="selectVacLevel('custom', 0, 0, 0, this)" class="vac-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold text-dark-subtext transition">Özel</button>
+                    </div>
 
-                        <div class="bg-dark-bg/70 p-3.5 rounded-2xl border border-dark-border text-center space-y-2">
-                            <div class="text-[11px] font-bold text-emerald-400">Kegel Sayacı</div>
-                            <div id="kegelCountDisplay" class="text-2xl font-extrabold text-white">0 / 15</div>
-                            <div class="flex justify-center gap-1.5">
-                                <button onclick="incrementKegel()" class="px-3 py-1 rounded-lg bg-emerald-600 text-[11px] font-bold">+1 Sık</button>
-                                <button onclick="resetKegel()" class="px-2 py-1 rounded-lg bg-dark-card text-[11px]">↺</button>
-                            </div>
+                    <!-- Özel Vakum Ayarı -->
+                    <div id="vacCustomPanel" class="hidden grid grid-cols-3 gap-2 bg-dark-bg/80 p-2.5 rounded-xl border border-dark-border">
+                        <div>
+                            <label class="block text-[10px] text-dark-subtext mb-1">Set</label>
+                            <input type="number" id="vacCustomSets" value="3" min="1" max="8" onchange="applyVacCustom()" class="w-full bg-dark-card border border-dark-border rounded-lg px-2 py-1 text-xs font-bold text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-dark-subtext mb-1">Tutuş (sn)</label>
+                            <input type="number" id="vacCustomHold" value="25" min="5" max="90" onchange="applyVacCustom()" class="w-full bg-dark-card border border-dark-border rounded-lg px-2 py-1 text-xs font-bold text-emerald-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-dark-subtext mb-1">Dinlenme (sn)</label>
+                            <input type="number" id="vacCustomRest" value="15" min="5" max="60" onchange="applyVacCustom()" class="w-full bg-dark-card border border-dark-border rounded-lg px-2 py-1 text-xs font-bold text-amber-400">
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2">
-                        <label class="flex items-center justify-between p-2.5 rounded-xl bg-dark-bg/60 border border-dark-border cursor-pointer">
-                            <span class="text-xs font-semibold">Plank (3 Set)</span>
-                            <input type="checkbox" id="core-plank" onchange="toggleCoreItem('plank', this.checked)">
-                        </label>
-                        <label class="flex items-center justify-between p-2.5 rounded-xl bg-dark-bg/60 border border-dark-border cursor-pointer">
-                            <span class="text-xs font-semibold">Karın Devresi</span>
-                            <input type="checkbox" id="core-abs" onchange="toggleCoreItem('abs', this.checked)">
-                        </label>
+                    <!-- Set İlerleme Çubukları -->
+                    <div id="vacSetPills" class="flex gap-1.5"></div>
+
+                    <!-- Gösterge -->
+                    <div class="bg-dark-bg/80 p-4 rounded-2xl border border-dark-border text-center space-y-2">
+                        <div class="flex items-center justify-center gap-2">
+                            <span id="vacPhaseBadge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">HAZIR</span>
+                            <span id="vacSetCounter" class="text-[11px] font-bold text-dark-subtext">Set 1 / 3</span>
+                        </div>
+                        <div id="vacTimerDisplay" class="text-4xl font-black text-white tabular-nums">15</div>
+                        <div id="vacInstruction" class="text-[11px] text-dark-subtext">4s Nefes Al → 4s Boşalt → 15s Vakum Tut</div>
+                        <div class="grid grid-cols-4 gap-2 pt-1">
+                            <button onclick="toggleVacTimer()" id="vacStartBtn" class="col-span-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">▶ Vakumu Başlat</button>
+                            <button onclick="skipVacPhase()" class="py-2.5 rounded-xl bg-dark-card border border-dark-border text-xs font-bold text-slate-200">⏭ Atla</button>
+                            <button onclick="resetVacTimer()" class="py-2.5 rounded-xl bg-dark-card border border-dark-border text-xs font-bold text-slate-300">↺</button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Ağırlık Günlüğü -->
+                <!-- 2. GELİŞMİŞ KEGEL EGZERSİZİ SAYACI -->
+                <div class="glass-card rounded-3xl p-5 shadow-xl space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-bold text-white">⚡ Kegel Egzersizi Sayacı</h2>
+                            <p class="text-[11px] text-dark-subtext">Kademeli pelvik taban sıkma & gevşeme</p>
+                        </div>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-purple-400 cursor-pointer">
+                            <input type="checkbox" id="kegel-done-check" onchange="toggleHabit('kegel', this.checked)">
+                            <span>Tamamlandı</span>
+                        </label>
+                    </div>
+
+                    <!-- Kegel Seviye Seçici -->
+                    <div class="grid grid-cols-4 gap-1.5 bg-dark-bg p-1 rounded-xl border border-dark-border">
+                        <button onclick="selectKegLevel('k1', 5, 5, 10, this)" class="keg-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold bg-purple-600 text-white transition">1. Hafta (5s)</button>
+                        <button onclick="selectKegLevel('k2', 8, 5, 10, this)" class="keg-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold text-dark-subtext transition">2. Hafta (8s)</button>
+                        <button onclick="selectKegLevel('k3', 10, 5, 12, this)" class="keg-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold text-dark-subtext transition">3. Hafta+ (10s)</button>
+                        <button onclick="selectKegLevel('custom', 0, 0, 0, this)" class="keg-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold text-dark-subtext transition">Özel</button>
+                    </div>
+
+                    <!-- Özel Kegel Ayarı -->
+                    <div id="kegCustomPanel" class="hidden grid grid-cols-3 gap-2 bg-dark-bg/80 p-2.5 rounded-xl border border-dark-border">
+                        <div>
+                            <label class="block text-[10px] text-dark-subtext mb-1">Tekrar</label>
+                            <input type="number" id="kegCustomReps" value="10" min="3" max="30" onchange="applyKegCustom()" class="w-full bg-dark-card border border-dark-border rounded-lg px-2 py-1 text-xs font-bold text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-dark-subtext mb-1">Sıkma (sn)</label>
+                            <input type="number" id="kegCustomHold" value="7" min="2" max="30" onchange="applyKegCustom()" class="w-full bg-dark-card border border-dark-border rounded-lg px-2 py-1 text-xs font-bold text-purple-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-dark-subtext mb-1">Gevşeme (sn)</label>
+                            <input type="number" id="kegCustomRest" value="5" min="2" max="30" onchange="applyKegCustom()" class="w-full bg-dark-card border border-dark-border rounded-lg px-2 py-1 text-xs font-bold text-cyan-400">
+                        </div>
+                    </div>
+
+                    <!-- İlerleme Çubuğu -->
+                    <div class="w-full bg-dark-bg h-2 rounded-full overflow-hidden border border-dark-border">
+                        <div id="kegProgressBar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-full transition-all duration-300 w-0"></div>
+                    </div>
+
+                    <!-- Gösterge -->
+                    <div class="bg-dark-bg/80 p-4 rounded-2xl border border-dark-border text-center space-y-2">
+                        <div class="flex items-center justify-center gap-2">
+                            <span id="kegPhaseBadge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300">HAZIR</span>
+                            <span id="kegRepCounter" class="text-[11px] font-bold text-dark-subtext">Tekrar 1 / 10</span>
+                        </div>
+                        <div id="kegTimerDisplay" class="text-4xl font-black text-white tabular-nums">5</div>
+                        <div id="kegInstruction" class="text-[11px] text-dark-subtext">5 sn Sık & Tut • 5 sn Tamamen Gevşe</div>
+                        <div class="grid grid-cols-4 gap-2 pt-1">
+                            <button onclick="toggleKegTimer()" id="kegStartBtn" class="col-span-2 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white">▶ Kegel Başlat</button>
+                            <button onclick="skipKegPhase()" class="py-2.5 rounded-xl bg-dark-card border border-dark-border text-xs font-bold text-slate-200">⏭ Atla</button>
+                            <button onclick="resetKegTimer()" class="py-2.5 rounded-xl bg-dark-card border border-dark-border text-xs font-bold text-slate-300">↺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. SET ARASI 60 SN DİNLENME SAYACI -->
+                <div class="glass-card rounded-3xl p-4 shadow-xl flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-bold text-emerald-400">⏱️ 60 sn Dinlenme Sayacı</div>
+                        <div id="rest60Status" class="text-[11px] text-dark-subtext">Set arası dinlenme</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="rest60Display" class="text-xl font-black text-white tabular-nums mr-1">01:00</span>
+                        <button onclick="toggleRest60()" id="rest60Btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Başlat</button>
+                        <button onclick="startRest60(90)" class="px-2 py-1.5 rounded-xl glass-btn text-xs font-bold text-indigo-300">90s</button>
+                        <button onclick="resetRest60()" class="px-2 py-1.5 rounded-xl bg-dark-bg border border-dark-border text-xs font-bold">↺</button>
+                    </div>
+                </div>
+
+                <!-- 4. AĞIRLIK GÜNLÜĞÜ -->
                 <div class="glass-card rounded-3xl p-5 shadow-xl space-y-4">
                     <div class="flex items-center justify-between">
                         <div>
@@ -504,9 +612,9 @@
                                 <span>🍳 Kahvaltı</span>
                                 <span class="text-indigo-400">650 kcal</span>
                             </button>
-                            <button onclick="quickAddFood('Protein Shake (Yulaf+Süt+Muz)', 560, 44, 58, 15)" class="glass-btn py-2.5 px-2.5 rounded-xl text-[11px] font-semibold text-left flex justify-between items-center">
-                                <span>🥤 Shake</span>
-                                <span class="text-indigo-400">560 kcal</span>
+                            <button onclick="quickAddFood('Protein Shake (Yulaf+Süt+Muz)', 575, 43, 76, 10)" class="glass-btn py-2.5 px-2.5 rounded-xl text-[11px] font-semibold text-left flex justify-between items-center">
+                                <span>🥤 Yulaflı Shake</span>
+                                <span class="text-indigo-400">575 kcal</span>
                             </button>
                             <button onclick="quickAddFood('Tavuk Göğüs & Pilav', 780, 95, 65, 12)" class="glass-btn py-2.5 px-2.5 rounded-xl text-[11px] font-semibold text-left flex justify-between items-center">
                                 <span>🍗 Tavuk & Pilav</span>
@@ -619,6 +727,7 @@
             water: 0,
             habits: {
                 vacuum: false,
+                kegel: false,
                 creatine: false,
                 protein: false,
                 reading: false,
@@ -626,10 +735,9 @@
                 watergoal: false,
                 sport: false
             },
-            core: { plank: false, abs: false, kegel: 0 },
             care: {
-                'm-brush': false, 'm-hyaluronic': false, 'm-sunscreen': false,
-                'e-brush': false, 'e-floss': false, 'e-tongue': false, 'e-wash': false, 'e-sorbet': false
+                'm-tongue': false, 'm-brush': false, 'm-hyaluronic': false, 'm-sunscreen': false,
+                'e-brush': false, 'e-floss': false, 'e-wash': false, 'e-sorbet': false
             },
             shower: { shave: false, toner: false, stick: false },
             workouts: { upper: false },
@@ -835,13 +943,14 @@
             state.habits[key] = val;
             if (key === 'sport') state.workouts.upper = val;
             const labels = {
+                vacuum: 'Sabah Karın Vakumu',
+                kegel: 'Kegel Egzersizi',
                 creatine: 'Sabah Kreatin',
                 protein: 'Protein Hedefi',
                 reading: '30 Sayfa Kitap',
                 dailycare: 'Günlük Bakım',
                 watergoal: 'Su Tüketimi',
-                sport: 'Spor / Antrenman',
-                vacuum: 'Sabah Core'
+                sport: 'Spor / Antrenman'
             };
             logAction(`${labels[key] || key}: ${val ? 'Tamamlandı' : 'Geri alındı'}`);
             renderAll();
@@ -864,51 +973,370 @@
             saveState();
         }
 
-        let vacuumInterval = null;
-        function startVacuumTimer(sec) {
-            clearInterval(vacuumInterval);
-            let remaining = sec;
-            document.getElementById('vacuumTimerDisplay').innerText = `00:${String(remaining).padStart(2, '0')}`;
-            vacuumInterval = setInterval(() => {
-                remaining--;
-                document.getElementById('vacuumTimerDisplay').innerText = `00:${String(remaining).padStart(2, '0')}`;
-                if (remaining <= 0) {
-                    clearInterval(vacuumInterval);
-                    document.getElementById('vacuumTimerDisplay').innerText = "BİTTİ!";
+        // ==========================================
+        // SES & TİTREŞİM GERİ BİLDİRİMİ
+        // ==========================================
+        function playFeedbackBeep(freq = 660) {
+            if (navigator.vibrate) {
+                try { navigator.vibrate([120, 60, 120]); } catch (e) {}
+            }
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = freq;
+                gain.gain.value = 0.08;
+                osc.start();
+                setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // GELİŞMİŞ STOMACH VAKUM SAYACI
+        // ==========================================
+        const vacState = {
+            hold: 15,
+            rest: 15,
+            sets: 3,
+            curSet: 1,
+            phase: 'idle', // 'idle' | 'inhale' | 'exhale' | 'hold' | 'rest'
+            sec: 15,
+            running: false,
+            interval: null
+        };
+
+        function selectVacLevel(key, hold, rest, sets, btn) {
+            resetVacTimer();
+            document.querySelectorAll('.vac-lvl-btn').forEach(b => {
+                b.className = "vac-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold text-dark-subtext transition";
+            });
+            btn.className = "vac-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition";
+
+            const panel = document.getElementById('vacCustomPanel');
+            if (key === 'custom') {
+                panel.classList.remove('hidden');
+                applyVacCustom();
+            } else {
+                panel.classList.add('hidden');
+                vacState.hold = hold;
+                vacState.rest = rest;
+                vacState.sets = sets;
+                vacState.sec = hold;
+                updateVacUI();
+            }
+        }
+
+        function applyVacCustom() {
+            vacState.sets = Math.min(8, Math.max(1, parseInt(document.getElementById('vacCustomSets').value, 10) || 3));
+            vacState.hold = Math.min(90, Math.max(5, parseInt(document.getElementById('vacCustomHold').value, 10) || 25));
+            vacState.rest = Math.min(60, Math.max(5, parseInt(document.getElementById('vacCustomRest').value, 10) || 15));
+            vacState.sec = vacState.hold;
+            updateVacUI();
+        }
+
+        function updateVacUI() {
+            const pillsEl = document.getElementById('vacSetPills');
+            if (pillsEl) {
+                let html = '';
+                for (let i = 1; i <= vacState.sets; i++) {
+                    let cls = 'bg-dark-bg border border-dark-border';
+                    if (i < vacState.curSet) cls = 'bg-emerald-500';
+                    else if (i === vacState.curSet && vacState.phase !== 'idle') cls = 'bg-indigo-500 animate-pulse';
+                    html += `<div class="h-1.5 flex-1 rounded-full transition-all ${cls}"></div>`;
+                }
+                pillsEl.innerHTML = html;
+            }
+
+            document.getElementById('vacSetCounter').innerText = `Set ${vacState.curSet} / ${vacState.sets}`;
+            document.getElementById('vacTimerDisplay').innerText = vacState.sec;
+
+            const badge = document.getElementById('vacPhaseBadge');
+            const inst = document.getElementById('vacInstruction');
+
+            if (vacState.phase === 'inhale') {
+                badge.innerText = '1. DERİN NEFES AL';
+                badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300';
+                inst.innerText = 'Burnundan göğüs kafesini ve karnını doldur (4 sn)';
+            } else if (vacState.phase === 'exhale') {
+                badge.innerText = '2. NEFESİ BOŞALT';
+                badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/25 text-indigo-300';
+                inst.innerText = 'Ağzından tüm havayı tamamen üfle! (4 sn)';
+            } else if (vacState.phase === 'hold') {
+                badge.innerText = '3. VAKUM TUT';
+                badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300';
+                inst.innerText = 'Göbek deliğini omurgana çek ve tut! Belini çukurlaştırma.';
+            } else if (vacState.phase === 'rest') {
+                badge.innerText = 'DİNLENME';
+                badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+                inst.innerText = 'Karnını serbest bırak ve rahat nefes al.';
+            } else {
+                badge.innerText = 'HAZIR';
+                badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300';
+                inst.innerText = `4s Nefes Al → 4s Boşalt → ${vacState.hold}s Vakum Tut (${vacState.rest}s Dinlen)`;
+            }
+        }
+
+        function advanceVacPhase() {
+            playFeedbackBeep(vacState.phase === 'exhale' ? 780 : 580);
+            if (vacState.phase === 'inhale') {
+                vacState.phase = 'exhale';
+                vacState.sec = 4;
+            } else if (vacState.phase === 'exhale') {
+                vacState.phase = 'hold';
+                vacState.sec = vacState.hold;
+            } else if (vacState.phase === 'hold') {
+                if (vacState.curSet >= vacState.sets) {
+                    resetVacTimer();
                     state.habits.vacuum = true;
-                    logAction(`${sec}sn Stomach Vacuum tamamlandı`);
+                    logAction(`Stomach Vakum (${vacState.sets} set × ${vacState.hold}sn) tamamlandı.`);
                     renderAll();
                     saveState();
+                    return;
+                }
+                vacState.phase = 'rest';
+                vacState.sec = vacState.rest;
+            } else if (vacState.phase === 'rest') {
+                vacState.curSet++;
+                vacState.phase = 'inhale';
+                vacState.sec = 4;
+            }
+            updateVacUI();
+        }
+
+        function toggleVacTimer() {
+            const btn = document.getElementById('vacStartBtn');
+            if (vacState.running) {
+                clearInterval(vacState.interval);
+                vacState.running = false;
+                btn.innerText = '▶ Devam Et';
+                return;
+            }
+            if (vacState.phase === 'idle') {
+                vacState.curSet = 1;
+                vacState.phase = 'inhale';
+                vacState.sec = 4;
+                playFeedbackBeep(520);
+            }
+            vacState.running = true;
+            btn.innerText = '⏸ Duraklat';
+            updateVacUI();
+
+            vacState.interval = setInterval(() => {
+                vacState.sec--;
+                if (vacState.sec <= 0) {
+                    advanceVacPhase();
+                } else {
+                    if (vacState.sec <= 3) playFeedbackBeep(440);
+                    updateVacUI();
                 }
             }, 1000);
         }
 
-        function resetVacuumTimer() {
-            clearInterval(vacuumInterval);
-            document.getElementById('vacuumTimerDisplay').innerText = "00:20";
+        function skipVacPhase() {
+            if (vacState.phase === 'idle') return;
+            advanceVacPhase();
         }
 
-        function incrementKegel() {
-            if (!state.core) state.core = { plank: false, abs: false, kegel: 0 };
-            state.core.kegel = (state.core.kegel || 0) + 1;
-            renderAll();
-            saveState();
+        function resetVacTimer() {
+            clearInterval(vacState.interval);
+            vacState.running = false;
+            vacState.curSet = 1;
+            vacState.phase = 'idle';
+            vacState.sec = vacState.hold;
+            document.getElementById('vacStartBtn').innerText = '▶ Vakumu Başlat';
+            updateVacUI();
         }
 
-        function resetKegel() {
-            if (!state.core) state.core = { plank: false, abs: false, kegel: 0 };
-            state.core.kegel = 0;
-            renderAll();
-            saveState();
+        // ==========================================
+        // GELİŞMİŞ KEGEL EGZERSİZİ SAYACI
+        // ==========================================
+        const kegState = {
+            hold: 5,
+            rest: 5,
+            reps: 10,
+            curRep: 1,
+            phase: 'idle', // 'idle' | 'hold' | 'rest'
+            sec: 5,
+            running: false,
+            interval: null
+        };
+
+        function selectKegLevel(key, hold, rest, reps, btn) {
+            resetKegTimer();
+            document.querySelectorAll('.keg-lvl-btn').forEach(b => {
+                b.className = "keg-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold text-dark-subtext transition";
+            });
+            btn.className = "keg-lvl-btn py-1.5 px-1 rounded-lg text-[11px] font-bold bg-purple-600 text-white transition";
+
+            const panel = document.getElementById('kegCustomPanel');
+            if (key === 'custom') {
+                panel.classList.remove('hidden');
+                applyKegCustom();
+            } else {
+                panel.classList.add('hidden');
+                kegState.hold = hold;
+                kegState.rest = rest;
+                kegState.reps = reps;
+                kegState.sec = hold;
+                updateKegUI();
+            }
         }
 
-        function toggleCoreItem(key, val) {
-            if (!state.core) state.core = { plank: false, abs: false, kegel: 0 };
-            state.core[key] = val;
-            renderAll();
-            saveState();
+        function applyKegCustom() {
+            kegState.reps = Math.min(30, Math.max(3, parseInt(document.getElementById('kegCustomReps').value, 10) || 10));
+            kegState.hold = Math.min(30, Math.max(2, parseInt(document.getElementById('kegCustomHold').value, 10) || 7));
+            kegState.rest = Math.min(30, Math.max(2, parseInt(document.getElementById('kegCustomRest').value, 10) || 5));
+            kegState.sec = kegState.hold;
+            updateKegUI();
         }
 
+        function updateKegUI() {
+            const pct = kegState.phase === 'idle' ? 0 : Math.round(((kegState.curRep - 1) / kegState.reps) * 100);
+            document.getElementById('kegProgressBar').style.width = `${pct}%`;
+            document.getElementById('kegRepCounter').innerText = `Tekrar ${kegState.curRep} / ${kegState.reps}`;
+            document.getElementById('kegTimerDisplay').innerText = kegState.sec;
+
+            const badge = document.getElementById('kegPhaseBadge');
+            const inst = document.getElementById('kegInstruction');
+
+            if (kegState.phase === 'hold') {
+                badge.innerText = 'PELVİK TABANI SIK';
+                badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-300';
+                inst.innerText = 'Sadece pelvik taban kasını yukarı sık ve tut; nefesini tutma.';
+            } else if (kegState.phase === 'rest') {
+                badge.innerText = 'TAMAMEN GEVŞE';
+                badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300';
+                inst.innerText = 'Kasları tamamen serbest bırak ve dinlen.';
+            } else {
+                badge.innerText = 'HAZIR';
+                badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300';
+                inst.innerText = `${kegState.hold} sn Sık & Tut • ${kegState.rest} sn Tamamen Gevşe`;
+            }
+        }
+
+        function advanceKegPhase() {
+            playFeedbackBeep(kegState.phase === 'rest' ? 720 : 540);
+            if (kegState.phase === 'hold') {
+                kegState.phase = 'rest';
+                kegState.sec = kegState.rest;
+            } else if (kegState.phase === 'rest') {
+                if (kegState.curRep >= kegState.reps) {
+                    document.getElementById('kegProgressBar').style.width = '100%';
+                    resetKegTimer();
+                    state.habits.kegel = true;
+                    logAction(`Kegel Egzersizi (${kegState.reps} tekrar × ${kegState.hold}sn) tamamlandı.`);
+                    renderAll();
+                    saveState();
+                    return;
+                }
+                kegState.curRep++;
+                kegState.phase = 'hold';
+                kegState.sec = kegState.hold;
+            }
+            updateKegUI();
+        }
+
+        function toggleKegTimer() {
+            const btn = document.getElementById('kegStartBtn');
+            if (kegState.running) {
+                clearInterval(kegState.interval);
+                kegState.running = false;
+                btn.innerText = '▶ Devam Et';
+                return;
+            }
+            if (kegState.phase === 'idle') {
+                kegState.curRep = 1;
+                kegState.phase = 'hold';
+                kegState.sec = kegState.hold;
+                playFeedbackBeep(660);
+            }
+            kegState.running = true;
+            btn.innerText = '⏸ Duraklat';
+            updateKegUI();
+
+            kegState.interval = setInterval(() => {
+                kegState.sec--;
+                if (kegState.sec <= 0) {
+                    advanceKegPhase();
+                } else {
+                    updateKegUI();
+                }
+            }, 1000);
+        }
+
+        function skipKegPhase() {
+            if (kegState.phase === 'idle') return;
+            advanceKegPhase();
+        }
+
+        function resetKegTimer() {
+            clearInterval(kegState.interval);
+            kegState.running = false;
+            kegState.curRep = 1;
+            kegState.phase = 'idle';
+            kegState.sec = kegState.hold;
+            document.getElementById('kegStartBtn').innerText = '▶ Kegel Başlat';
+            updateKegUI();
+        }
+
+        // ==========================================
+        // SET ARASI 60 SN DİNLENME SAYACI
+        // ==========================================
+        const rest60State = { sec: 60, running: false, interval: null };
+
+        function fmtMMSS(s) {
+            const m = String(Math.floor(s / 60)).padStart(2, '0');
+            const r = String(s % 60).padStart(2, '0');
+            return `${m}:${r}`;
+        }
+
+        function toggleRest60() {
+            if (rest60State.running) {
+                clearInterval(rest60State.interval);
+                rest60State.running = false;
+                document.getElementById('rest60Btn').innerText = 'Devam';
+                document.getElementById('rest60Status').innerText = 'Duraklatıldı';
+            } else {
+                startRest60(rest60State.sec > 0 ? rest60State.sec : 60);
+            }
+        }
+
+        function startRest60(sec) {
+            clearInterval(rest60State.interval);
+            rest60State.sec = sec;
+            rest60State.running = true;
+            document.getElementById('rest60Btn').innerText = 'Duraklat';
+            document.getElementById('rest60Status').innerText = 'Dinleniliyor...';
+            document.getElementById('rest60Display').innerText = fmtMMSS(sec);
+
+            rest60State.interval = setInterval(() => {
+                rest60State.sec--;
+                document.getElementById('rest60Display').innerText = fmtMMSS(Math.max(0, rest60State.sec));
+                if (rest60State.sec <= 0) {
+                    clearInterval(rest60State.interval);
+                    rest60State.running = false;
+                    rest60State.sec = 60;
+                    document.getElementById('rest60Btn').innerText = 'Başlat';
+                    document.getElementById('rest60Status').innerText = '🔥 Süre doldu! Yeni sete geç';
+                    playFeedbackBeep(780);
+                }
+            }, 1000);
+        }
+
+        function resetRest60() {
+            clearInterval(rest60State.interval);
+            rest60State.running = false;
+            rest60State.sec = 60;
+            document.getElementById('rest60Display').innerText = '01:00';
+            document.getElementById('rest60Btn').innerText = 'Başlat';
+            document.getElementById('rest60Status').innerText = 'Set arası dinlenme';
+        }
+
+        // ==========================================
+        // AĞIRLIK GÜNLÜĞÜ
+        // ==========================================
         function toggleWorkout(type) {
             state.workouts[type] = !state.workouts[type];
             state.habits.sport = state.workouts[type];
@@ -974,8 +1402,8 @@
             document.getElementById('waterProgressText').innerText = `${state.water} ml`;
             document.getElementById('waterProgressBar').style.width = `${waterPct}%`;
 
-            // Günlük Takviye & Hedefler (6 öğe)
-            const goalKeys = ['creatine', 'protein', 'reading', 'dailycare', 'watergoal', 'sport'];
+            // Günlük Takviye & Hedefler (8 öğe)
+            const goalKeys = ['vacuum', 'kegel', 'creatine', 'protein', 'reading', 'dailycare', 'watergoal', 'sport'];
             let completedGoals = 0;
             goalKeys.forEach(k => {
                 const isChecked = !!(state.habits && state.habits[k]);
@@ -985,11 +1413,9 @@
             });
             document.getElementById('dailyGoalsProgress').innerText = `${completedGoals} / ${goalKeys.length}`;
 
-            // Core
+            // Antrenman sekmesindeki Vakum / Kegel onay kutuları
             document.getElementById('core-done-check').checked = !!(state.habits && state.habits.vacuum);
-            document.getElementById('core-plank').checked = !!(state.core && state.core.plank);
-            document.getElementById('core-abs').checked = !!(state.core && state.core.abs);
-            document.getElementById('kegelCountDisplay').innerText = `${(state.core && state.core.kegel) || 0} / 15`;
+            document.getElementById('kegel-done-check').checked = !!(state.habits && state.habits.kegel);
 
             // Bakım
             Object.keys(defaultState.care).forEach(k => {
@@ -1028,6 +1454,8 @@
             document.getElementById('activeStreak').innerText = `🔥 ${streakCount}`;
             document.getElementById('splashStreak').innerText = `🔥 ${streakCount} Gün`;
 
+            updateVacUI();
+            updateKegUI();
             renderShowerHistory();
             renderLogs();
         }
@@ -1095,3 +1523,4 @@
     </script>
 </body>
 </html>
+```
