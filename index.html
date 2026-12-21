@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Yaşam Asistanı</title>
+  <title>Asistan</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -20,6 +20,9 @@
       --amber-soft: rgba(245, 158, 11, 0.15);
       --red: #ef4444;
       --red-soft: rgba(239, 68, 68, 0.15);
+      --cyan: #06b6d4;
+      --cyan-soft: rgba(6, 182, 212, 0.15);
+      --purple: #8b5cf6;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
@@ -107,9 +110,9 @@
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn.green { background: var(--green); border-color: var(--green); color: #06281e; }
     .btn.amber { background: var(--amber); border-color: var(--amber); color: #111827; }
+    .btn.cyan { background: var(--cyan); border-color: var(--cyan); color: #042f2e; }
     .btn.danger { color: var(--red); }
     .btn.active-chip { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-    .btn.active-b { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
 
     .prog-track {
       width: 100%; height: 9px;
@@ -165,17 +168,190 @@
     }
     .alert-box.show { display: block; }
 
-    /* Sayaçlar (Vakum / Kegel / Dinlenme) */
-    .timer-box {
-      background: var(--card-2);
+    /* ==========================================================================
+       SPOR SEKMESİ ÜST SEÇİM BAR (VAKUM / KEGEL / FİTNESS)
+       ========================================================================== */
+    .sport-mode-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
-      text-align: center;
-      margin: 10px 0;
+      padding: 5px;
+      margin-bottom: 14px;
     }
-    .timer-big { font-size: 36px; font-weight: 800; letter-spacing: 1px; margin: 4px 0; }
-    .timer-phase { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .sport-mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .sport-mode-btn.active-vac {
+      background: var(--cyan-soft);
+      color: #22d3ee;
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
+    }
+    .sport-mode-btn.active-keg {
+      background: var(--amber-soft);
+      color: #fbbf24;
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.35);
+    }
+    .sport-mode-btn.active-fit {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .sport-subpanel { display: none; }
+    .sport-subpanel.active { display: block; }
+
+    /* ==========================================================================
+       ESTETİK DAİRESEL VAKUM & KEGEL SAYAÇLARI + ÖZEL AYAR PANELİ
+       ========================================================================== */
+    .preset-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+    .preset-pill-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .preset-pill-btn.active-vac {
+      background: var(--cyan-soft);
+      color: #22d3ee;
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
+    }
+    .preset-pill-btn.active-keg {
+      background: var(--amber-soft);
+      color: #fbbf24;
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.35);
+    }
+
+    .custom-param-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .param-cell label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    .param-cell input {
+      width: 100%;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .ring-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.035) 0%, rgba(13,16,23,0.6) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 12px;
+      margin-bottom: 12px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.07);
+      stroke-width: 8;
+    }
+    .ring-fg {
+      fill: none;
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
+    }
+    .ring-center {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+    .ring-status {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .ring-set {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .ring-num {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.05;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ring-guide {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+    }
+    .timer-actions {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 8px;
+    }
 
     /* Inputlar */
     .input, .select, .textarea {
@@ -204,7 +380,7 @@
     .macro-lbl { font-size: 11px; color: var(--muted); }
 
     /* ==========================================================================
-       HAZIR ANTRENMAN HAREKET KARTLARI (GENİŞ & AÇIKLAYICI)
+       HAZIR ANTRENMAN HAREKET KARTLARI
        ========================================================================== */
     .wo-day-switcher {
       display: grid;
@@ -558,90 +734,165 @@
     </section>
 
     <!-- ====================================================================
-         SEKME 3: SPOR (VAKUM, KEGEL, DİNLENME & HAZIR ANTRENMAN KARTLARI)
+         SEKME 3: SPOR (3 SEÇENEK: VAKUM / KEGEL / FİTNESS)
          ==================================================================== -->
     <section id="tab-antrenman" class="tab-panel">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">🌀 Stomach Vakum Sayacı</div>
-            <div class="card-sub">Hafta hafta kademeli tutuş • 3 Set</div>
+      <!-- 3'lü Üst Seçim Menüsü -->
+      <div class="sport-mode-nav">
+        <button type="button" class="sport-mode-btn" id="btnModeVac" onclick="switchSportMode('vac')">🌀 Vakum</button>
+        <button type="button" class="sport-mode-btn" id="btnModeKeg" onclick="switchSportMode('keg')">⚡ Kegel</button>
+        <button type="button" class="sport-mode-btn active-fit" id="btnModeFit" onclick="switchSportMode('fit')">🏋️ Fitness</button>
+      </div>
+
+      <!-- SEÇENEK 1: VAKUM (3s NEFES AL -> 3s NEFES VER -> 20s TUT -> 15s DİNLEN • 5 SET) -->
+      <div id="sport-panel-vac" class="sport-subpanel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🌀 Stomach Vakum Sayacı</div>
+              <div class="card-sub">3s Nefes Al → 3s Nefes Ver → 20s Tut → 15s Dinlen • 5 Set</div>
+            </div>
+            <span class="pf-badge maturing" id="vacBadge" style="background:var(--cyan-soft); color:#22d3ee;">HAZIR</span>
           </div>
-          <span class="pf-badge peak" id="vacStatusBadge">HAZIR</span>
-        </div>
-        <div class="btn-row" style="margin-bottom:8px;">
-          <button class="btn active-chip" onclick="setVacDuration(15, this)">1. Hafta (15s)</button>
-          <button class="btn" onclick="setVacDuration(20, this)">2. Hafta (20s)</button>
-          <button class="btn" onclick="setVacDuration(30, this)">3. Hafta+ (30s)</button>
-        </div>
-        <div class="timer-box">
-          <div class="timer-phase" id="vacPhase">Set <span id="vacSet">1</span> / 3</div>
-          <div class="timer-big" id="vacTime">15</div>
-          <div style="font-size:11px; color:var(--muted);" id="vacHint">4s Nefes Al → 4s Boşalt → Vakum Tut</div>
-        </div>
-        <div class="btn-row">
-          <button class="btn primary" onclick="startVacTimer()">▶ Vakumu Başlat</button>
-          <button class="btn" onclick="resetVacTimer()">↺ Sıfırla</button>
+
+          <div class="preset-pills" id="vacPresets">
+            <button type="button" class="preset-pill-btn" onclick="selectVacPreset(1, this)">1. Hafta (15s)</button>
+            <button type="button" class="preset-pill-btn active-vac" onclick="selectVacPreset(2, this)">2. Hafta (20s)</button>
+            <button type="button" class="preset-pill-btn" onclick="selectVacPreset(3, this)">3. Hafta+ (30s)</button>
+            <button type="button" class="preset-pill-btn" onclick="selectVacPreset('custom', this)">Özel</button>
+          </div>
+
+          <div class="custom-param-grid">
+            <div class="param-cell">
+              <label>Set</label>
+              <input type="number" id="vacSetInput" min="1" max="15" value="5" onchange="onVacParamChange()" />
+            </div>
+            <div class="param-cell">
+              <label>Tutuş (sn)</label>
+              <input type="number" id="vacHoldInput" min="5" max="120" value="20" onchange="onVacParamChange()" />
+            </div>
+            <div class="param-cell">
+              <label>Dinlenme (sn)</label>
+              <input type="number" id="vacRestInput" min="5" max="120" value="15" onchange="onVacParamChange()" />
+            </div>
+          </div>
+
+          <div class="ring-stage">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+                <circle class="ring-fg" id="vacRingCircle" cx="60" cy="60" r="52" stroke="#06b6d4" stroke-dasharray="326.72" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="ring-center">
+                <div class="ring-status" id="vacPhaseLabel" style="color:#22d3ee;">HAZIR</div>
+                <div class="ring-set">Set <span id="vacCurSet">1</span> / <span id="vacTotSet">5</span></div>
+                <div class="ring-num" id="vacTimeNum">3</div>
+              </div>
+            </div>
+            <div class="ring-guide" id="vacGuideText">3s Nefes Al → 3s Boşalt → <strong style="color:#22d3ee;">20s Vakum Tut</strong> → 15s Dinlen</div>
+          </div>
+
+          <div class="timer-actions">
+            <button type="button" class="btn cyan" id="vacStartBtn" onclick="toggleVacTimer()">▶ Vakumu Başlat</button>
+            <button type="button" class="btn" onclick="skipVacPhase()">⏭ Atla</button>
+            <button type="button" class="btn" onclick="resetVacTimer()">↺</button>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">⚡ Kegel Egzersizi Sayacı</div>
-            <div class="card-sub">Kademeli pelvik taban sıkma &amp; gevşeme • 10 Tekrar</div>
+      <!-- SEÇENEK 2: KEGEL -->
+      <div id="sport-panel-keg" class="sport-subpanel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">⚡ Kegel Egzersizi Sayacı</div>
+              <div class="card-sub">Kademeli pelvik taban sıkma &amp; gevşeme</div>
+            </div>
+            <span class="pf-badge ready" id="kegBadge">HAZIR</span>
           </div>
-        </div>
-        <div class="btn-row" style="margin-bottom:8px;">
-          <button class="btn active-chip" onclick="setKegelDuration(5, this)">1. Hafta (5s)</button>
-          <button class="btn" onclick="setKegelDuration(8, this)">2. Hafta (8s)</button>
-          <button class="btn" onclick="setKegelDuration(10, this)">3. Hafta+ (10s)</button>
-        </div>
-        <div class="timer-box">
-          <div class="timer-phase" id="kegPhase">Tekrar <span id="kegRep">1</span> / 10 • <span id="kegMode">SIK</span></div>
-          <div class="timer-big" id="kegTime">5</div>
-        </div>
-        <div class="btn-row">
-          <button class="btn primary" onclick="startKegelTimer()">▶ Kegel Başlat</button>
-          <button class="btn" onclick="resetKegelTimer()">↺ Sıfırla</button>
+
+          <div class="preset-pills" id="kegPresets">
+            <button type="button" class="preset-pill-btn active-keg" onclick="selectKegPreset(1, this)">1. Hafta (5s)</button>
+            <button type="button" class="preset-pill-btn" onclick="selectKegPreset(2, this)">2. Hafta (8s)</button>
+            <button type="button" class="preset-pill-btn" onclick="selectKegPreset(3, this)">3. Hafta+ (10s)</button>
+            <button type="button" class="preset-pill-btn" onclick="selectKegPreset('custom', this)">Özel</button>
+          </div>
+
+          <div class="custom-param-grid">
+            <div class="param-cell">
+              <label>Tekrar</label>
+              <input type="number" id="kegRepInput" min="1" max="50" value="10" onchange="onKegParamChange()" />
+            </div>
+            <div class="param-cell">
+              <label>Sıkma (sn)</label>
+              <input type="number" id="kegHoldInput" min="2" max="60" value="5" onchange="onKegParamChange()" />
+            </div>
+            <div class="param-cell">
+              <label>Gevşeme (sn)</label>
+              <input type="number" id="kegRestInput" min="2" max="60" value="5" onchange="onKegParamChange()" />
+            </div>
+          </div>
+
+          <div class="ring-stage">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+                <circle class="ring-fg" id="kegRingCircle" cx="60" cy="60" r="52" stroke="#f59e0b" stroke-dasharray="326.72" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="ring-center">
+                <div class="ring-status" id="kegPhaseLabel" style="color:#fbbf24;">HAZIR</div>
+                <div class="ring-set">Tekrar <span id="kegCurRep">1</span> / <span id="kegTotRep">10</span></div>
+                <div class="ring-num" id="kegTimeNum">5</div>
+              </div>
+            </div>
+            <div class="ring-guide" id="kegGuideText"><strong style="color:#fbbf24;">5 sn Sık &amp; Tut</strong> • 5 sn Tamamen Gevşe</div>
+          </div>
+
+          <div class="timer-actions">
+            <button type="button" class="btn amber" id="kegStartBtn" onclick="toggleKegTimer()">▶ Kegel Başlat</button>
+            <button type="button" class="btn" onclick="skipKegPhase()">⏭ Atla</button>
+            <button type="button" class="btn" onclick="resetKegTimer()">↺</button>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">⏱️ Set Arası Dinlenme Sayacı</div>
-            <div class="card-sub">Bileşiklerde 90–120s, izolasyonlarda 60s</div>
+      <!-- SEÇENEK 3: FİTNESS (DİNLENME SAYACI + HAZIR ANTRENMAN KARTLARI) -->
+      <div id="sport-panel-fit" class="sport-subpanel active">
+        <div class="card">
+          <div class="card-head" style="margin-bottom:8px;">
+            <div>
+              <div class="card-title">⏱️ Set Arası Dinlenme Sayacı</div>
+              <div class="card-sub">Bileşiklerde 90–120s, izolasyonlarda 60s</div>
+            </div>
+            <div style="font-size:22px; font-weight:900; color:var(--amber); font-variant-numeric:tabular-nums;" id="restDisplay">01:00</div>
           </div>
-          <div style="font-size:20px; font-weight:800; color:var(--amber);" id="restDisplay">01:00</div>
-        </div>
-        <div class="btn-row">
-          <button class="btn primary" onclick="startRest(60)">▶ 60 sn</button>
-          <button class="btn primary" onclick="startRest(90)">▶ 90 sn</button>
-          <button class="btn primary" onclick="startRest(120)">▶ 120 sn</button>
-          <button class="btn" onclick="stopRest()">⏹ Durdur</button>
-        </div>
-      </div>
-
-      <!-- HAZIR & AÇIKLAYICI ANTRENMAN KARTLARI -->
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">🏋️ Antrenman &amp; Ağırlık Günlüğü</div>
-            <div class="card-sub">Günü seç, hareketlerin yanına doğrudan kg ve tekrar gir</div>
+          <div class="btn-row">
+            <button class="btn primary" onclick="startRest(60)">▶ 60 sn</button>
+            <button class="btn primary" onclick="startRest(90)">▶ 90 sn</button>
+            <button class="btn primary" onclick="startRest(120)">▶ 120 sn</button>
+            <button class="btn" onclick="stopRest()">⏹ Durdur</button>
           </div>
-          <span class="pf-badge peak" id="todayTotalSetsBadge">0 Set</span>
         </div>
 
-        <div class="wo-day-switcher">
-          <button type="button" class="wo-day-btn active-a" id="btnWoDayA" onclick="switchWorkoutDay('A')">🔵 A Günü (8)</button>
-          <button type="button" class="wo-day-btn" id="btnWoDayB" onclick="switchWorkoutDay('B')">🟠 B Günü (8)</button>
-          <button type="button" class="wo-day-btn" id="btnWoDayC" onclick="switchWorkoutDay('C')">🦵 Bacak &amp; Karın</button>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🏋️ Antrenman &amp; Ağırlık Günlüğü</div>
+              <div class="card-sub">Günü seç, hareketlerin yanına doğrudan kg ve tekrar gir</div>
+            </div>
+            <span class="pf-badge peak" id="todayTotalSetsBadge">0 Set</span>
+          </div>
+
+          <div class="wo-day-switcher">
+            <button type="button" class="wo-day-btn active-a" id="btnWoDayA" onclick="switchWorkoutDay('A')">🔵 A Günü (9)</button>
+            <button type="button" class="wo-day-btn" id="btnWoDayB" onclick="switchWorkoutDay('B')">🟠 B Günü (9)</button>
+            <button type="button" class="wo-day-btn" id="btnWoDayC" onclick="switchWorkoutDay('C')">🟢 C Günü</button>
+          </div>
+
+          <div id="woDaySummaryBox" style="font-size:12px; color:var(--muted); background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:9px 11px; margin-bottom:12px;"></div>
+
+          <div id="readyWorkoutCards"></div>
         </div>
-
-        <div id="woDaySummaryBox" style="font-size:12px; color:var(--muted); background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:9px 11px; margin-bottom:12px;"></div>
-
-        <div id="readyWorkoutCards"></div>
       </div>
     </section>
 
@@ -946,6 +1197,49 @@
 
   <script>
     /* ======================================================================
+       0. SES VE TİTREŞİM YARDIMCISI (SON 3 SANİYE & BİTİŞ UYARISI)
+       ====================================================================== */
+    let audioCtx = null;
+
+    function unlockAudio() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playBeep(freq = 800, durationMs = 130, vol = 0.22) {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + durationMs / 1000);
+      } catch (e) {}
+    }
+
+    function triggerCountdownAlert(rem) {
+      if (rem === 3 || rem === 2 || rem === 1) {
+        playBeep(760, 120, 0.2);
+        if (navigator.vibrate) navigator.vibrate(100);
+      } else if (rem === 0) {
+        playBeep(1080, 320, 0.28);
+        if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+      }
+    }
+
+    /* ======================================================================
        1. 02:00 GÜN DÖNÜMÜ HESAPLAMA YARDIMCILARI
        ====================================================================== */
     const DAY_ROLLOVER_HOUR = 2;
@@ -978,7 +1272,7 @@
     const PF_KEY = "asistan_parfum_v1";
 
     const defaultGoals = [
-      { id: "g1", title: "Sabah Karın Vakumu", sub: "Aç karnına 3 set", done: false },
+      { id: "g1", title: "Sabah Karın Vakumu", sub: "Aç karnına 5 set", done: false },
       { id: "g2", title: "Kegel Egzersizi", sub: "Pelvik taban aktivasyonu", done: false },
       { id: "g3", title: "Sabah Kreatin (5g)", sub: "Bol su ile birlikte", done: false },
       { id: "g4", title: "Günlük Protein Hedefi", sub: "En az 150-160g protein", done: false },
@@ -1111,7 +1405,7 @@
     }
 
     /* ======================================================================
-       3. SEKME GEÇİŞLERİ
+       3. SEKME GEÇİŞLERİ (ANA SEKMELER & SPOR ALT MODLARI)
        ====================================================================== */
     function switchMainTab(tabId, btn) {
       syncActiveDayArchive();
@@ -1121,6 +1415,24 @@
       btn.classList.add("active");
       if (tabId === "tab-gecmis") {
         populateArchiveSelector();
+      }
+    }
+
+    function switchSportMode(mode) {
+      document.querySelectorAll(".sport-subpanel").forEach(p => p.classList.remove("active"));
+      document.getElementById("btnModeVac").className = "sport-mode-btn";
+      document.getElementById("btnModeKeg").className = "sport-mode-btn";
+      document.getElementById("btnModeFit").className = "sport-mode-btn";
+
+      if (mode === "vac") {
+        document.getElementById("sport-panel-vac").classList.add("active");
+        document.getElementById("btnModeVac").classList.add("active-vac");
+      } else if (mode === "keg") {
+        document.getElementById("sport-panel-keg").classList.add("active");
+        document.getElementById("btnModeKeg").classList.add("active-keg");
+      } else {
+        document.getElementById("sport-panel-fit").classList.add("active");
+        document.getElementById("btnModeFit").classList.add("active-fit");
       }
     }
 
@@ -1219,95 +1531,318 @@
     }
 
     /* ======================================================================
-       5. SAYAÇLAR & HAZIR ANTRENMAN KARTLARI (A GÜNÜ / B GÜNÜ / BACAK)
+       5. ESTETİK DAİRESEL VAKUM & KEGEL SAYAÇLARI
+       Vakum Akışı: 3 sn Nefes Al -> 3 sn Nefes Ver -> 20 sn Tut -> 15 sn Dinlen (5 Set)
        ====================================================================== */
-    let vacDur = 15, vacCur = 15, vacSet = 1, vacInt = null;
-    function setVacDuration(sec, btn) {
-      vacDur = sec; vacCur = sec; vacSet = 1;
-      clearInterval(vacInt); vacInt = null;
-      document.getElementById("vacTime").textContent = vacCur;
-      document.getElementById("vacSet").textContent = vacSet;
-      btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active-chip"));
-      btn.classList.add("active-chip");
+    const RING_CIRCUMFERENCE = 326.72;
+
+    // --- STOMACH VAKUM ---
+    let vacCfg = { sets: 5, inhale: 3, exhale: 3, hold: 20, rest: 15 };
+    let vacState = { running: false, phase: "inhale", set: 1, rem: 3, total: 3, timer: null };
+
+    function selectVacPreset(week, btn) {
+      document.querySelectorAll("#vacPresets .preset-pill-btn").forEach(b => b.classList.remove("active-vac"));
+      if (btn) btn.classList.add("active-vac");
+
+      if (week === 1) {
+        document.getElementById("vacSetInput").value = 5;
+        document.getElementById("vacHoldInput").value = 15;
+        document.getElementById("vacRestInput").value = 15;
+      } else if (week === 2) {
+        document.getElementById("vacSetInput").value = 5;
+        document.getElementById("vacHoldInput").value = 20;
+        document.getElementById("vacRestInput").value = 15;
+      } else if (week === 3) {
+        document.getElementById("vacSetInput").value = 5;
+        document.getElementById("vacHoldInput").value = 30;
+        document.getElementById("vacRestInput").value = 20;
+      } else if (week === "custom") {
+        document.getElementById("vacHoldInput").focus();
+      }
+      onVacParamChange();
     }
-    function startVacTimer() {
-      if (vacInt) return;
-      document.getElementById("vacStatusBadge").textContent = "AKTİF";
-      vacInt = setInterval(() => {
-        vacCur--;
-        document.getElementById("vacTime").textContent = vacCur;
-        if (vacCur <= 0) {
-          if (vacSet < 3) {
-            vacSet++;
-            vacCur = vacDur;
-            document.getElementById("vacSet").textContent = vacSet;
-            document.getElementById("vacTime").textContent = vacCur;
-          } else {
-            clearInterval(vacInt); vacInt = null;
-            document.getElementById("vacStatusBadge").textContent = "TAMAMLANDI";
-            const g = state.goals.find(x => x.id === "g1");
-            if (g) { g.done = true; saveMain(); renderGoals(); }
-            pushHistory("🌀 Stomach Vakum 3 Set Tamamlandı");
-          }
+
+    function onVacParamChange() {
+      vacCfg.sets = Math.max(1, parseInt(document.getElementById("vacSetInput").value) || 5);
+      vacCfg.hold = Math.max(5, parseInt(document.getElementById("vacHoldInput").value) || 20);
+      vacCfg.rest = Math.max(5, parseInt(document.getElementById("vacRestInput").value) || 15);
+      resetVacTimer();
+    }
+
+    function renderVacRing() {
+      document.getElementById("vacCurSet").textContent = vacState.set;
+      document.getElementById("vacTotSet").textContent = vacCfg.sets;
+      document.getElementById("vacTimeNum").textContent = vacState.rem;
+
+      const ring = document.getElementById("vacRingCircle");
+      const ratio = vacState.total > 0 ? (vacState.rem / vacState.total) : 1;
+      ring.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
+
+      const phaseEl = document.getElementById("vacPhaseLabel");
+      const guideEl = document.getElementById("vacGuideText");
+      const badgeEl = document.getElementById("vacBadge");
+
+      if (!vacState.running && vacState.phase === "done") {
+        phaseEl.textContent = "BİTTİ";
+        phaseEl.style.color = "#34d399";
+        ring.style.stroke = "#10b981";
+        badgeEl.textContent = "TAMAMLANDI";
+        badgeEl.style.background = "var(--green-soft)";
+        badgeEl.style.color = "var(--green)";
+        guideEl.innerHTML = "✅ Tüm vakum setleri tamamlandı!";
+      } else if (!vacState.running && vacState.phase === "inhale" && vacState.set === 1 && vacState.rem === vacCfg.inhale) {
+        phaseEl.textContent = "HAZIR";
+        phaseEl.style.color = "#22d3ee";
+        ring.style.stroke = "#06b6d4";
+        badgeEl.textContent = "HAZIR";
+        badgeEl.style.background = "var(--cyan-soft)";
+        badgeEl.style.color = "#22d3ee";
+        guideEl.innerHTML = `3s Nefes Al → 3s Nefes Ver → <strong style="color:#22d3ee;">${vacCfg.hold}s Tut</strong> → ${vacCfg.rest}s Dinlen`;
+      } else if (vacState.phase === "inhale") {
+        phaseEl.textContent = "NEFES AL";
+        phaseEl.style.color = "#60a5fa";
+        ring.style.stroke = "#3b82f6";
+        badgeEl.textContent = vacState.running ? "NEFES AL" : "DURAKLATILDI";
+        badgeEl.style.background = "var(--accent-soft)";
+        badgeEl.style.color = "#60a5fa";
+        guideEl.innerHTML = `Derin nefes al (<strong style="color:#60a5fa;">${vacState.rem}s</strong>) • Ardından 3s nefesi tamamen boşalt`;
+      } else if (vacState.phase === "exhale") {
+        phaseEl.textContent = "NEFES VER";
+        phaseEl.style.color = "#a78bfa";
+        ring.style.stroke = "#8b5cf6";
+        badgeEl.textContent = vacState.running ? "BOŞALT" : "DURAKLATILDI";
+        badgeEl.style.background = "rgba(139, 92, 246, 0.16)";
+        badgeEl.style.color = "#a78bfa";
+        guideEl.innerHTML = `Ciğerleri tamamen boşalt (<strong style="color:#a78bfa;">${vacState.rem}s</strong>) • Karnı içeri çekmeye hazırlan`;
+      } else if (vacState.phase === "hold") {
+        phaseEl.textContent = "VAKUM TUT";
+        phaseEl.style.color = "#22d3ee";
+        ring.style.stroke = "#06b6d4";
+        badgeEl.textContent = vacState.running ? "VAKUM" : "DURAKLATILDI";
+        badgeEl.style.background = "var(--cyan-soft)";
+        badgeEl.style.color = "#22d3ee";
+        guideEl.innerHTML = `Göbek deliğini omurgaya yapıştır (<strong style="color:#22d3ee;">${vacState.rem}s</strong>)`;
+      } else if (vacState.phase === "rest") {
+        phaseEl.textContent = "DİNLEN";
+        phaseEl.style.color = "#fbbf24";
+        ring.style.stroke = "#f59e0b";
+        badgeEl.textContent = vacState.running ? "DİNLENME" : "DURAKLATILDI";
+        badgeEl.style.background = "var(--amber-soft)";
+        badgeEl.style.color = "#fbbf24";
+        guideEl.innerHTML = `Normal nefes al ve gevşe • Sonraki sete <strong style="color:#fbbf24;">${vacState.rem}s</strong>`;
+      }
+
+      document.getElementById("vacStartBtn").textContent = vacState.running ? "⏸ Duraklat" : "▶ Vakumu Başlat";
+    }
+
+    function toggleVacTimer() {
+      unlockAudio();
+      if (vacState.running) {
+        clearInterval(vacState.timer);
+        vacState.running = false;
+        renderVacRing();
+        return;
+      }
+      if (vacState.phase === "done") {
+        resetVacTimer();
+      }
+      vacState.running = true;
+      renderVacRing();
+      vacState.timer = setInterval(() => {
+        vacState.rem--;
+        if (vacState.rem > 0 && vacState.rem <= 3) {
+          triggerCountdownAlert(vacState.rem);
+        }
+        if (vacState.rem <= 0) {
+          triggerCountdownAlert(0);
+          advanceVacStep();
+        } else {
+          renderVacRing();
         }
       }, 1000);
     }
+
+    function advanceVacStep() {
+      if (vacState.phase === "inhale") {
+        vacState.phase = "exhale";
+        vacState.rem = vacCfg.exhale;
+        vacState.total = vacCfg.exhale;
+      } else if (vacState.phase === "exhale") {
+        vacState.phase = "hold";
+        vacState.rem = vacCfg.hold;
+        vacState.total = vacCfg.hold;
+      } else if (vacState.phase === "hold") {
+        if (vacState.set < vacCfg.sets) {
+          vacState.phase = "rest";
+          vacState.rem = vacCfg.rest;
+          vacState.total = vacCfg.rest;
+        } else {
+          clearInterval(vacState.timer);
+          vacState.running = false;
+          vacState.phase = "done";
+          vacState.rem = 0;
+          const g = state.goals.find(x => x.id === "g1");
+          if (g) { g.done = true; saveMain(); renderGoals(); }
+          pushHistory(`🌀 Stomach Vakum (${vacCfg.sets}×${vacCfg.hold}s) Tamamlandı`);
+        }
+      } else if (vacState.phase === "rest") {
+        vacState.set++;
+        vacState.phase = "inhale";
+        vacState.rem = vacCfg.inhale;
+        vacState.total = vacCfg.inhale;
+      }
+      renderVacRing();
+    }
+
+    function skipVacPhase() {
+      if (vacState.phase === "done") return;
+      advanceVacStep();
+    }
+
     function resetVacTimer() {
-      clearInterval(vacInt); vacInt = null;
-      vacCur = vacDur; vacSet = 1;
-      document.getElementById("vacTime").textContent = vacCur;
-      document.getElementById("vacSet").textContent = 1;
-      document.getElementById("vacStatusBadge").textContent = "HAZIR";
+      clearInterval(vacState.timer);
+      vacState = { running: false, phase: "inhale", set: 1, rem: vacCfg.inhale, total: vacCfg.inhale, timer: null };
+      renderVacRing();
     }
 
-    let kegDur = 5, kegCur = 5, kegRep = 1, kegSqueeze = true, kegInt = null;
-    function setKegelDuration(sec, btn) {
-      kegDur = sec; kegCur = sec; kegRep = 1; kegSqueeze = true;
-      clearInterval(kegInt); kegInt = null;
-      document.getElementById("kegTime").textContent = kegCur;
-      document.getElementById("kegRep").textContent = 1;
-      document.getElementById("kegMode").textContent = "SIK";
-      btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active-chip"));
-      btn.classList.add("active-chip");
+    // --- KEGEL EGZERSİZİ ---
+    let kegCfg = { reps: 10, hold: 5, rest: 5 };
+    let kegState = { running: false, phase: "hold", rep: 1, rem: 5, total: 5, timer: null };
+
+    function selectKegPreset(week, btn) {
+      document.querySelectorAll("#kegPresets .preset-pill-btn").forEach(b => b.classList.remove("active-keg"));
+      if (btn) btn.classList.add("active-keg");
+
+      if (week === 1) {
+        document.getElementById("kegRepInput").value = 10;
+        document.getElementById("kegHoldInput").value = 5;
+        document.getElementById("kegRestInput").value = 5;
+      } else if (week === 2) {
+        document.getElementById("kegRepInput").value = 10;
+        document.getElementById("kegHoldInput").value = 8;
+        document.getElementById("kegRestInput").value = 6;
+      } else if (week === 3) {
+        document.getElementById("kegRepInput").value = 12;
+        document.getElementById("kegHoldInput").value = 10;
+        document.getElementById("kegRestInput").value = 8;
+      } else if (week === "custom") {
+        document.getElementById("kegHoldInput").focus();
+      }
+      onKegParamChange();
     }
-    function startKegelTimer() {
-      if (kegInt) return;
-      kegInt = setInterval(() => {
-        kegCur--;
-        document.getElementById("kegTime").textContent = kegCur;
-        if (kegCur <= 0) {
-          if (kegSqueeze) {
-            kegSqueeze = false;
-            kegCur = 5;
-            document.getElementById("kegMode").textContent = "GEVŞE";
-          } else {
-            if (kegRep < 10) {
-              kegRep++;
-              kegSqueeze = true;
-              kegCur = kegDur;
-              document.getElementById("kegRep").textContent = kegRep;
-              document.getElementById("kegMode").textContent = "SIK";
-            } else {
-              clearInterval(kegInt); kegInt = null;
-              const g = state.goals.find(x => x.id === "g2");
-              if (g) { g.done = true; saveMain(); renderGoals(); }
-              pushHistory("⚡ Kegel 10 Tekrar Tamamlandı");
-            }
-          }
-          document.getElementById("kegTime").textContent = kegCur;
+
+    function onKegParamChange() {
+      kegCfg.reps = Math.max(1, parseInt(document.getElementById("kegRepInput").value) || 10);
+      kegCfg.hold = Math.max(2, parseInt(document.getElementById("kegHoldInput").value) || 5);
+      kegCfg.rest = Math.max(2, parseInt(document.getElementById("kegRestInput").value) || 5);
+      resetKegTimer();
+    }
+
+    function renderKegRing() {
+      document.getElementById("kegCurRep").textContent = kegState.rep;
+      document.getElementById("kegTotRep").textContent = kegCfg.reps;
+      document.getElementById("kegTimeNum").textContent = kegState.rem;
+
+      const ring = document.getElementById("kegRingCircle");
+      const ratio = kegState.total > 0 ? (kegState.rem / kegState.total) : 1;
+      ring.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
+
+      const phaseEl = document.getElementById("kegPhaseLabel");
+      const guideEl = document.getElementById("kegGuideText");
+      const badgeEl = document.getElementById("kegBadge");
+
+      if (!kegState.running && kegState.phase === "done") {
+        phaseEl.textContent = "BİTTİ";
+        phaseEl.style.color = "#34d399";
+        ring.style.stroke = "#10b981";
+        badgeEl.textContent = "TAMAMLANDI";
+        badgeEl.className = "pf-badge peak";
+        guideEl.innerHTML = "✅ Tüm Kegel tekrarları tamamlandı!";
+      } else if (kegState.phase === "rest") {
+        phaseEl.textContent = "GEVŞE";
+        phaseEl.style.color = "#60a5fa";
+        ring.style.stroke = "#3b82f6";
+        badgeEl.textContent = kegState.running ? "GEVŞEME" : "DURAKLATILDI";
+        badgeEl.className = "pf-badge maturing";
+        guideEl.innerHTML = `Pelvik tabanı tamamen serbest bırak • <strong style="color:#60a5fa;">${kegState.rem}s</strong>`;
+      } else {
+        phaseEl.textContent = kegState.running ? "SIK & TUT" : "HAZIR";
+        phaseEl.style.color = "#fbbf24";
+        ring.style.stroke = "#f59e0b";
+        badgeEl.textContent = kegState.running ? "SIKMA" : "HAZIR";
+        badgeEl.className = "pf-badge ready";
+        guideEl.innerHTML = `<strong style="color:#fbbf24;">${kegCfg.hold} sn Sık &amp; Tut</strong> • ${kegCfg.rest} sn Tamamen Gevşe`;
+      }
+
+      document.getElementById("kegStartBtn").textContent = kegState.running ? "⏸ Duraklat" : "▶ Kegel Başlat";
+    }
+
+    function toggleKegTimer() {
+      unlockAudio();
+      if (kegState.running) {
+        clearInterval(kegState.timer);
+        kegState.running = false;
+        renderKegRing();
+        return;
+      }
+      if (kegState.phase === "done") {
+        resetKegTimer();
+      }
+      kegState.running = true;
+      renderKegRing();
+      kegState.timer = setInterval(() => {
+        kegState.rem--;
+        if (kegState.rem > 0 && kegState.rem <= 3) {
+          triggerCountdownAlert(kegState.rem);
+        }
+        if (kegState.rem <= 0) {
+          triggerCountdownAlert(0);
+          advanceKegStep();
+        } else {
+          renderKegRing();
         }
       }, 1000);
     }
-    function resetKegelTimer() {
-      clearInterval(kegInt); kegInt = null;
-      kegCur = kegDur; kegRep = 1; kegSqueeze = true;
-      document.getElementById("kegTime").textContent = kegCur;
-      document.getElementById("kegRep").textContent = 1;
-      document.getElementById("kegMode").textContent = "SIK";
+
+    function advanceKegStep() {
+      if (kegState.phase === "hold") {
+        kegState.phase = "rest";
+        kegState.rem = kegCfg.rest;
+        kegState.total = kegCfg.rest;
+      } else if (kegState.phase === "rest") {
+        if (kegState.rep < kegCfg.reps) {
+          kegState.rep++;
+          kegState.phase = "hold";
+          kegState.rem = kegCfg.hold;
+          kegState.total = kegCfg.hold;
+        } else {
+          clearInterval(kegState.timer);
+          kegState.running = false;
+          kegState.phase = "done";
+          kegState.rem = 0;
+          const g = state.goals.find(x => x.id === "g2");
+          if (g) { g.done = true; saveMain(); renderGoals(); }
+          pushHistory(`⚡ Kegel (${kegCfg.reps}×${kegCfg.hold}s) Tamamlandı`);
+        }
+      }
+      renderKegRing();
     }
 
+    function skipKegPhase() {
+      if (kegState.phase === "done") return;
+      advanceKegStep();
+    }
+
+    function resetKegTimer() {
+      clearInterval(kegState.timer);
+      kegState = { running: false, phase: "hold", rep: 1, rem: kegCfg.hold, total: kegCfg.hold, timer: null };
+      renderKegRing();
+    }
+
+    // --- DİNLENME SAYACI ---
     let restInt = null;
     function startRest(sec) {
+      unlockAudio();
       clearInterval(restInt);
       let rem = sec;
       const upd = () => {
@@ -1319,7 +1854,13 @@
       restInt = setInterval(() => {
         rem--;
         upd();
-        if (rem <= 0) clearInterval(restInt);
+        if (rem > 0 && rem <= 3) {
+          triggerCountdownAlert(rem);
+        }
+        if (rem <= 0) {
+          triggerCountdownAlert(0);
+          clearInterval(restInt);
+        }
       }, 1000);
     }
     function stopRest() { clearInterval(restInt); }
@@ -1327,7 +1868,7 @@
     /* Hazır Antrenman Programı Tanımları */
     const workoutTemplates = {
       A: {
-        summary: "🔵 <strong>A Günü (8 Hareket):</strong> Düz & eğik itiş + ağır çekiş + yan omuz + biceps/triceps izolasyonu. Sehpa önce düz, sonra eğik, sonda tekrar düz.",
+        summary: "🔵 <strong>A Günü (9 Hareket):</strong> Düz & eğik itiş + ağır çekiş + yan omuz + biceps/triceps izolasyonu + sonunda İp Atlama.",
         exercises: [
           { name: "Flat Barbell Bench Press", target: "Orta Göğüs", sets: "3–4 Set • 6–10 Tekrar", desc: "Düz sehpada kürek kemiklerini geriye sabitle, barı göğüs ucuna kontrollü indir ve patlayıcı it." },
           { name: "Barbell Row", target: "Orta Sırt & Kanat", sets: "3 Set • 8–10 Tekrar", desc: "Gövde ~45° öne eğik, bel düz; barı göbek deliğine doğru çekip kürek kemiklerini sıkıştır." },
@@ -1336,29 +1877,31 @@
           { name: "Dumbbell Shoulder Press", target: "Ön & Yan Omuz", sets: "3 Set • 8–12 Tekrar", desc: "Dik sehpada beli yasla; dambılları kulak hizasından yukarı tepe noktada çarpıştırmadan it." },
           { name: "Dumbbell Lateral Raise", target: "Yan Omuz (Genişlik)", sets: "3 Set • 12–15 Tekrar", desc: "Gövde hafif önde, dirsekler hafif bükülü; serçe parmak yukarı bakacak şekilde omuz hizasına aç." },
           { name: "Incline Dumbbell Curl", target: "Biceps Uzun Baş", sets: "3 Set • 10–12 Tekrar", desc: "45° eğik sehpada kollar geride tam esnerken dirsekleri sabit tutup avuç içini yukarı çevirerek bük." },
-          { name: "Dumbbell Triceps Kickback", target: "Triceps Lateral", sets: "3 Set • 12–15 Tekrar", desc: "Düz sehpaya tek el ve dizle yaslan; dirseği gövde yanında kilitleyip ön kolu geriye tam düzleştir." }
+          { name: "Dumbbell Triceps Kickback", target: "Triceps Lateral", sets: "3 Set • 12–15 Tekrar", desc: "Düz sehpaya tek el ve dizle yaslan; dirseği gövde yanında kilitleyip ön kolu geriye tam düzleştir." },
+          { name: "İp Atlama", target: "Kardiyo & Kondisyon", sets: "10 Dakika", desc: "Üst vücut sonrası kalın mat üzerinde ayak uçlarında alçak zıpla (45s atla / 30s dinlen veya aralıksız)." }
         ]
       },
       B: {
-        summary: "🟠 <strong>B Günü (8 Hareket):</strong> Düz göğüs hacmi + alt kanat/biceps çekişi + arka omuz + üst sırt + uzun baş triceps.",
+        summary: "🟠 <strong>B Günü (9 Hareket):</strong> Düz göğüs hacmi + alt kanat/biceps + Incline Dumbbell Fly + arka omuz + üst sırt + triceps + sonunda İp Atlama.",
         exercises: [
           { name: "Flat Barbell Bench Press", target: "Orta Göğüs", sets: "3–4 Set • 6–10 Tekrar", desc: "A Günü ile aynı ana güç hareketi; önceki antrenmandaki tekrarı veya ağırlığı geçmeye odaklan." },
           { name: "Chin-Up (Avuç İçi Sana Dönük)", target: "Alt Kanat & Biceps", sets: "3 Set • Maks. Tekrar", desc: "Omuz genişliğinde alttan tutuşla çeneyi barın üzerine çıkar; biceps ve alt kanat bağlantısını hisset." },
-          { name: "Flat Dumbbell Fly", target: "Göğüs İç & Esneme", sets: "3 Set • 10–14 Tekrar", desc: "Düz sehpada dirsekler hafif kırık; göğüs kasında derin gerilme hissedene kadar yanlara aç ve kucaklar gibi kapat." },
+          { name: "Incline Dumbbell Fly", target: "Üst Göğüs & Esneme", sets: "3 Set • 10–14 Tekrar", desc: "30° eğik sehpada dirsekler hafif kırık; kontrollü indirip tepede dambılları birbirine değdirmeden (20-25 cm boşlukla) durdur." },
           { name: "Seated Dumbbell Shoulder Press", target: "Ön & Yan Omuz", sets: "3 Set • 8–12 Tekrar", desc: "Sehpayı dik konuma getir; kontrollü negatiflerle omuz başlarını tam doldur." },
           { name: "Dumbbell Hammer Curl", target: "Brachialis & Ön Kol", sets: "3 Set • 10–12 Tekrar", desc: "Avuç içleri birbirine bakar (çekiç tutuş) pozisyonda sallanmadan omuza doğru kaldır." },
           { name: "Incline Rear Delt Fly", target: "Arka Omuz", sets: "3 Set • 12–15 Tekrar", desc: "30° eğik sehpaya yüzüstü uzan; dambılları gövdeden uzaklaştırarak yanlara/geriye aç." },
           { name: "Chest-Supported Wide-Grip Dumbbell Row", target: "Üst Sırt & Trapez", sets: "3 Set • 10–12 Tekrar", desc: "Eğik sehpaya göğsünü yasla; dirsekleri 60–75° dışa açık çekerek üst sırtı izole et." },
-          { name: "Flat Bench Dumbbell Skullcrusher", target: "Triceps Uzun Baş", sets: "3 Set • 10–12 Tekrar", desc: "Düz sehpada sırtüstü yat; üst kolları hafif geriye eğik sabitleyip dambılları başın iki yanına indir." }
+          { name: "Flat Bench Dumbbell Skullcrusher", target: "Triceps Uzun Baş", sets: "3 Set • 10–12 Tekrar", desc: "Düz sehpada sırtüstü yat; üst kolları hafif geriye eğik sabitleyip dambılları başın iki yanına indir." },
+          { name: "İp Atlama", target: "Kardiyo & Kondisyon", sets: "10 Dakika", desc: "Üst vücut sonrası kalın mat üzerinde ayak uçlarında alçak zıpla (45s atla / 30s dinlen veya aralıksız)." }
         ]
       },
       C: {
-        summary: "🦵 <strong>Alt Vücut, Karın &amp; Kardiyo:</strong> Ev ekipmanlarıyla bacak kuvveti, core sıkılaştırma ve kondisyon.",
+        summary: "🟢 <strong>C Günü (Bacak, Karın &amp; Kardiyo):</strong> Ev ekipmanlarıyla bacak kuvveti, core sıkılaştırma ve sessiz gölge boksu kardiyosu.",
         exercises: [
           { name: "Barbell Squat", target: "Quadriceps & Kalça", sets: "3–4 Set • 8–12 Tekrar", desc: "Ayaklar omuz genişliğinde, göğüs dik; kalçayı geriye vererek paralel altına kontrollü in." },
           { name: "Dumbbell Goblet Squat", target: "Ön Bacak & Core", sets: "3 Set • 12–15 Tekrar", desc: "Tek ağır dambılı göğüs önünde tutup dik gövdeyle derin çömelme yap." },
           { name: "Hanging Knee Raise + Crunch", target: "Alt & Üst Karın", sets: "3 Set • 12–15 Tekrar", desc: "Barfiks barında dizleri göğse çekip ardından yerde sıkıştırma mekiği ile süper set yap." },
-          { name: "Kardiyo (Koşu / Yürüyüş / Yüzme)", target: "Kondisyon & Yağ Yakımı", sets: "20–60 Dakika", desc: "Hız/mesafe veya dakika bilgisini girerek kaydet." }
+          { name: "Gölge Boksu (Shadowboxing)", target: "Kardiyo (Sıfır Ses)", sets: "4 Raunt × 3 Dakika", desc: "Adımlama, 1-2-3-4 kombinasyonları ve eskivlerle 12–15 dk tempolu kardiyo (raunt arası 1 dk dinlen)." }
         ]
       }
     };
@@ -1374,7 +1917,6 @@
     }
 
     function getLastRecordForExercise(exName) {
-      // Bugün hariç arşivdeki en son günü bul
       const keys = Object.keys(state.dailyArchive || {}).sort().reverse();
       for (const k of keys) {
         if (k === state.activeDate) continue;
@@ -1423,7 +1965,6 @@
       const numCls = activeWoDay.toLowerCase();
 
       container.innerHTML = tpl.exercises.map((ex, idx) => {
-        // Bugün bu hareket için girilen setleri bul
         const todaySets = [];
         state.workouts.forEach((wItem, gIdx) => {
           if (wItem.name === ex.name) {
@@ -1843,6 +2384,8 @@
       renderCheckList(state.morning, "morningCareList", "morning");
       renderCheckList(state.evening, "eveningCareList", "evening");
       document.getElementById("shaveAlert").classList.toggle("show", Boolean(state.shavedToday));
+      renderVacRing();
+      renderKegRing();
       renderWorkouts();
       renderMacros();
       renderHistory();
