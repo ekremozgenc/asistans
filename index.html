@@ -1,2402 +1,913 @@
+```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Asistan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İstanbul Görevlendirme Haritası — KPSS 2026-3 SB</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #0b0d12;
-      --card: #131722;
-      --card-2: #1a2030;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.15);
-      --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.15);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.15);
-      --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.15);
-      --cyan: #06b6d4;
-      --cyan-soft: rgba(6, 182, 212, 0.15);
-      --purple: #8b5cf6;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      padding-bottom: 84px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-
-    /* Üst Bar */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(11, 13, 18, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-    }
-    .header-inner {
-      max-width: 680px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: var(--accent-soft); color: var(--accent);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px; font-weight: 800;
-    }
-    .brand h1 { font-size: 16px; font-weight: 800; }
-    .brand p { font-size: 11px; color: var(--muted); }
-    .streak-pill {
-      background: var(--amber-soft);
-      color: var(--amber);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    main { max-width: 680px; margin: 0 auto; padding: 14px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* Kartlar & Ortak Bileşenler */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
-      margin-bottom: 14px;
-    }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .card-title { font-size: 15px; font-weight: 800; }
-    .card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .btn {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.green { background: var(--green); border-color: var(--green); color: #06281e; }
-    .btn.amber { background: var(--amber); border-color: var(--amber); color: #111827; }
-    .btn.cyan { background: var(--cyan); border-color: var(--cyan); color: #042f2e; }
-    .btn.danger { color: var(--red); }
-    .btn.active-chip { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-
-    .prog-track {
-      width: 100%; height: 9px;
-      background: var(--card-2);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 10px 0;
-    }
-    .prog-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), #60a5fa);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-    .prog-fill.green { background: linear-gradient(90deg, var(--green), #34d399); }
-    .prog-fill.amber { background: linear-gradient(90deg, var(--amber), #fbbf24); }
-
-    /* Liste Öğeleri & Checkbox */
-    .check-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
-    .check-item.done { opacity: 0.55; }
-    .check-item.done .ci-title { text-decoration: line-through; }
-    .ci-left { display: flex; align-items: center; gap: 10px; }
-    .ci-box {
-      width: 20px; height: 20px; border-radius: 6px;
-      border: 2px solid var(--accent);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 800; color: #fff; flex-shrink: 0;
-    }
-    .check-item.done .ci-box { background: var(--accent); }
-    .ci-title { font-size: 13px; font-weight: 700; }
-    .ci-sub { font-size: 11px; color: var(--muted); }
-
-    .alert-box {
-      background: var(--red-soft);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-      margin-top: 10px;
-      display: none;
-    }
-    .alert-box.show { display: block; }
-
-    /* ==========================================================================
-       SPOR SEKMESİ ÜST SEÇİM BAR (VAKUM / KEGEL / FİTNESS)
-       ========================================================================== */
-    .sport-mode-nav {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 5px;
-      margin-bottom: 14px;
-    }
-    .sport-mode-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 10px 6px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-    }
-    .sport-mode-btn.active-vac {
-      background: var(--cyan-soft);
-      color: #22d3ee;
-      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
-    }
-    .sport-mode-btn.active-keg {
-      background: var(--amber-soft);
-      color: #fbbf24;
-      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.35);
-    }
-    .sport-mode-btn.active-fit {
-      background: var(--accent);
-      color: #ffffff;
-    }
-    .sport-subpanel { display: none; }
-    .sport-subpanel.active { display: block; }
-
-    /* ==========================================================================
-       ESTETİK DAİRESEL VAKUM & KEGEL SAYAÇLARI + ÖZEL AYAR PANELİ
-       ========================================================================== */
-    .preset-pills {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: #0d1017;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 4px;
-      margin-bottom: 12px;
-    }
-    .preset-pill-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 7px 4px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .preset-pill-btn.active-vac {
-      background: var(--cyan-soft);
-      color: #22d3ee;
-      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
-    }
-    .preset-pill-btn.active-keg {
-      background: var(--amber-soft);
-      color: #fbbf24;
-      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.35);
-    }
-
-    .custom-param-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 12px;
-    }
-    .param-cell label {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-      text-align: center;
-    }
-    .param-cell input {
-      width: 100%;
-      background: #0d1017;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 6px 4px;
-      font-size: 13px;
-      font-weight: 800;
-      text-align: center;
-    }
-
-    .ring-stage {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at center, rgba(255,255,255,0.035) 0%, rgba(13,16,23,0.6) 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 12px;
-      margin-bottom: 12px;
-    }
-    .ring-wrap {
-      position: relative;
-      width: 156px;
-      height: 156px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .ring-svg {
-      position: absolute;
-      inset: 0;
+    #map {
       width: 100%;
       height: 100%;
-      transform: rotate(-90deg);
+      min-height: 480px;
+      z-index: 1;
     }
-    .ring-bg {
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.07);
-      stroke-width: 8;
+    .map-shell {
+      height: calc(100vh - 138px);
+      min-height: 540px;
     }
-    .ring-fg {
-      fill: none;
-      stroke-width: 8;
-      stroke-linecap: round;
-      transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
+    @media (max-width: 1023px) {
+      .map-shell {
+        height: auto;
+        min-height: 0;
+      }
+      #map-wrap {
+        height: 460px;
+      }
+      #sidebar-list {
+        max-height: 360px;
+      }
     }
-    .ring-center {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-    }
-    .ring-status {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 2px;
-    }
-    .ring-set {
+    /* Custom permanent hospital labels */
+    .leaflet-tooltip.hosp-label {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 6px;
+      padding: 2px 6px;
       font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-    .ring-num {
-      font-size: 38px;
-      font-weight: 900;
-      line-height: 1.05;
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-    .ring-guide {
-      margin-top: 10px;
-      font-size: 12px;
       font-weight: 600;
-      color: var(--muted);
-      text-align: center;
-    }
-    .timer-actions {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
-      gap: 8px;
-    }
-
-    /* Inputlar */
-    .input, .select, .textarea {
-      width: 100%;
-      background: #0d1017;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 13px;
-      font-family: inherit;
-      margin-bottom: 8px;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-
-    /* Makro & Özet Kutuları */
-    .macro-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-    }
-    .macro-val { font-size: 16px; font-weight: 800; }
-    .macro-lbl { font-size: 11px; color: var(--muted); }
-
-    /* ==========================================================================
-       HAZIR ANTRENMAN HAREKET KARTLARI
-       ========================================================================== */
-    .wo-day-switcher {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 4px;
-      margin-bottom: 12px;
-    }
-    .wo-day-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 9px 6px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .wo-day-btn.active-a { background: var(--accent); color: #fff; }
-    .wo-day-btn.active-b { background: var(--amber); color: #111827; }
-    .wo-day-btn.active-c { background: var(--green); color: #06281e; }
-
-    .ex-ready-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px;
-      margin-bottom: 10px;
-    }
-    .ex-ready-card.has-sets {
-      border-color: rgba(16, 185, 129, 0.45);
-    }
-    .ex-ready-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .ex-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
-      font-size: 11px;
-      font-weight: 800;
-      margin-right: 6px;
-      flex-shrink: 0;
-    }
-    .ex-num.a { background: var(--accent-soft); color: #60a5fa; }
-    .ex-num.b { background: var(--amber-soft); color: var(--amber); }
-    .ex-num.c { background: var(--green-soft); color: var(--green); }
-    .ex-title-row {
-      display: flex;
-      align-items: center;
-      font-size: 14px;
-      font-weight: 800;
-    }
-    .ex-target-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.06);
-      color: var(--muted);
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
       white-space: nowrap;
     }
-    .ex-desc {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      line-height: 1.4;
+    .leaflet-tooltip.hosp-label.avrupa {
+      border-left: 3px solid #2563eb;
     }
-    .ex-last-rec {
-      font-size: 11px;
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.08);
-      border: 1px solid rgba(59, 130, 246, 0.2);
-      padding: 5px 9px;
-      border-radius: 8px;
-      margin-bottom: 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .leaflet-tooltip.hosp-label.anadolu {
+      border-left: 3px solid #0d9488;
     }
-    .ex-input-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 6px;
-      align-items: center;
-    }
-    .ex-mini-in {
-      width: 100%;
-      background: #0d1017;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .ex-sets-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 9px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .set-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--green-soft);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #6ee7b7;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 8px;
-    }
-    .set-chip button {
-      background: none;
-      border: none;
-      color: #fca5a5;
-      font-weight: 800;
-      cursor: pointer;
-      font-size: 12px;
-      padding: 0 2px;
-    }
-
-    /* Arşiv / Geçmiş Gün Detay Kartı */
-    .archive-section-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--accent);
-      margin: 12px 0 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .archive-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      padding: 6px 10px;
-      background: var(--card-2);
-      border-radius: 8px;
-      margin-bottom: 5px;
-    }
-
-    /* ==========================================================================
-       PARFÜM MODÜLÜ ÖZEL STİLLERİ
-       ========================================================================== */
-    .pf-subnav {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 4px;
-      margin-bottom: 12px;
-    }
-    .pf-subnav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px 4px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .pf-subnav-btn.active { background: var(--amber); color: #111827; }
-    .pf-subview { display: none; }
-    .pf-subview.active { display: block; }
-
-    .pf-badge {
-      font-size: 10px; font-weight: 700;
-      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
-    }
-    .pf-badge.maturing { background: var(--accent-soft); color: #60a5fa; }
-    .pf-badge.ready { background: var(--amber-soft); color: var(--amber); }
-    .pf-badge.peak { background: var(--green-soft); color: var(--green); }
-
-    .pf-star {
-      background: none; border: none; font-size: 17px;
-      color: #4b5563; cursor: pointer; padding: 0 2px;
-    }
-    .pf-star.filled { color: var(--amber); }
-
-    .pf-wish-row {
-      display: flex; align-items: flex-start; gap: 10px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; margin-bottom: 10px;
-    }
-    .pf-wish-row.done { opacity: 0.55; }
-    .pf-wish-row.done .pf-wtitle { text-decoration: line-through; }
-
-    /* Alt Navigasyon Barı (6 Sekme) */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      z-index: 50;
-      background: rgba(11, 13, 18, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 6px 6px;
-    }
-    .nav-grid {
-      max-width: 680px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 3px;
-    }
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 6px 2px;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .nav-btn .ico { font-size: 16px; }
-    .nav-btn.active { background: var(--accent-soft); color: var(--accent); }
-    .nav-btn.active[data-target="tab-parfum"] { background: var(--amber-soft); color: var(--amber); }
-
-    /* Modal */
-    .modal-bg {
-      position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      z-index: 100;
+    .leaflet-tooltip.hosp-label::before {
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
     }
-    .modal-bg.open { display: flex; }
-    .modal-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%; max-width: 420px;
-      padding: 18px;
+    .leaflet-tooltip.ashi-label {
+      background: rgba(255, 251, 235, 0.94);
+      border: 1px solid rgba(217, 119, 6, 0.45);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #92400e;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      white-space: nowrap;
+    }
+    .leaflet-tooltip.ashi-label::before {
+      display: none;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    }
+    .leaflet-popup-content {
+      margin: 12px 14px;
+      font-family: 'Inter', sans-serif;
+    }
+    .labels-hidden .leaflet-tooltip.hosp-label,
+    .labels-hidden .leaflet-tooltip.ashi-label {
+      display: none !important;
     }
   </style>
 </head>
-<body>
-
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-badge">⚡</div>
-        <div>
-          <h1>Yaşam Asistanı</h1>
-          <p id="headerDateLabel">Günlük Rutin • Gün Dönümü 02:00</p>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 px-4 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z"/>
+            <circle cx="12" cy="11" r="2.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+            İstanbul Görevlendirme Haritası
+          </h1>
+          <p class="text-xs text-slate-500 truncate">
+            KPSS 2026-3 SB • Ön Lisans • 21 Hastane &amp; 59 Acil Sağlık İstasyonu (195 Kontenjan)
+          </p>
         </div>
       </div>
-      <div class="streak-pill">🔥 <span id="streakVal">0</span> Gün</div>
+
+      <!-- Summary badges -->
+      <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+          Avrupa Hastane: <strong id="stat-eu-hosp">0</strong>
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+          <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+          Anadolu Hastane: <strong id="stat-as-hosp">0</strong>
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          112 ASHİ: <strong id="stat-ashi">0</strong> kişi
+        </span>
+      </div>
     </div>
   </header>
 
-  <main>
-    <!-- ====================================================================
-         SEKME 1: BUGÜN (SU & GÜNLÜK HEDEFLER)
-         ==================================================================== -->
-    <section id="tab-bugun" class="tab-panel active">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">💧 Günlük Su Tüketimi</div>
-            <div class="card-sub">Hedef: 3.000 ml (3.0 L) • 02:00'de sıfırlanır</div>
-          </div>
-          <div style="font-size:18px; font-weight:800; color:var(--accent);" id="waterDisplay">0 ml</div>
-        </div>
-        <div class="prog-track"><div class="prog-fill" id="waterBar" style="width:0%"></div></div>
-        <div class="btn-row">
-          <button class="btn" onclick="addWater(-200)">-200 ml</button>
-          <button class="btn primary" onclick="addWater(200)">+200 ml</button>
-          <button class="btn primary" onclick="addWater(330)">+330 ml</button>
-          <button class="btn primary" onclick="addWater(500)">+500 ml</button>
-          <button class="btn danger" onclick="resetWater()">↺ Sıfırla</button>
-        </div>
+  <!-- Filter toolbar -->
+  <div class="bg-white border-b border-slate-200 px-4 py-2.5">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center gap-2">
+      <!-- Mode selector -->
+      <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="Görünüm">
+        <button id="mode-hosp" type="button" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">
+          Hastaneler (21)
+        </button>
+        <button id="mode-all" type="button" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">
+          Tümü
+        </button>
+        <button id="mode-ashi" type="button" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">
+          112 ASHİ (31 İlçe)
+        </button>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">🎯 Günlük Takviye &amp; Hedefler</div>
-            <div class="card-sub">Tamamlanan rutinleri işaretle</div>
-          </div>
-          <div style="font-size:14px; font-weight:800; color:var(--green);" id="goalCounter">0 / 8</div>
-        </div>
-        <div id="dailyGoalsList"></div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         SEKME 2: BAKIM (SABAH / AKŞAM / DUŞ & KOLTUK ALTI)
-         ==================================================================== -->
-    <section id="tab-bakim" class="tab-panel">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">☀️ Sabah Bakımı</div>
-            <div class="card-sub">Temel sabah rutini</div>
-          </div>
-        </div>
-        <div id="morningCareList"></div>
+      <!-- Side selector -->
+      <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="Yaka">
+        <button id="side-all" type="button" class="side-btn px-2.5 py-1.5 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm transition">
+          İki Yaka
+        </button>
+        <button id="side-avrupa" type="button" class="side-btn px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
+          Avrupa
+        </button>
+        <button id="side-anadolu" type="button" class="side-btn px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
+          Anadolu
+        </button>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">🌙 Akşam Bakımı &amp; Hijyen</div>
-            <div class="card-sub">Yatmadan önce temel ağız ve yüz bakımı</div>
-          </div>
-        </div>
-        <div id="eveningCareList"></div>
+      <!-- Branch filter -->
+      <select id="branch-filter" aria-label="Branş filtresi" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <option value="all">Tüm Branşlar</option>
+        <option value="Patolojik Anatomi">Patolojik Anatomi</option>
+        <option value="Fizik Tedavi">Fizik Tedavi</option>
+        <option value="Elektronörofizyoloji">Elektronörofizyoloji</option>
+        <option value="Diyaliz">Diyaliz</option>
+        <option value="Eczane">Eczane</option>
+        <option value="İş ve Uğraşı Terapisi">İş ve Uğraşı Terapisi</option>
+        <option value="İlk ve Acil Yardım">İlk ve Acil Yardım (112)</option>
+      </select>
+
+      <!-- Label toggle -->
+      <button id="toggle-labels" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10M7 12h6m-6 5h10"/>
+        </svg>
+        İsimleri Göster
+      </button>
+
+      <!-- Fit bounds -->
+      <button id="fit-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4m12 4V4h-4M4 16v4h4m12-4v4h-4"/>
+        </svg>
+        Tümünü Sığdır
+      </button>
+
+      <!-- Basemap switch -->
+      <div class="ml-auto inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="Altlık">
+        <button id="base-street" type="button" class="base-btn px-2.5 py-1.5 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm transition">Cadde</button>
+        <button id="base-gray" type="button" class="base-btn px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">Sade</button>
+        <button id="base-topo" type="button" class="base-btn px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">Topo</button>
       </div>
+    </div>
+  </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">🚿 Duş &amp; Koltuk Altı Bakımı</div>
-            <div class="card-sub">Duş sonrası yaptığın işlemleri işaretle (Günlük arşive kaydedilir)</div>
+  <!-- Main Workspace -->
+  <main class="max-w-[1600px] mx-auto p-3 sm:p-4">
+    <div class="map-shell grid grid-cols-1 lg:grid-cols-[330px_1fr] gap-3">
+      <!-- Sidebar -->
+      <aside class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+        <div class="p-3 border-b border-slate-100 space-y-2">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/>
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+            </svg>
+            <input id="search-input" type="text" placeholder="Hastane, ilçe veya branş ara..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+            <span id="result-count">21 nokta gösteriliyor</span>
+            <span id="quota-count" class="font-semibold text-slate-700">46 kontenjan</span>
           </div>
         </div>
-        <div class="btn-row">
-          <button class="btn" id="btnShave" onclick="logShowerAction('Tıraş Oldum')">🪒 Tıraş Oldum</button>
-          <button class="btn" id="btnTonic" onclick="logShowerAction('Tonik Sürdüm')">🧪 Tonik Sürdüm</button>
-          <button class="btn" id="btnStick" onclick="logShowerAction('Stick Sürdüm')">🧴 Stick Sürdüm</button>
+        <div id="sidebar-list" class="flex-1 overflow-y-auto divide-y divide-slate-100"></div>
+        <div class="px-3 py-2 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-500 leading-snug">
+          Hastaneler gerçek yerleşke konumlarıyla; 112 ASHİ istasyonları ilçe bazlı gruplanmış olarak gösterilir.
         </div>
-        <div class="alert-box" id="shaveAlert">
-          ⚠️ Bugün tıraş oldun! Tahriş olmaması için koltuk altına Glikolik Asit toniği sürme.
+      </aside>
+
+      <!-- Map Container -->
+      <section id="map-wrap" class="relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div id="map"></div>
+        <!-- Compact floating legend -->
+        <div class="hidden sm:flex items-center gap-3 absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-200 shadow-md text-[11px] font-medium text-slate-700">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-blue-600 border-2 border-white shadow"></span> Avrupa Hastanesi
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-teal-600 border-2 border-white shadow"></span> Anadolu Hastanesi
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-amber-500 border-2 border-white shadow"></span> 112 ASHİ (İlçe)
+          </span>
         </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         SEKME 3: SPOR (3 SEÇENEK: VAKUM / KEGEL / FİTNESS)
-         ==================================================================== -->
-    <section id="tab-antrenman" class="tab-panel">
-      <!-- 3'lü Üst Seçim Menüsü -->
-      <div class="sport-mode-nav">
-        <button type="button" class="sport-mode-btn" id="btnModeVac" onclick="switchSportMode('vac')">🌀 Vakum</button>
-        <button type="button" class="sport-mode-btn" id="btnModeKeg" onclick="switchSportMode('keg')">⚡ Kegel</button>
-        <button type="button" class="sport-mode-btn active-fit" id="btnModeFit" onclick="switchSportMode('fit')">🏋️ Fitness</button>
-      </div>
-
-      <!-- SEÇENEK 1: VAKUM (3s NEFES AL -> 3s NEFES VER -> 20s TUT -> 15s DİNLEN • 5 SET) -->
-      <div id="sport-panel-vac" class="sport-subpanel">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">🌀 Stomach Vakum Sayacı</div>
-              <div class="card-sub">3s Nefes Al → 3s Nefes Ver → 20s Tut → 15s Dinlen • 5 Set</div>
-            </div>
-            <span class="pf-badge maturing" id="vacBadge" style="background:var(--cyan-soft); color:#22d3ee;">HAZIR</span>
-          </div>
-
-          <div class="preset-pills" id="vacPresets">
-            <button type="button" class="preset-pill-btn" onclick="selectVacPreset(1, this)">1. Hafta (15s)</button>
-            <button type="button" class="preset-pill-btn active-vac" onclick="selectVacPreset(2, this)">2. Hafta (20s)</button>
-            <button type="button" class="preset-pill-btn" onclick="selectVacPreset(3, this)">3. Hafta+ (30s)</button>
-            <button type="button" class="preset-pill-btn" onclick="selectVacPreset('custom', this)">Özel</button>
-          </div>
-
-          <div class="custom-param-grid">
-            <div class="param-cell">
-              <label>Set</label>
-              <input type="number" id="vacSetInput" min="1" max="15" value="5" onchange="onVacParamChange()" />
-            </div>
-            <div class="param-cell">
-              <label>Tutuş (sn)</label>
-              <input type="number" id="vacHoldInput" min="5" max="120" value="20" onchange="onVacParamChange()" />
-            </div>
-            <div class="param-cell">
-              <label>Dinlenme (sn)</label>
-              <input type="number" id="vacRestInput" min="5" max="120" value="15" onchange="onVacParamChange()" />
-            </div>
-          </div>
-
-          <div class="ring-stage">
-            <div class="ring-wrap">
-              <svg class="ring-svg" viewBox="0 0 120 120">
-                <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
-                <circle class="ring-fg" id="vacRingCircle" cx="60" cy="60" r="52" stroke="#06b6d4" stroke-dasharray="326.72" stroke-dashoffset="0"></circle>
-              </svg>
-              <div class="ring-center">
-                <div class="ring-status" id="vacPhaseLabel" style="color:#22d3ee;">HAZIR</div>
-                <div class="ring-set">Set <span id="vacCurSet">1</span> / <span id="vacTotSet">5</span></div>
-                <div class="ring-num" id="vacTimeNum">3</div>
-              </div>
-            </div>
-            <div class="ring-guide" id="vacGuideText">3s Nefes Al → 3s Boşalt → <strong style="color:#22d3ee;">20s Vakum Tut</strong> → 15s Dinlen</div>
-          </div>
-
-          <div class="timer-actions">
-            <button type="button" class="btn cyan" id="vacStartBtn" onclick="toggleVacTimer()">▶ Vakumu Başlat</button>
-            <button type="button" class="btn" onclick="skipVacPhase()">⏭ Atla</button>
-            <button type="button" class="btn" onclick="resetVacTimer()">↺</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SEÇENEK 2: KEGEL -->
-      <div id="sport-panel-keg" class="sport-subpanel">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">⚡ Kegel Egzersizi Sayacı</div>
-              <div class="card-sub">Kademeli pelvik taban sıkma &amp; gevşeme</div>
-            </div>
-            <span class="pf-badge ready" id="kegBadge">HAZIR</span>
-          </div>
-
-          <div class="preset-pills" id="kegPresets">
-            <button type="button" class="preset-pill-btn active-keg" onclick="selectKegPreset(1, this)">1. Hafta (5s)</button>
-            <button type="button" class="preset-pill-btn" onclick="selectKegPreset(2, this)">2. Hafta (8s)</button>
-            <button type="button" class="preset-pill-btn" onclick="selectKegPreset(3, this)">3. Hafta+ (10s)</button>
-            <button type="button" class="preset-pill-btn" onclick="selectKegPreset('custom', this)">Özel</button>
-          </div>
-
-          <div class="custom-param-grid">
-            <div class="param-cell">
-              <label>Tekrar</label>
-              <input type="number" id="kegRepInput" min="1" max="50" value="10" onchange="onKegParamChange()" />
-            </div>
-            <div class="param-cell">
-              <label>Sıkma (sn)</label>
-              <input type="number" id="kegHoldInput" min="2" max="60" value="5" onchange="onKegParamChange()" />
-            </div>
-            <div class="param-cell">
-              <label>Gevşeme (sn)</label>
-              <input type="number" id="kegRestInput" min="2" max="60" value="5" onchange="onKegParamChange()" />
-            </div>
-          </div>
-
-          <div class="ring-stage">
-            <div class="ring-wrap">
-              <svg class="ring-svg" viewBox="0 0 120 120">
-                <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
-                <circle class="ring-fg" id="kegRingCircle" cx="60" cy="60" r="52" stroke="#f59e0b" stroke-dasharray="326.72" stroke-dashoffset="0"></circle>
-              </svg>
-              <div class="ring-center">
-                <div class="ring-status" id="kegPhaseLabel" style="color:#fbbf24;">HAZIR</div>
-                <div class="ring-set">Tekrar <span id="kegCurRep">1</span> / <span id="kegTotRep">10</span></div>
-                <div class="ring-num" id="kegTimeNum">5</div>
-              </div>
-            </div>
-            <div class="ring-guide" id="kegGuideText"><strong style="color:#fbbf24;">5 sn Sık &amp; Tut</strong> • 5 sn Tamamen Gevşe</div>
-          </div>
-
-          <div class="timer-actions">
-            <button type="button" class="btn amber" id="kegStartBtn" onclick="toggleKegTimer()">▶ Kegel Başlat</button>
-            <button type="button" class="btn" onclick="skipKegPhase()">⏭ Atla</button>
-            <button type="button" class="btn" onclick="resetKegTimer()">↺</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SEÇENEK 3: FİTNESS (DİNLENME SAYACI + HAZIR ANTRENMAN KARTLARI) -->
-      <div id="sport-panel-fit" class="sport-subpanel active">
-        <div class="card">
-          <div class="card-head" style="margin-bottom:8px;">
-            <div>
-              <div class="card-title">⏱️ Set Arası Dinlenme Sayacı</div>
-              <div class="card-sub">Bileşiklerde 90–120s, izolasyonlarda 60s</div>
-            </div>
-            <div style="font-size:22px; font-weight:900; color:var(--amber); font-variant-numeric:tabular-nums;" id="restDisplay">01:00</div>
-          </div>
-          <div class="btn-row">
-            <button class="btn primary" onclick="startRest(60)">▶ 60 sn</button>
-            <button class="btn primary" onclick="startRest(90)">▶ 90 sn</button>
-            <button class="btn primary" onclick="startRest(120)">▶ 120 sn</button>
-            <button class="btn" onclick="stopRest()">⏹ Durdur</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">🏋️ Antrenman &amp; Ağırlık Günlüğü</div>
-              <div class="card-sub">Günü seç, hareketlerin yanına doğrudan kg ve tekrar gir</div>
-            </div>
-            <span class="pf-badge peak" id="todayTotalSetsBadge">0 Set</span>
-          </div>
-
-          <div class="wo-day-switcher">
-            <button type="button" class="wo-day-btn active-a" id="btnWoDayA" onclick="switchWorkoutDay('A')">🔵 A Günü (9)</button>
-            <button type="button" class="wo-day-btn" id="btnWoDayB" onclick="switchWorkoutDay('B')">🟠 B Günü (9)</button>
-            <button type="button" class="wo-day-btn" id="btnWoDayC" onclick="switchWorkoutDay('C')">🟢 C Günü</button>
-          </div>
-
-          <div id="woDaySummaryBox" style="font-size:12px; color:var(--muted); background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:9px 11px; margin-bottom:12px;"></div>
-
-          <div id="readyWorkoutCards"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         SEKME 4: BESLENME (KALORİ & MAKRO HEDEFİ)
-         ==================================================================== -->
-    <section id="tab-beslenme" class="tab-panel">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">🥗 Kalori &amp; Makro Hedefi</div>
-            <div class="card-sub">Gününe göre hedef seç</div>
-          </div>
-          <div class="btn-row">
-            <button class="btn" id="btnTargetRest" onclick="setMacroTarget(2550, 160, 260, 75)">Dinlenme (2550)</button>
-            <button class="btn active-chip" id="btnTargetActive" onclick="setMacroTarget(3000, 160, 330, 80)">Aktif (3000)</button>
-          </div>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:baseline;">
-          <span style="font-size:12px; color:var(--muted);">Toplam Kalori</span>
-          <strong style="font-size:20px; color:var(--green);"><span id="calNow">0</span> / <span id="calMax">3000</span> kcal</strong>
-        </div>
-        <div class="prog-track"><div class="prog-fill green" id="calBar" style="width:0%"></div></div>
-
-        <div class="grid-3" style="margin:10px 0;">
-          <div class="macro-box">
-            <div class="macro-val" style="color:#60a5fa;"><span id="proNow">0</span>/<span id="proMax">160</span>g</div>
-            <div class="macro-lbl">Protein</div>
-          </div>
-          <div class="macro-box">
-            <div class="macro-val" style="color:#fbbf24;"><span id="carbNow">0</span>/<span id="carbMax">330</span>g</div>
-            <div class="macro-lbl">Karbonhidrat</div>
-          </div>
-          <div class="macro-box">
-            <div class="macro-val" style="color:#f87171;"><span id="fatNow">0</span>/<span id="fatMax">80</span>g</div>
-            <div class="macro-lbl">Yağ</div>
-          </div>
-        </div>
-
-        <div style="font-size:12px; font-weight:700; margin:10px 0 6px; color:var(--muted);">Hızlı Hazır Öğünler (Senin Öğünlerin)</div>
-        <div class="btn-row" style="margin-bottom:10px;">
-          <button class="btn" onclick="addMeal('4 Yumurta + 40g Lor + Ekmek', 725, 40.5, 52, 39)">🍳 Kahvaltı (725 kcal)</button>
-          <button class="btn" onclick="addMeal('Yulaflı Whey Muz Shake', 561, 44.5, 71.5, 10)">🥤 Yulaf Shake (561 kcal)</button>
-          <button class="btn" onclick="addMeal('Kuzu Döner & Pirinç & Yoğurt', 1110, 39.5, 140, 42)">🍖 Döner &amp; Pilav (1110 kcal)</button>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn primary" onclick="openMealModal()">+ Manuel Öğün Ekle</button>
-          <button class="btn danger" onclick="resetMacros()">↺ Sıfırla</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         SEKME 5: PARFÜM (PARFÜM GURMESİ ENTEGRASYONU)
-         ==================================================================== -->
-    <section id="tab-parfum" class="tab-panel">
-      <div class="card" style="padding:12px 15px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <div class="card-title" style="color:var(--amber);">🧴 Parfüm Gurmesi</div>
-            <div class="card-sub">Koleksiyon, Demlenme &amp; Formül Takibi</div>
-          </div>
-          <button class="btn" onclick="openPfBackup()">💾 Yedek</button>
-        </div>
-
-        <div class="grid-3" style="margin-top:12px;">
-          <div class="macro-box">
-            <div class="macro-val" style="color:var(--amber);" id="pfStatTotal">0</div>
-            <div class="macro-lbl">Toplam Şişe</div>
-          </div>
-          <div class="macro-box">
-            <div class="macro-val" style="color:var(--amber);" id="pfStatReady">0</div>
-            <div class="macro-lbl">14+ Gün Hazır</div>
-          </div>
-          <div class="macro-box">
-            <div class="macro-val" style="color:var(--green);" id="pfStatPeak">0</div>
-            <div class="macro-lbl">30+ Gün Zirve</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pf-subnav">
-        <button class="pf-subnav-btn active" onclick="switchPfSub('pf-col', this)">🧴 Koleksiyon</button>
-        <button class="pf-subnav-btn" onclick="switchPfSub('pf-wish', this)">🛍️ İstek Listem</button>
-        <button class="pf-subnav-btn" onclick="switchPfSub('pf-calc', this)">⚖️ Hesaplayıcı</button>
-      </div>
-
-      <div id="pf-col" class="pf-subview active">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-          <div class="btn-row" id="pfFilterGroup">
-            <button class="btn active-chip" onclick="setPfFilter('all', this)">Tümü</button>
-            <button class="btn" onclick="setPfFilter('Ben', this)">Ben</button>
-            <button class="btn" onclick="setPfFilter('Eşim', this)">Eşim</button>
-          </div>
-          <button class="btn amber" onclick="openPfModal()">+ Yeni Ekle</button>
-        </div>
-        <div id="pfList"></div>
-      </div>
-
-      <div id="pf-wish" class="pf-subview">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span style="font-size:13px; font-weight:700;">Alınacak Esans &amp; Ekipmanlar</span>
-          <button class="btn amber" onclick="openPfWishModal()">+ İstek Ekle</button>
-        </div>
-        <div id="pfWishList"></div>
-
-        <div class="card" style="border-color:rgba(245,158,11,0.35);">
-          <div class="card-title" style="color:var(--amber); margin-bottom:8px;">📍 Eminönü – Tahtakale Tedarik Rehberi</div>
-          <ul style="padding-left:16px; font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:6px;">
-            <li><strong style="color:var(--text);">Sassa &amp; Cabir Esans:</strong> Niş esanslarda (Initio, PdM, Xerjoff) ithal üst seriler (<em>Luzi, Givaudan, Firmenich</em>) için öncelikli duraklar.</li>
-            <li><strong style="color:var(--text);">Yıldız Esans Deposu:</strong> Layton şişesi için <em>15 mm geçmeli (snap-on) valf</em>, koyu amber/siyah vidalı şişeler ve çözücü temini.</li>
-            <li><strong style="color:var(--text);">Altın Kural:</strong> Bilek içine 1 damla sürüp 3 dk bekle; önce 10-15 gr alıp demleyerek dene.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div id="pf-calc" class="pf-subview">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
-            <span>Şişe Hacmi</span>
-            <strong style="color:var(--amber);" id="pfVolLbl">33 ml</strong>
-          </div>
-          <div class="btn-row" style="margin-bottom:8px;">
-            <button class="btn" onclick="setPfVol(8.6)">8.6 ml</button>
-            <button class="btn" onclick="setPfVol(30)">30 ml</button>
-            <button class="btn" onclick="setPfVol(33)">33 ml</button>
-            <button class="btn" onclick="setPfVol(50)">50 ml</button>
-            <button class="btn" onclick="setPfVol(100)">100 ml</button>
-          </div>
-          <input type="range" id="pfVolRange" min="5" max="150" step="0.1" value="33" oninput="calcPf()" style="width:100%; accent-color:#f59e0b; margin-bottom:14px;" />
-
-          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
-            <span>Esans Oranı</span>
-            <strong style="color:var(--amber);" id="pfConcLbl">%25 (Extrait)</strong>
-          </div>
-          <div class="btn-row" style="margin-bottom:8px;">
-            <button class="btn" onclick="setPfConc(12)">%12 EDT</button>
-            <button class="btn" onclick="setPfConc(18)">%18 EDP</button>
-            <button class="btn" onclick="setPfConc(25)">%25 Extrait</button>
-            <button class="btn" onclick="setPfConc(30)">%30 Intense</button>
-          </div>
-          <input type="range" id="pfConcRange" min="5" max="40" step="1" value="25" oninput="calcPf()" style="width:100%; accent-color:#f59e0b;" />
-
-          <div class="grid-2" style="margin-top:14px;">
-            <div class="macro-box" style="border-color:rgba(245,158,11,0.35);">
-              <div class="macro-val" style="color:var(--amber); font-size:20px;" id="pfEssOut">8.25 ml</div>
-              <div class="macro-lbl">Saf Esans Yağı</div>
-            </div>
-            <div class="macro-box" style="border-color:rgba(245,158,11,0.35);">
-              <div class="macro-val" style="color:var(--amber); font-size:20px;" id="pfAlcOut">24.75 ml</div>
-              <div class="macro-lbl">Esans Çözücü (Alkol)</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="border-color:rgba(245,158,11,0.35);">
-          <div class="card-title" style="color:var(--amber); margin-bottom:8px;">🧪 Demlenme &amp; Katmanlama Protokolü</div>
-          <ul style="padding-left:16px; font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:6px;">
-            <li><strong style="color:var(--text);">1. İlk 24 Saat:</strong> Karışımı 3-5 dk çalkalayıp sadece ilk gün buzdolabında soğuk şoklama yap.</li>
-            <li><strong style="color:var(--text);">2. Karanlık Dolap (18–22 °C):</strong> Buzdolabından çıkarıp güneş görmeyen kapalı dolapta 14–30 gün beklet.</li>
-            <li><strong style="color:var(--text);">3. Katmanlama:</strong> Nabız noktalarına %25 Extrait, kıyafet omuzlarına %12 EDT uygula.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         SEKME 6: GEÇMİŞ (GÜN ARŞİVİ GÖRÜNTÜLEYİCİ + CANLI İŞLEM KAYITLARI)
-         ==================================================================== -->
-    <section id="tab-gecmis" class="tab-panel">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">📆 Gün Geçmişi &amp; Arşiv İnceleme</div>
-            <div class="card-sub">Dün veya önceki günleri seçerek o gün işaretlediğin verileri gör (Gün 02:00'de değişir)</div>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:8px;">
-          <select class="select" id="archiveDaySelect" onchange="renderArchiveDetail(this.value)"></select>
-          <input type="date" class="input" id="archiveDatePicker" onchange="renderArchiveDetail(this.value)" />
-        </div>
-
-        <div id="archiveDetailBox"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">📝 Canlı İşlem Kayıtları</div>
-            <div class="card-sub">Anlık yapılan işlemlerin kronolojik dökümü</div>
-          </div>
-          <button class="btn danger" onclick="clearHistory()">Temizle</button>
-        </div>
-        <div id="historyList"></div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
-  <!-- ALT NAVİGASYON BAR (6 SEKME) -->
-  <nav class="bottom-nav">
-    <div class="nav-grid">
-      <button class="nav-btn active" data-target="tab-bugun" onclick="switchMainTab('tab-bugun', this)">
-        <span class="ico">🏠</span><span>Bugün</span>
-      </button>
-      <button class="nav-btn" data-target="tab-bakim" onclick="switchMainTab('tab-bakim', this)">
-        <span class="ico">✨</span><span>Bakım</span>
-      </button>
-      <button class="nav-btn" data-target="tab-antrenman" onclick="switchMainTab('tab-antrenman', this)">
-        <span class="ico">🏋️</span><span>Spor</span>
-      </button>
-      <button class="nav-btn" data-target="tab-beslenme" onclick="switchMainTab('tab-beslenme', this)">
-        <span class="ico">🥗</span><span>Beslenme</span>
-      </button>
-      <button class="nav-btn" data-target="tab-parfum" onclick="switchMainTab('tab-parfum', this)">
-        <span class="ico">🧴</span><span>Parfüm</span>
-      </button>
-      <button class="nav-btn" data-target="tab-gecmis" onclick="switchMainTab('tab-gecmis', this)">
-        <span class="ico">📊</span><span>Geçmiş</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- MODAL: MANUEL ÖĞÜN EKLE -->
-  <div class="modal-bg" id="mealModal">
-    <div class="modal-box">
-      <div class="card-head">
-        <div class="card-title">Öğün &amp; Makro Ekle</div>
-        <button class="btn" onclick="closeModal('mealModal')">✕</button>
-      </div>
-      <input type="text" class="input" id="mName" placeholder="Öğün adı (Örn: Lorlu Omlet)" />
-      <div class="grid-2">
-        <input type="number" class="input" id="mCal" placeholder="Kalori (kcal)" />
-        <input type="number" step="0.1" class="input" id="mPro" placeholder="Protein (g)" />
-      </div>
-      <div class="grid-2">
-        <input type="number" step="0.1" class="input" id="mCarb" placeholder="Karbonhidrat (g)" />
-        <input type="number" step="0.1" class="input" id="mFat" placeholder="Yağ (g)" />
-      </div>
-      <button class="btn green" style="width:100%;" onclick="submitCustomMeal()">Kaydet</button>
-    </div>
-  </div>
-
-  <!-- MODAL: PARFÜM EKLE / DÜZENLE -->
-  <div class="modal-bg" id="pfModal">
-    <div class="modal-box">
-      <div class="card-head">
-        <div class="card-title" id="pfModalHead">Yeni Parfüm Ekle</div>
-        <button class="btn" onclick="closeModal('pfModal')">✕</button>
-      </div>
-      <input type="hidden" id="pfEditId" />
-      <input type="text" class="input" id="pfNameIn" placeholder="Parfüm Adı (Örn: Initio Rehab)" />
-      <select class="select" id="pfOwnerIn">
-        <option value="Ben">Ben</option>
-        <option value="Eşim">Eşim</option>
-      </select>
-      <input type="date" class="input" id="pfDateIn" />
-      <input type="text" class="input" id="pfConcIn" value="%25 Extrait" />
-      <select class="select" id="pfTargetIn">
-        <option value="14">14 Gün (Ferah)</option>
-        <option value="21">21 Gün (Dengeli)</option>
-        <option value="30" selected>30 Gün (Vanilya / Niş)</option>
-      </select>
-      <button class="btn amber" style="width:100%;" onclick="savePfItem()">Kaydet</button>
-    </div>
-  </div>
-
-  <!-- MODAL: İSTEK EKLE -->
-  <div class="modal-bg" id="pfWishModal">
-    <div class="modal-box">
-      <div class="card-head">
-        <div class="card-title">İstek Listesine Ekle</div>
-        <button class="btn" onclick="closeModal('pfWishModal')">✕</button>
-      </div>
-      <input type="text" class="input" id="pfWTitle" placeholder="Ürün / Esans Adı" />
-      <select class="select" id="pfWCat">
-        <option value="Esans">Esans</option>
-        <option value="Şişe & Valf">Şişe &amp; Valf</option>
-        <option value="Çözücü & Ekipman">Çözücü &amp; Ekipman</option>
-      </select>
-      <input type="text" class="input" id="pfWNote" placeholder="Mağaza / Not (Örn: Sassa Esans - 15 gr)" />
-      <button class="btn amber" style="width:100%;" onclick="savePfWish()">Listeye Ekle</button>
-    </div>
-  </div>
-
-  <!-- MODAL: PARFÜM YEDEK -->
-  <div class="modal-bg" id="pfBackupModal">
-    <div class="modal-box">
-      <div class="card-head">
-        <div class="card-title">Parfüm Verisi Yedekleme</div>
-        <button class="btn" onclick="closeModal('pfBackupModal')">✕</button>
-      </div>
-      <textarea class="textarea" id="pfBackupArea" rows="5"></textarea>
-      <div style="display:flex; justify-content:space-between; gap:8px;">
-        <button class="btn" onclick="copyPfBackup()">📋 Kopyala</button>
-        <button class="btn amber" onclick="restorePfBackup()">Geri Yükle</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    /* ======================================================================
-       0. SES VE TİTREŞİM YARDIMCISI (SON 3 SANİYE & BİTİŞ UYARISI)
-       ====================================================================== */
-    let audioCtx = null;
-
-    function unlockAudio() {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      if (!audioCtx) {
-        audioCtx = new AudioContext();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-    }
-
-    function playBeep(freq = 800, durationMs = 130, vol = 0.22) {
-      try {
-        unlockAudio();
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + durationMs / 1000);
-      } catch (e) {}
-    }
-
-    function triggerCountdownAlert(rem) {
-      if (rem === 3 || rem === 2 || rem === 1) {
-        playBeep(760, 120, 0.2);
-        if (navigator.vibrate) navigator.vibrate(100);
-      } else if (rem === 0) {
-        playBeep(1080, 320, 0.28);
-        if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
-      }
-    }
-
-    /* ======================================================================
-       1. 02:00 GÜN DÖNÜMÜ HESAPLAMA YARDIMCILARI
-       ====================================================================== */
-    const DAY_ROLLOVER_HOUR = 2;
-
-    function getLogicalDateObj(now = new Date()) {
-      const shifted = new Date(now.getTime() - DAY_ROLLOVER_HOUR * 60 * 60 * 1000);
-      return new Date(shifted.getFullYear(), shifted.getMonth(), shifted.getDate());
-    }
-
-    function getLogicalDateKey(now = new Date()) {
-      const d = getLogicalDateObj(now);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
-
-    function formatKeyTr(key) {
-      if (!key) return "";
-      const parts = key.split("-");
-      if (parts.length !== 3) return key;
-      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      return d.toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
-    }
-
-    /* ======================================================================
-       2. ANA ASİSTAN DURUMU VE GÜNLÜK ARŞİV YÖNETİMİ
-       ====================================================================== */
-    const MAIN_KEY = "yasam_asistani_v4";
-    const PF_KEY = "asistan_parfum_v1";
-
-    const defaultGoals = [
-      { id: "g1", title: "Sabah Karın Vakumu", sub: "Aç karnına 5 set", done: false },
-      { id: "g2", title: "Kegel Egzersizi", sub: "Pelvik taban aktivasyonu", done: false },
-      { id: "g3", title: "Sabah Kreatin (5g)", sub: "Bol su ile birlikte", done: false },
-      { id: "g4", title: "Günlük Protein Hedefi", sub: "En az 150-160g protein", done: false },
-      { id: "g5", title: "30 Sayfa Kitap Okuma", sub: "Günlük okuma rutini", done: false },
-      { id: "g6", title: "Günlük Bakım", sub: "Sabah ve akşam bakım rutini", done: false },
-      { id: "g7", title: "Su Tüketimi Tamam (3.0 L)", sub: "Günlük su hedefi", done: false },
-      { id: "g8", title: "Spor / Antrenman", sub: "Günün antrenmanı tamamlandı", done: false }
-    ];
-
-    const defaultMorning = [
-      { id: "m1", title: "1. Dil Temizliği", sub: "Sabah uyanınca arkadan öne temizlik", done: false },
-      { id: "m2", title: "2. Diş Fırçalama", sub: "Sabah ağız temizliği", done: false },
-      { id: "m3", title: "3. Pembe Şeritli Hyaluronik Asit Tonik", sub: "Cildi yatıştırma ve nem tutma", done: false },
-      { id: "m4", title: "4. Güneş Kremi (SPF 50+)", sub: "Dışarı çıkmadan 15 dk önce", done: false }
-    ];
-
-    const defaultEvening = [
-      { id: "e1", title: "1. Diş Fırçalama", sub: "Gece ağız bakımı", done: false },
-      { id: "e2", title: "2. Diş İpi", sub: "Ara yüz temizliği", done: false },
-      { id: "e3", title: "3. Yüz Yıkama Jeli", sub: "Gün boyu biriken kir ve yağ temizliği", done: false },
-      { id: "e4", title: "4. Yeşil Salisilik Sorbe Nemlendirici", sub: "Glikolik asit akşamları kullanma", done: false }
-    ];
-
-    function createEmptyDaySnapshot(prevMacros = null) {
-      return {
-        water: 0,
-        goals: JSON.parse(JSON.stringify(defaultGoals)),
-        morning: JSON.parse(JSON.stringify(defaultMorning)),
-        evening: JSON.parse(JSON.stringify(defaultEvening)),
-        shavedToday: false,
-        showerLogs: [],
-        workouts: [],
-        macros: {
-          cal: 0, pro: 0, carb: 0, fat: 0,
-          maxCal: prevMacros ? prevMacros.maxCal : 3000,
-          maxPro: prevMacros ? prevMacros.maxPro : 160,
-          maxCarb: prevMacros ? prevMacros.maxCarb : 330,
-          maxFat: prevMacros ? prevMacros.maxFat : 80
-        }
-      };
-    }
-
-    let state = loadMainState();
-
-    function loadMainState() {
-      const currentKey = getLogicalDateKey();
-      let parsed = null;
-      try {
-        parsed = JSON.parse(localStorage.getItem(MAIN_KEY)) || JSON.parse(localStorage.getItem("yasam_asistani_v3"));
-      } catch (e) {}
-
-      if (!parsed) {
-        const fresh = createEmptyDaySnapshot();
-        return {
-          activeDate: currentKey,
-          ...fresh,
-          dailyArchive: {},
-          history: []
-        };
-      }
-
-      if (!parsed.dailyArchive) parsed.dailyArchive = {};
-      if (!parsed.showerLogs) parsed.showerLogs = [];
-
-      if (parsed.activeDate && parsed.activeDate !== currentKey) {
-        parsed.dailyArchive[parsed.activeDate] = {
-          water: parsed.water || 0,
-          goals: parsed.goals || [],
-          morning: parsed.morning || [],
-          evening: parsed.evening || [],
-          shavedToday: Boolean(parsed.shavedToday),
-          showerLogs: parsed.showerLogs || [],
-          workouts: parsed.workouts || [],
-          macros: parsed.macros || createEmptyDaySnapshot().macros
-        };
-        const nextDay = createEmptyDaySnapshot(parsed.macros);
-        Object.assign(parsed, nextDay);
-        parsed.activeDate = currentKey;
-      } else if (!parsed.activeDate) {
-        parsed.activeDate = currentKey;
-      }
-
-      return parsed;
-    }
-
-    function syncActiveDayArchive() {
-      const currentKey = getLogicalDateKey();
-      if (state.activeDate !== currentKey) {
-        state.dailyArchive[state.activeDate] = {
-          water: state.water,
-          goals: state.goals,
-          morning: state.morning,
-          evening: state.evening,
-          shavedToday: state.shavedToday,
-          showerLogs: state.showerLogs,
-          workouts: state.workouts,
-          macros: state.macros
-        };
-        const nextDay = createEmptyDaySnapshot(state.macros);
-        Object.assign(state, nextDay);
-        state.activeDate = currentKey;
-        saveMain();
-        renderAllUI();
-        return;
-      }
-      state.dailyArchive[currentKey] = {
-        water: state.water,
-        goals: state.goals,
-        morning: state.morning,
-        evening: state.evening,
-        shavedToday: state.shavedToday,
-        showerLogs: state.showerLogs,
-        workouts: state.workouts,
-        macros: state.macros
-      };
-    }
-
-    function saveMain() {
-      syncActiveDayArchive();
-      localStorage.setItem(MAIN_KEY, JSON.stringify(state));
-    }
-
-    function pushHistory(text) {
-      const time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      const logicalDateStr = state.activeDate.split("-").reverse().join(".");
-      state.history.unshift(`${logicalDateStr} ${time} — ${text}`);
-      if (state.history.length > 80) state.history.pop();
-      saveMain();
-      renderHistory();
-    }
-
-    /* ======================================================================
-       3. SEKME GEÇİŞLERİ (ANA SEKMELER & SPOR ALT MODLARI)
-       ====================================================================== */
-    function switchMainTab(tabId, btn) {
-      syncActiveDayArchive();
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById(tabId).classList.add("active");
-      btn.classList.add("active");
-      if (tabId === "tab-gecmis") {
-        populateArchiveSelector();
-      }
-    }
-
-    function switchSportMode(mode) {
-      document.querySelectorAll(".sport-subpanel").forEach(p => p.classList.remove("active"));
-      document.getElementById("btnModeVac").className = "sport-mode-btn";
-      document.getElementById("btnModeKeg").className = "sport-mode-btn";
-      document.getElementById("btnModeFit").className = "sport-mode-btn";
-
-      if (mode === "vac") {
-        document.getElementById("sport-panel-vac").classList.add("active");
-        document.getElementById("btnModeVac").classList.add("active-vac");
-      } else if (mode === "keg") {
-        document.getElementById("sport-panel-keg").classList.add("active");
-        document.getElementById("btnModeKeg").classList.add("active-keg");
-      } else {
-        document.getElementById("sport-panel-fit").classList.add("active");
-        document.getElementById("btnModeFit").classList.add("active-fit");
-      }
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    /* ======================================================================
-       4. SU & GÜNLÜK HEDEFLER & BAKIM
-       ====================================================================== */
-    function renderWater() {
-      document.getElementById("waterDisplay").textContent = state.water + " ml";
-      const pct = Math.min(100, Math.round((state.water / 3000) * 100));
-      document.getElementById("waterBar").style.width = pct + "%";
-    }
-
-    function addWater(ml) {
-      state.water = Math.max(0, state.water + ml);
-      if (state.water >= 3000) {
-        const g = state.goals.find(x => x.id === "g7");
-        if (g) g.done = true;
-      }
-      saveMain();
-      renderWater();
-      renderGoals();
-      pushHistory(`💧 Su güncellendi: ${state.water} ml`);
-    }
-
-    function resetWater() {
-      state.water = 0;
-      saveMain();
-      renderWater();
-    }
-
-    function renderCheckList(arr, elId, type) {
-      const box = document.getElementById(elId);
-      box.innerHTML = arr.map(item => `
-        <div class="check-item ${item.done ? "done" : ""}" onclick="toggleCheck('${type}', '${item.id}')">
-          <div class="ci-left">
-            <div class="ci-box">${item.done ? "✓" : ""}</div>
-            <div>
-              <div class="ci-title">${item.title}</div>
-              <div class="ci-sub">${item.sub}</div>
-            </div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function toggleCheck(type, id) {
-      const list = state[type];
-      const item = list.find(x => x.id === id);
-      if (!item) return;
-      item.done = !item.done;
-      saveMain();
-      renderGoals();
-      renderCheckList(state.morning, "morningCareList", "morning");
-      renderCheckList(state.evening, "eveningCareList", "evening");
-      if (item.done) pushHistory(`✅ ${item.title}`);
-    }
-
-    function renderGoals() {
-      renderCheckList(state.goals, "dailyGoalsList", "goals");
-      const doneCount = state.goals.filter(g => g.done).length;
-      document.getElementById("goalCounter").textContent = `${doneCount} / ${state.goals.length}`;
-      document.getElementById("streakVal").textContent = calculateStreak();
-    }
-
-    function calculateStreak() {
-      let streak = 0;
-      const d = getLogicalDateObj();
-      for (let i = 0; i < 365; i++) {
-        const checkDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i);
-        const key = `${checkDate.getFullYear()}-${String(checkDate.getMonth() + 1).padStart(2, "0")}-${String(checkDate.getDate()).padStart(2, "0")}`;
-        const snap = key === state.activeDate ? state : state.dailyArchive[key];
-        if (!snap || !snap.goals) {
-          if (i === 0) continue;
-          break;
-        }
-        const done = snap.goals.filter(g => g.done).length;
-        if (done >= 5) streak++;
-        else if (i > 0) break;
-      }
-      return streak;
-    }
-
-    function logShowerAction(label) {
-      if (label === "Tıraş Oldum") {
-        state.shavedToday = !state.shavedToday;
-        document.getElementById("shaveAlert").classList.toggle("show", state.shavedToday);
-      }
-      if (!state.showerLogs) state.showerLogs = [];
-      state.showerLogs.push(label);
-      saveMain();
-      pushHistory(`🚿 Duş & Bakım: ${label}`);
-    }
-
-    /* ======================================================================
-       5. ESTETİK DAİRESEL VAKUM & KEGEL SAYAÇLARI
-       Vakum Akışı: 3 sn Nefes Al -> 3 sn Nefes Ver -> 20 sn Tut -> 15 sn Dinlen (5 Set)
-       ====================================================================== */
-    const RING_CIRCUMFERENCE = 326.72;
-
-    // --- STOMACH VAKUM ---
-    let vacCfg = { sets: 5, inhale: 3, exhale: 3, hold: 20, rest: 15 };
-    let vacState = { running: false, phase: "inhale", set: 1, rem: 3, total: 3, timer: null };
-
-    function selectVacPreset(week, btn) {
-      document.querySelectorAll("#vacPresets .preset-pill-btn").forEach(b => b.classList.remove("active-vac"));
-      if (btn) btn.classList.add("active-vac");
-
-      if (week === 1) {
-        document.getElementById("vacSetInput").value = 5;
-        document.getElementById("vacHoldInput").value = 15;
-        document.getElementById("vacRestInput").value = 15;
-      } else if (week === 2) {
-        document.getElementById("vacSetInput").value = 5;
-        document.getElementById("vacHoldInput").value = 20;
-        document.getElementById("vacRestInput").value = 15;
-      } else if (week === 3) {
-        document.getElementById("vacSetInput").value = 5;
-        document.getElementById("vacHoldInput").value = 30;
-        document.getElementById("vacRestInput").value = 20;
-      } else if (week === "custom") {
-        document.getElementById("vacHoldInput").focus();
-      }
-      onVacParamChange();
-    }
-
-    function onVacParamChange() {
-      vacCfg.sets = Math.max(1, parseInt(document.getElementById("vacSetInput").value) || 5);
-      vacCfg.hold = Math.max(5, parseInt(document.getElementById("vacHoldInput").value) || 20);
-      vacCfg.rest = Math.max(5, parseInt(document.getElementById("vacRestInput").value) || 15);
-      resetVacTimer();
-    }
-
-    function renderVacRing() {
-      document.getElementById("vacCurSet").textContent = vacState.set;
-      document.getElementById("vacTotSet").textContent = vacCfg.sets;
-      document.getElementById("vacTimeNum").textContent = vacState.rem;
-
-      const ring = document.getElementById("vacRingCircle");
-      const ratio = vacState.total > 0 ? (vacState.rem / vacState.total) : 1;
-      ring.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
-
-      const phaseEl = document.getElementById("vacPhaseLabel");
-      const guideEl = document.getElementById("vacGuideText");
-      const badgeEl = document.getElementById("vacBadge");
-
-      if (!vacState.running && vacState.phase === "done") {
-        phaseEl.textContent = "BİTTİ";
-        phaseEl.style.color = "#34d399";
-        ring.style.stroke = "#10b981";
-        badgeEl.textContent = "TAMAMLANDI";
-        badgeEl.style.background = "var(--green-soft)";
-        badgeEl.style.color = "var(--green)";
-        guideEl.innerHTML = "✅ Tüm vakum setleri tamamlandı!";
-      } else if (!vacState.running && vacState.phase === "inhale" && vacState.set === 1 && vacState.rem === vacCfg.inhale) {
-        phaseEl.textContent = "HAZIR";
-        phaseEl.style.color = "#22d3ee";
-        ring.style.stroke = "#06b6d4";
-        badgeEl.textContent = "HAZIR";
-        badgeEl.style.background = "var(--cyan-soft)";
-        badgeEl.style.color = "#22d3ee";
-        guideEl.innerHTML = `3s Nefes Al → 3s Nefes Ver → <strong style="color:#22d3ee;">${vacCfg.hold}s Tut</strong> → ${vacCfg.rest}s Dinlen`;
-      } else if (vacState.phase === "inhale") {
-        phaseEl.textContent = "NEFES AL";
-        phaseEl.style.color = "#60a5fa";
-        ring.style.stroke = "#3b82f6";
-        badgeEl.textContent = vacState.running ? "NEFES AL" : "DURAKLATILDI";
-        badgeEl.style.background = "var(--accent-soft)";
-        badgeEl.style.color = "#60a5fa";
-        guideEl.innerHTML = `Derin nefes al (<strong style="color:#60a5fa;">${vacState.rem}s</strong>) • Ardından 3s nefesi tamamen boşalt`;
-      } else if (vacState.phase === "exhale") {
-        phaseEl.textContent = "NEFES VER";
-        phaseEl.style.color = "#a78bfa";
-        ring.style.stroke = "#8b5cf6";
-        badgeEl.textContent = vacState.running ? "BOŞALT" : "DURAKLATILDI";
-        badgeEl.style.background = "rgba(139, 92, 246, 0.16)";
-        badgeEl.style.color = "#a78bfa";
-        guideEl.innerHTML = `Ciğerleri tamamen boşalt (<strong style="color:#a78bfa;">${vacState.rem}s</strong>) • Karnı içeri çekmeye hazırlan`;
-      } else if (vacState.phase === "hold") {
-        phaseEl.textContent = "VAKUM TUT";
-        phaseEl.style.color = "#22d3ee";
-        ring.style.stroke = "#06b6d4";
-        badgeEl.textContent = vacState.running ? "VAKUM" : "DURAKLATILDI";
-        badgeEl.style.background = "var(--cyan-soft)";
-        badgeEl.style.color = "#22d3ee";
-        guideEl.innerHTML = `Göbek deliğini omurgaya yapıştır (<strong style="color:#22d3ee;">${vacState.rem}s</strong>)`;
-      } else if (vacState.phase === "rest") {
-        phaseEl.textContent = "DİNLEN";
-        phaseEl.style.color = "#fbbf24";
-        ring.style.stroke = "#f59e0b";
-        badgeEl.textContent = vacState.running ? "DİNLENME" : "DURAKLATILDI";
-        badgeEl.style.background = "var(--amber-soft)";
-        badgeEl.style.color = "#fbbf24";
-        guideEl.innerHTML = `Normal nefes al ve gevşe • Sonraki sete <strong style="color:#fbbf24;">${vacState.rem}s</strong>`;
-      }
-
-      document.getElementById("vacStartBtn").textContent = vacState.running ? "⏸ Duraklat" : "▶ Vakumu Başlat";
-    }
-
-    function toggleVacTimer() {
-      unlockAudio();
-      if (vacState.running) {
-        clearInterval(vacState.timer);
-        vacState.running = false;
-        renderVacRing();
-        return;
-      }
-      if (vacState.phase === "done") {
-        resetVacTimer();
-      }
-      vacState.running = true;
-      renderVacRing();
-      vacState.timer = setInterval(() => {
-        vacState.rem--;
-        if (vacState.rem > 0 && vacState.rem <= 3) {
-          triggerCountdownAlert(vacState.rem);
-        }
-        if (vacState.rem <= 0) {
-          triggerCountdownAlert(0);
-          advanceVacStep();
-        } else {
-          renderVacRing();
-        }
-      }, 1000);
-    }
-
-    function advanceVacStep() {
-      if (vacState.phase === "inhale") {
-        vacState.phase = "exhale";
-        vacState.rem = vacCfg.exhale;
-        vacState.total = vacCfg.exhale;
-      } else if (vacState.phase === "exhale") {
-        vacState.phase = "hold";
-        vacState.rem = vacCfg.hold;
-        vacState.total = vacCfg.hold;
-      } else if (vacState.phase === "hold") {
-        if (vacState.set < vacCfg.sets) {
-          vacState.phase = "rest";
-          vacState.rem = vacCfg.rest;
-          vacState.total = vacCfg.rest;
-        } else {
-          clearInterval(vacState.timer);
-          vacState.running = false;
-          vacState.phase = "done";
-          vacState.rem = 0;
-          const g = state.goals.find(x => x.id === "g1");
-          if (g) { g.done = true; saveMain(); renderGoals(); }
-          pushHistory(`🌀 Stomach Vakum (${vacCfg.sets}×${vacCfg.hold}s) Tamamlandı`);
-        }
-      } else if (vacState.phase === "rest") {
-        vacState.set++;
-        vacState.phase = "inhale";
-        vacState.rem = vacCfg.inhale;
-        vacState.total = vacCfg.inhale;
-      }
-      renderVacRing();
-    }
-
-    function skipVacPhase() {
-      if (vacState.phase === "done") return;
-      advanceVacStep();
-    }
-
-    function resetVacTimer() {
-      clearInterval(vacState.timer);
-      vacState = { running: false, phase: "inhale", set: 1, rem: vacCfg.inhale, total: vacCfg.inhale, timer: null };
-      renderVacRing();
-    }
-
-    // --- KEGEL EGZERSİZİ ---
-    let kegCfg = { reps: 10, hold: 5, rest: 5 };
-    let kegState = { running: false, phase: "hold", rep: 1, rem: 5, total: 5, timer: null };
-
-    function selectKegPreset(week, btn) {
-      document.querySelectorAll("#kegPresets .preset-pill-btn").forEach(b => b.classList.remove("active-keg"));
-      if (btn) btn.classList.add("active-keg");
-
-      if (week === 1) {
-        document.getElementById("kegRepInput").value = 10;
-        document.getElementById("kegHoldInput").value = 5;
-        document.getElementById("kegRestInput").value = 5;
-      } else if (week === 2) {
-        document.getElementById("kegRepInput").value = 10;
-        document.getElementById("kegHoldInput").value = 8;
-        document.getElementById("kegRestInput").value = 6;
-      } else if (week === 3) {
-        document.getElementById("kegRepInput").value = 12;
-        document.getElementById("kegHoldInput").value = 10;
-        document.getElementById("kegRestInput").value = 8;
-      } else if (week === "custom") {
-        document.getElementById("kegHoldInput").focus();
-      }
-      onKegParamChange();
-    }
-
-    function onKegParamChange() {
-      kegCfg.reps = Math.max(1, parseInt(document.getElementById("kegRepInput").value) || 10);
-      kegCfg.hold = Math.max(2, parseInt(document.getElementById("kegHoldInput").value) || 5);
-      kegCfg.rest = Math.max(2, parseInt(document.getElementById("kegRestInput").value) || 5);
-      resetKegTimer();
-    }
-
-    function renderKegRing() {
-      document.getElementById("kegCurRep").textContent = kegState.rep;
-      document.getElementById("kegTotRep").textContent = kegCfg.reps;
-      document.getElementById("kegTimeNum").textContent = kegState.rem;
-
-      const ring = document.getElementById("kegRingCircle");
-      const ratio = kegState.total > 0 ? (kegState.rem / kegState.total) : 1;
-      ring.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
-
-      const phaseEl = document.getElementById("kegPhaseLabel");
-      const guideEl = document.getElementById("kegGuideText");
-      const badgeEl = document.getElementById("kegBadge");
-
-      if (!kegState.running && kegState.phase === "done") {
-        phaseEl.textContent = "BİTTİ";
-        phaseEl.style.color = "#34d399";
-        ring.style.stroke = "#10b981";
-        badgeEl.textContent = "TAMAMLANDI";
-        badgeEl.className = "pf-badge peak";
-        guideEl.innerHTML = "✅ Tüm Kegel tekrarları tamamlandı!";
-      } else if (kegState.phase === "rest") {
-        phaseEl.textContent = "GEVŞE";
-        phaseEl.style.color = "#60a5fa";
-        ring.style.stroke = "#3b82f6";
-        badgeEl.textContent = kegState.running ? "GEVŞEME" : "DURAKLATILDI";
-        badgeEl.className = "pf-badge maturing";
-        guideEl.innerHTML = `Pelvik tabanı tamamen serbest bırak • <strong style="color:#60a5fa;">${kegState.rem}s</strong>`;
-      } else {
-        phaseEl.textContent = kegState.running ? "SIK & TUT" : "HAZIR";
-        phaseEl.style.color = "#fbbf24";
-        ring.style.stroke = "#f59e0b";
-        badgeEl.textContent = kegState.running ? "SIKMA" : "HAZIR";
-        badgeEl.className = "pf-badge ready";
-        guideEl.innerHTML = `<strong style="color:#fbbf24;">${kegCfg.hold} sn Sık &amp; Tut</strong> • ${kegCfg.rest} sn Tamamen Gevşe`;
-      }
-
-      document.getElementById("kegStartBtn").textContent = kegState.running ? "⏸ Duraklat" : "▶ Kegel Başlat";
-    }
-
-    function toggleKegTimer() {
-      unlockAudio();
-      if (kegState.running) {
-        clearInterval(kegState.timer);
-        kegState.running = false;
-        renderKegRing();
-        return;
-      }
-      if (kegState.phase === "done") {
-        resetKegTimer();
-      }
-      kegState.running = true;
-      renderKegRing();
-      kegState.timer = setInterval(() => {
-        kegState.rem--;
-        if (kegState.rem > 0 && kegState.rem <= 3) {
-          triggerCountdownAlert(kegState.rem);
-        }
-        if (kegState.rem <= 0) {
-          triggerCountdownAlert(0);
-          advanceKegStep();
-        } else {
-          renderKegRing();
-        }
-      }, 1000);
-    }
-
-    function advanceKegStep() {
-      if (kegState.phase === "hold") {
-        kegState.phase = "rest";
-        kegState.rem = kegCfg.rest;
-        kegState.total = kegCfg.rest;
-      } else if (kegState.phase === "rest") {
-        if (kegState.rep < kegCfg.reps) {
-          kegState.rep++;
-          kegState.phase = "hold";
-          kegState.rem = kegCfg.hold;
-          kegState.total = kegCfg.hold;
-        } else {
-          clearInterval(kegState.timer);
-          kegState.running = false;
-          kegState.phase = "done";
-          kegState.rem = 0;
-          const g = state.goals.find(x => x.id === "g2");
-          if (g) { g.done = true; saveMain(); renderGoals(); }
-          pushHistory(`⚡ Kegel (${kegCfg.reps}×${kegCfg.hold}s) Tamamlandı`);
-        }
-      }
-      renderKegRing();
-    }
-
-    function skipKegPhase() {
-      if (kegState.phase === "done") return;
-      advanceKegStep();
-    }
-
-    function resetKegTimer() {
-      clearInterval(kegState.timer);
-      kegState = { running: false, phase: "hold", rep: 1, rem: kegCfg.hold, total: kegCfg.hold, timer: null };
-      renderKegRing();
-    }
-
-    // --- DİNLENME SAYACI ---
-    let restInt = null;
-    function startRest(sec) {
-      unlockAudio();
-      clearInterval(restInt);
-      let rem = sec;
-      const upd = () => {
-        const m = String(Math.floor(rem / 60)).padStart(2, "0");
-        const s = String(rem % 60).padStart(2, "0");
-        document.getElementById("restDisplay").textContent = `${m}:${s}`;
-      };
-      upd();
-      restInt = setInterval(() => {
-        rem--;
-        upd();
-        if (rem > 0 && rem <= 3) {
-          triggerCountdownAlert(rem);
-        }
-        if (rem <= 0) {
-          triggerCountdownAlert(0);
-          clearInterval(restInt);
-        }
-      }, 1000);
-    }
-    function stopRest() { clearInterval(restInt); }
-
-    /* Hazır Antrenman Programı Tanımları */
-    const workoutTemplates = {
-      A: {
-        summary: "🔵 <strong>A Günü (9 Hareket):</strong> Düz & eğik itiş + ağır çekiş + yan omuz + biceps/triceps izolasyonu + sonunda İp Atlama.",
-        exercises: [
-          { name: "Flat Barbell Bench Press", target: "Orta Göğüs", sets: "3–4 Set • 6–10 Tekrar", desc: "Düz sehpada kürek kemiklerini geriye sabitle, barı göğüs ucuna kontrollü indir ve patlayıcı it." },
-          { name: "Barbell Row", target: "Orta Sırt & Kanat", sets: "3 Set • 8–10 Tekrar", desc: "Gövde ~45° öne eğik, bel düz; barı göbek deliğine doğru çekip kürek kemiklerini sıkıştır." },
-          { name: "Incline Dumbbell Bench Press", target: "Üst Göğüs", sets: "3 Set • 8–12 Tekrar", desc: "Sehpayı 30° açıya al; dambılları dirsekler vücutla 45° açı yapacak şekilde indirip yukarı birleştir." },
-          { name: "Barfiks (Pull-Up)", target: "Geniş Sırt (Lat)", sets: "3 Set • Maks. Tekrar", desc: "Omuz genişliğinden biraz açık üstten tutuşla göğsünü bara doğru çek, inişi 2 saniyede kontrol et." },
-          { name: "Dumbbell Shoulder Press", target: "Ön & Yan Omuz", sets: "3 Set • 8–12 Tekrar", desc: "Dik sehpada beli yasla; dambılları kulak hizasından yukarı tepe noktada çarpıştırmadan it." },
-          { name: "Dumbbell Lateral Raise", target: "Yan Omuz (Genişlik)", sets: "3 Set • 12–15 Tekrar", desc: "Gövde hafif önde, dirsekler hafif bükülü; serçe parmak yukarı bakacak şekilde omuz hizasına aç." },
-          { name: "Incline Dumbbell Curl", target: "Biceps Uzun Baş", sets: "3 Set • 10–12 Tekrar", desc: "45° eğik sehpada kollar geride tam esnerken dirsekleri sabit tutup avuç içini yukarı çevirerek bük." },
-          { name: "Dumbbell Triceps Kickback", target: "Triceps Lateral", sets: "3 Set • 12–15 Tekrar", desc: "Düz sehpaya tek el ve dizle yaslan; dirseği gövde yanında kilitleyip ön kolu geriye tam düzleştir." },
-          { name: "İp Atlama", target: "Kardiyo & Kondisyon", sets: "10 Dakika", desc: "Üst vücut sonrası kalın mat üzerinde ayak uçlarında alçak zıpla (45s atla / 30s dinlen veya aralıksız)." }
+    // 21 Unique Hospitals from KPSS 2026-3 SB Tablo 2 (Safari.pdf) — verified coordinates
+    const hospitals = [
+      {
+        id: 'h1',
+        short: 'Haydarpaşa Numune',
+        full: 'T.C. Sağlık Bakanlığı İstanbul Haydarpaşa Numune EAH',
+        district: 'Üsküdar',
+        side: 'Anadolu',
+        lat: 41.0047,
+        lng: 29.0238,
+        dir: 'top',
+        offset: [0, -10],
+        positions: [{ code: '203019691', branch: 'Patolojik Anatomi', count: 3 }]
+      },
+      {
+        id: 'h2',
+        short: 'Cemil Taşcıoğlu ŞH',
+        full: 'T.C. Sağlık Bakanlığı İstanbul Prof. Dr. Cemil Taşcıoğlu Şehir Hastanesi',
+        district: 'Şişli',
+        side: 'Avrupa',
+        lat: 41.0644,
+        lng: 28.9742,
+        dir: 'top',
+        offset: [0, -10],
+        positions: [
+          { code: '203019698', branch: 'Patolojik Anatomi', count: 2 },
+          { code: '203019740', branch: 'Elektronörofizyoloji', count: 1 }
         ]
       },
-      B: {
-        summary: "🟠 <strong>B Günü (9 Hareket):</strong> Düz göğüs hacmi + alt kanat/biceps + Incline Dumbbell Fly + arka omuz + üst sırt + triceps + sonunda İp Atlama.",
-        exercises: [
-          { name: "Flat Barbell Bench Press", target: "Orta Göğüs", sets: "3–4 Set • 6–10 Tekrar", desc: "A Günü ile aynı ana güç hareketi; önceki antrenmandaki tekrarı veya ağırlığı geçmeye odaklan." },
-          { name: "Chin-Up (Avuç İçi Sana Dönük)", target: "Alt Kanat & Biceps", sets: "3 Set • Maks. Tekrar", desc: "Omuz genişliğinde alttan tutuşla çeneyi barın üzerine çıkar; biceps ve alt kanat bağlantısını hisset." },
-          { name: "Incline Dumbbell Fly", target: "Üst Göğüs & Esneme", sets: "3 Set • 10–14 Tekrar", desc: "30° eğik sehpada dirsekler hafif kırık; kontrollü indirip tepede dambılları birbirine değdirmeden (20-25 cm boşlukla) durdur." },
-          { name: "Seated Dumbbell Shoulder Press", target: "Ön & Yan Omuz", sets: "3 Set • 8–12 Tekrar", desc: "Sehpayı dik konuma getir; kontrollü negatiflerle omuz başlarını tam doldur." },
-          { name: "Dumbbell Hammer Curl", target: "Brachialis & Ön Kol", sets: "3 Set • 10–12 Tekrar", desc: "Avuç içleri birbirine bakar (çekiç tutuş) pozisyonda sallanmadan omuza doğru kaldır." },
-          { name: "Incline Rear Delt Fly", target: "Arka Omuz", sets: "3 Set • 12–15 Tekrar", desc: "30° eğik sehpaya yüzüstü uzan; dambılları gövdeden uzaklaştırarak yanlara/geriye aç." },
-          { name: "Chest-Supported Wide-Grip Dumbbell Row", target: "Üst Sırt & Trapez", sets: "3 Set • 10–12 Tekrar", desc: "Eğik sehpaya göğsünü yasla; dirsekleri 60–75° dışa açık çekerek üst sırtı izole et." },
-          { name: "Flat Bench Dumbbell Skullcrusher", target: "Triceps Uzun Baş", sets: "3 Set • 10–12 Tekrar", desc: "Düz sehpada sırtüstü yat; üst kolları hafif geriye eğik sabitleyip dambılları başın iki yanına indir." },
-          { name: "İp Atlama", target: "Kardiyo & Kondisyon", sets: "10 Dakika", desc: "Üst vücut sonrası kalın mat üzerinde ayak uçlarında alçak zıpla (45s atla / 30s dinlen veya aralıksız)." }
+      {
+        id: 'h3',
+        short: 'Çam ve Sakura ŞH',
+        full: 'T.C. Sağlık Bakanlığı Başakşehir Çam ve Sakura Şehir Hastanesi',
+        district: 'Başakşehir',
+        side: 'Avrupa',
+        lat: 41.1058,
+        lng: 28.7767,
+        dir: 'top',
+        offset: [0, -10],
+        positions: [{ code: '203019705', branch: 'Fizik Tedavi', count: 5 }]
+      },
+      {
+        id: 'h4',
+        short: 'Göztepe ŞH',
+        full: 'T.C. Sağlık Bakanlığı Göztepe Prof. Dr. Süleyman Yalçın Şehir Hastanesi',
+        district: 'Kadıköy',
+        side: 'Anadolu',
+        lat: 40.9872,
+        lng: 29.0565,
+        dir: 'right',
+        offset: [8, 0],
+        positions: [{ code: '203019712', branch: 'Fizik Tedavi', count: 1 }]
+      },
+      {
+        id: 'h5',
+        short: 'Tuzla DH',
+        full: 'T.C. Sağlık Bakanlığı Tuzla Devlet Hastanesi',
+        district: 'Tuzla',
+        side: 'Anadolu',
+        lat: 40.8526,
+        lng: 29.2989,
+        dir: 'top',
+        offset: [0, -10],
+        positions: [
+          { code: '203019719', branch: 'Fizik Tedavi', count: 1 },
+          { code: '203020230', branch: 'Diyaliz', count: 3 }
         ]
       },
-      C: {
-        summary: "🟢 <strong>C Günü (Bacak, Karın &amp; Kardiyo):</strong> Ev ekipmanlarıyla bacak kuvveti, core sıkılaştırma ve sessiz gölge boksu kardiyosu.",
-        exercises: [
-          { name: "Barbell Squat", target: "Quadriceps & Kalça", sets: "3–4 Set • 8–12 Tekrar", desc: "Ayaklar omuz genişliğinde, göğüs dik; kalçayı geriye vererek paralel altına kontrollü in." },
-          { name: "Dumbbell Goblet Squat", target: "Ön Bacak & Core", sets: "3 Set • 12–15 Tekrar", desc: "Tek ağır dambılı göğüs önünde tutup dik gövdeyle derin çömelme yap." },
-          { name: "Hanging Knee Raise + Crunch", target: "Alt & Üst Karın", sets: "3 Set • 12–15 Tekrar", desc: "Barfiks barında dizleri göğse çekip ardından yerde sıkıştırma mekiği ile süper set yap." },
-          { name: "Gölge Boksu (Shadowboxing)", target: "Kardiyo (Sıfır Ses)", sets: "4 Raunt × 3 Dakika", desc: "Adımlama, 1-2-3-4 kombinasyonları ve eskivlerle 12–15 dk tempolu kardiyo (raunt arası 1 dk dinlen)." }
+      {
+        id: 'h6',
+        short: 'Marmara Pendik EAH',
+        full: 'T.C. Sağlık Bakanlığı Marmara Üniversitesi Pendik EAH',
+        district: 'Pendik',
+        side: 'Anadolu',
+        lat: 40.8889,
+        lng: 29.2625,
+        dir: 'left',
+        offset: [-8, 0],
+        positions: [{ code: '203019726', branch: 'Elektronörofizyoloji', count: 1 }]
+      },
+      {
+        id: 'h7',
+        short: 'Kanuni S. Süleyman',
+        full: 'T.C. Sağlık Bakanlığı İstanbul Kanuni Sultan Süleyman EAH',
+        district: 'Küçükçekmece',
+        side: 'Avrupa',
+        lat: 41.0552,
+        lng: 28.7600,
+        dir: 'top',
+        offset: [0, -10],
+        positions: [{ code: '203019733', branch: 'Elektronörofizyoloji', count: 2 }]
+      },
+      {
+        id: 'h8',
+        short: 'İstanbul FTR EAH',
+        full: 'T.C. Sağlık Bakanlığı İstanbul Fizik Tedavi ve Rehabilitasyon EAH',
+        district: 'Bahçelievler',
+        side: 'Avrupa',
+        lat: 40.9951,
+        lng: 28.8535,
+        dir: 'left',
+        offset: [-8, 0],
+        positions: [{ code: '203019747', branch: 'Elektronörofizyoloji', count: 1 }]
+      },
+      {
+        id: 'h9',
+        short: 'Fatih Sultan Mehmet',
+        full: 'T.C. Sağlık Bakanlığı İstanbul Fatih Sultan Mehmet EAH',
+        district: 'Ataşehir',
+        side: 'Anadolu',
+        lat: 40.9706,
+        lng: 29.1049,
+        dir: 'right',
+        offset: [8, 0],
+        positions: [{ code: '203019754', branch: 'Elektronörofizyoloji', count: 2 }]
+      },
+      {
+        id: 'h10',
+        short: 'Haseki EAH',
+        full: 'T.C. Sağlık Bakanlığı İstanbul Haseki EAH (Sultangazi)',
+        district: 'Sultangazi',
+        side: 'Avrupa',
+        lat: 41.1043,
+        lng: 28.8726,
+        dir: 'top',
+        offset: [0, -10],
+        positions: [{ code: '203019761', branch: 'Elektronörofizyoloji', count: 1 }]
+      },
+      {
+        id: 'h11',
+        short: 'Abdülhamid Han',
+        full: 'T.C. Sağlık Bakanlığı İstanbul Sultan 2. Abdülhamid Han EAH',
+        district: 'Üsküdar',
+        side: 'Anadolu',
+        lat: 41.0003,
+        lng: 29.0290,
+        dir: 'bottom',
+        offset: [0, 10],
+        positions: [
+          { code: '203020181', branch: 'Diyaliz', count: 2 },
+          { code: '203020244', branch: 'Eczane', count: 1 }
         ]
+      },
+      {
+        id: 'h12',
+        short: 'Mehmet Akif Ersoy',
+        full: 'T.C. Sağlık Bakanlığı İstanbul Mehmet Akif Ersoy Göğüs Kalp ve Damar Cerrahisi EAH',
+        district: 'Küçükçekmece',
+        side: 'Avrupa',
+        lat: 41.0334,
+        lng: 28.7770,
+        dir: 'bottom',
+        offset: [0, 10],
+        positions: [{ code: '203020188', branch: 'Diyaliz', count: 3 }]
+      },
+      {
+        id: 'h13',
+        short: 'Bağcılar EAH',
+        full: 'T.C. Sağlık Bakanlığı Bağcılar EAH',
+        district: 'Bağcılar',
+        side: 'Avrupa',
+        lat: 41.0298,
+        lng: 28.8710,
+        dir: 'top',
+        offset: [0, -10],
+        positions: [{ code: '203020195', branch: 'Diyaliz', count: 2 }]
+      },
+      {
+        id: 'h14',
+        short: 'İlhan Varank EAH',
+        full: 'T.C. Sağlık Bakanlığı Sancaktepe Şehit Prof. Dr. İlhan Varank EAH',
+        district: 'Sancaktepe',
+        side: 'Anadolu',
+        lat: 41.0056,
+        lng: 29.1949,
+        dir: 'right',
+        offset: [8, 0],
+        positions: [{ code: '203020202', branch: 'Diyaliz', count: 2 }]
+      },
+      {
+        id: 'h15',
+        short: 'İstanbul EAH',
+        full: 'T.C. Sağlık Bakanlığı İstanbul EAH (Samatya)',
+        district: 'Fatih',
+        side: 'Avrupa',
+        lat: 41.0033,
+        lng: 28.9378,
+        dir: 'bottom',
+        offset: [0, 10],
+        positions: [
+          { code: '203020209', branch: 'Diyaliz', count: 2 },
+          { code: '203020258', branch: 'Eczane', count: 2 }
+        ]
+      },
+      {
+        id: 'h16',
+        short: 'Taksim EAH',
+        full: 'T.C. Sağlık Bakanlığı Taksim EAH',
+        district: 'Beyoğlu',
+        side: 'Avrupa',
+        lat: 41.0331,
+        lng: 28.9831,
+        dir: 'right',
+        offset: [8, 0],
+        positions: [{ code: '203020216', branch: 'Diyaliz', count: 2 }]
+      },
+      {
+        id: 'h17',
+        short: 'Beykoz DH',
+        full: 'T.C. Sağlık Bakanlığı Beykoz Devlet Hastanesi',
+        district: 'Beykoz',
+        side: 'Anadolu',
+        lat: 41.1159,
+        lng: 29.0954,
+        dir: 'right',
+        offset: [8, 0],
+        positions: [{ code: '203020223', branch: 'Diyaliz', count: 1 }]
+      },
+      {
+        id: 'h18',
+        short: 'Mazhar Osman EAH',
+        full: 'T.C. Sağlık Bakanlığı İstanbul Prof. Dr. Mazhar Osman Ruh Sağlığı ve Sinir Hastalıkları EAH',
+        district: 'Bakırköy',
+        side: 'Avrupa',
+        lat: 40.9868,
+        lng: 28.8621,
+        dir: 'bottom',
+        offset: [0, 10],
+        positions: [{ code: '203020237', branch: 'İş ve Uğraşı Terapisi', count: 2 }]
+      },
+      {
+        id: 'h19',
+        short: 'Kartal Koşuyolu',
+        full: 'T.C. Sağlık Bakanlığı Kartal Koşuyolu Yüksek İhtisas EAH',
+        district: 'Kartal',
+        side: 'Anadolu',
+        lat: 40.9146,
+        lng: 29.1726,
+        dir: 'left',
+        offset: [-8, 0],
+        positions: [{ code: '203020251', branch: 'Eczane', count: 2 }]
+      },
+      {
+        id: 'h20',
+        short: 'Ümraniye EAH',
+        full: 'T.C. Sağlık Bakanlığı Ümraniye EAH',
+        district: 'Ümraniye',
+        side: 'Anadolu',
+        lat: 41.0328,
+        lng: 29.1010,
+        dir: 'top',
+        offset: [0, -10],
+        positions: [{ code: '203020265', branch: 'Eczane', count: 1 }]
+      },
+      {
+        id: 'h21',
+        short: 'Kartal Lütfi Kırdar',
+        full: 'T.C. Sağlık Bakanlığı Kartal Dr. Lütfi Kırdar Şehir Hastanesi',
+        district: 'Kartal',
+        side: 'Anadolu',
+        lat: 40.9160,
+        lng: 29.1752,
+        dir: 'right',
+        offset: [8, 0],
+        positions: [{ code: '203020272', branch: 'Eczane', count: 1 }]
       }
+    ];
+
+    // 59 ASHİ stations grouped across 31 districts (149 total positions)
+    const ashiDistricts = [
+      { id: 'a1', district: 'Arnavutköy', side: 'Avrupa', lat: 41.1856, lng: 28.7419, stations: [{ n: '5 Nolu', c: 5 }, { n: '9 Nolu', c: 4 }] },
+      { id: 'a2', district: 'Ataşehir', side: 'Anadolu', lat: 40.9847, lng: 29.1067, stations: [{ n: '8 Nolu', c: 2 }, { n: '10 Nolu', c: 2 }] },
+      { id: 'a3', district: 'Bahçelievler', side: 'Avrupa', lat: 41.0018, lng: 28.8615, stations: [{ n: '6 Nolu', c: 1 }] },
+      { id: 'a4', district: 'Bağcılar', side: 'Avrupa', lat: 41.0390, lng: 28.8567, stations: [{ n: '6 Nolu', c: 1 }, { n: '12 Nolu', c: 1 }, { n: '13 Nolu', c: 8 }] },
+      { id: 'a5', district: 'Bayrampaşa', side: 'Avrupa', lat: 41.0468, lng: 28.9022, stations: [{ n: '2 Nolu', c: 1 }, { n: '4 Nolu', c: 1 }] },
+      { id: 'a6', district: 'Başakşehir', side: 'Avrupa', lat: 41.0932, lng: 28.8020, stations: [{ n: '7 Nolu', c: 2 }] },
+      { id: 'a7', district: 'Beşiktaş', side: 'Avrupa', lat: 41.0430, lng: 29.0094, stations: [{ n: '7 Nolu', c: 3 }] },
+      { id: 'a8', district: 'Beylikdüzü', side: 'Avrupa', lat: 41.0011, lng: 28.6419, stations: [{ n: '3 Nolu', c: 2 }, { n: '6 Nolu', c: 1 }] },
+      { id: 'a9', district: 'Büyükçekmece', side: 'Avrupa', lat: 41.0201, lng: 28.5855, stations: [{ n: '8 Nolu', c: 4 }] },
+      { id: 'a10', district: 'Çatalca', side: 'Avrupa', lat: 41.1433, lng: 28.4614, stations: [{ n: '6 Nolu', c: 1 }, { n: '7 Nolu', c: 1 }] },
+      { id: 'a11', district: 'Esenler', side: 'Avrupa', lat: 41.0430, lng: 28.8756, stations: [{ n: '8 Nolu', c: 1 }] },
+      { id: 'a12', district: 'Esenyurt', side: 'Avrupa', lat: 41.0342, lng: 28.6801, stations: [{ n: '3 Nolu', c: 2 }, { n: '10 Nolu', c: 1 }, { n: '12 Nolu', c: 3 }, { n: '16 Nolu', c: 1 }, { n: '19 Nolu', c: 4 }] },
+      { id: 'a13', district: 'Fatih', side: 'Avrupa', lat: 41.0186, lng: 28.9497, stations: [{ n: '12 Nolu', c: 3 }, { n: '14 Nolu', c: 3 }] },
+      { id: 'a14', district: 'Gaziosmanpaşa', side: 'Avrupa', lat: 41.0642, lng: 28.9125, stations: [{ n: '4 Nolu', c: 3 }] },
+      { id: 'a15', district: 'Güngören', side: 'Avrupa', lat: 41.0226, lng: 28.8722, stations: [{ n: '3 Nolu', c: 1 }, { n: '5 Nolu', c: 1 }, { n: '6 Nolu', c: 1 }] },
+      { id: 'a16', district: 'Kadıköy', side: 'Anadolu', lat: 40.9819, lng: 29.0576, stations: [{ n: '8 Nolu', c: 1 }] },
+      { id: 'a17', district: 'Kağıthane', side: 'Avrupa', lat: 41.0811, lng: 28.9722, stations: [{ n: '4 Nolu', c: 2 }, { n: '5 Nolu', c: 4 }, { n: '7 Nolu', c: 3 }, { n: '11 Nolu', c: 3 }] },
+      { id: 'a18', district: 'Kartal', side: 'Anadolu', lat: 40.8997, lng: 29.1936, stations: [{ n: '11 Nolu', c: 3 }] },
+      { id: 'a19', district: 'Küçükçekmece', side: 'Avrupa', lat: 41.0005, lng: 28.7803, stations: [{ n: '13 Nolu', c: 2 }] },
+      { id: 'a20', district: 'Maltepe', side: 'Anadolu', lat: 40.9357, lng: 29.1551, stations: [{ n: '3 Nolu', c: 1 }, { n: '4 Nolu', c: 3 }] },
+      { id: 'a21', district: 'Pendik', side: 'Anadolu', lat: 40.8794, lng: 29.2581, stations: [{ n: '5 Nolu', c: 2 }, { n: '13 Nolu', c: 1 }, { n: '16 Nolu', c: 3 }] },
+      { id: 'a22', district: 'Sancaktepe', side: 'Anadolu', lat: 41.0029, lng: 29.2314, stations: [{ n: '4 Nolu', c: 2 }, { n: '6 Nolu', c: 2 }, { n: '10 Nolu', c: 7 }] },
+      { id: 'a23', district: 'Sarıyer', side: 'Avrupa', lat: 41.1669, lng: 29.0572, stations: [{ n: '7 Nolu', c: 2 }, { n: '8 Nolu', c: 3 }] },
+      { id: 'a24', district: 'Silivri', side: 'Avrupa', lat: 41.0736, lng: 28.2464, stations: [{ n: '10 Nolu', c: 5 }, { n: '11 Nolu', c: 2 }] },
+      { id: 'a25', district: 'Sultanbeyli', side: 'Anadolu', lat: 40.9607, lng: 29.2707, stations: [{ n: '2 Nolu', c: 3 }] },
+      { id: 'a26', district: 'Şile', side: 'Anadolu', lat: 41.1753, lng: 29.6133, stations: [{ n: '2 Nolu', c: 1 }] },
+      { id: 'a27', district: 'Şişli', side: 'Avrupa', lat: 41.0602, lng: 28.9877, stations: [{ n: '8 Nolu', c: 1 }] },
+      { id: 'a28', district: 'Tuzla', side: 'Anadolu', lat: 40.8169, lng: 29.3036, stations: [{ n: '2 Nolu', c: 1 }, { n: '3 Nolu', c: 3 }, { n: '7 Nolu', c: 1 }] },
+      { id: 'a29', district: 'Ümraniye', side: 'Anadolu', lat: 41.0165, lng: 29.1248, stations: [{ n: '6 Nolu', c: 1 }, { n: '16 Nolu', c: 10 }] },
+      { id: 'a30', district: 'Üsküdar', side: 'Anadolu', lat: 41.0233, lng: 29.0156, stations: [{ n: '12 Nolu', c: 4 }, { n: '16 Nolu', c: 4 }] },
+      { id: 'a31', district: 'Zeytinburnu', side: 'Avrupa', lat: 40.9944, lng: 28.9044, stations: [{ n: '6 Nolu', c: 5 }] }
+    ];
+
+    // Summary stats
+    document.getElementById('stat-eu-hosp').textContent = hospitals.filter(h => h.side === 'Avrupa').length;
+    document.getElementById('stat-as-hosp').textContent = hospitals.filter(h => h.side === 'Anadolu').length;
+    document.getElementById('stat-ashi').textContent = ashiDistricts.reduce((sum, a) => sum + a.stations.reduce((s, st) => s + st.c, 0), 0);
+
+    // Map init with keyless ArcGIS MapServer HTTPS tiles
+    const baseLayers = {
+      street: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        attribution: 'Tiles &copy; Esri'
+      }),
+      gray: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16,
+        attribution: 'Tiles &copy; Esri'
+      }),
+      topo: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        attribution: 'Tiles &copy; Esri'
+      })
     };
 
-    let activeWoDay = "A";
+    const map = L.map('map', {
+      center: [41.015, 28.98],
+      zoom: 11,
+      layers: [baseLayers.street],
+      zoomControl: true
+    });
 
-    function switchWorkoutDay(day) {
-      activeWoDay = day;
-      document.getElementById("btnWoDayA").className = "wo-day-btn" + (day === "A" ? " active-a" : "");
-      document.getElementById("btnWoDayB").className = "wo-day-btn" + (day === "B" ? " active-b" : "");
-      document.getElementById("btnWoDayC").className = "wo-day-btn" + (day === "C" ? " active-c" : "");
-      renderWorkouts();
+    const markerLayer = L.layerGroup().addTo(map);
+    const markerRefs = {};
+
+    const state = {
+      mode: 'hosp', // 'hosp' | 'all' | 'ashi'
+      side: 'all',  // 'all' | 'Avrupa' | 'Anadolu'
+      branch: 'all',
+      search: '',
+      showLabels: true,
+      basemap: 'street',
+      selectedId: null
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
     }
 
-    function getLastRecordForExercise(exName) {
-      const keys = Object.keys(state.dailyArchive || {}).sort().reverse();
-      for (const k of keys) {
-        if (k === state.activeDate) continue;
-        const dayWorkouts = (state.dailyArchive[k] && state.dailyArchive[k].workouts) || [];
-        const matches = dayWorkouts.filter(w => w.name === exName);
-        if (matches.length > 0) {
-          const best = matches[0];
-          const shortDate = k.split("-").slice(1).reverse().join(".");
-          return `Son kayıt (${shortDate}): <strong>${best.w} kg × ${best.r}</strong> (${matches.length} set)`;
+    function getFilteredData() {
+      const q = state.search.trim().toLocaleLowerCase('tr');
+
+      let filtHosp = [];
+      if (state.mode === 'hosp' || state.mode === 'all') {
+        if (state.branch !== 'İlk ve Acil Yardım') {
+          filtHosp = hospitals.filter(h => {
+            if (state.side !== 'all' && h.side !== state.side) return false;
+            if (state.branch !== 'all' && !h.positions.some(p => p.branch === state.branch)) return false;
+            if (q) {
+              const hay = `${h.short} ${h.full} ${h.district} ${h.side} ${h.positions.map(p => p.branch).join(' ')}`.toLocaleLowerCase('tr');
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
         }
       }
-      return "Önceki gün kaydı yok — İlk rekorunu gir";
-    }
 
-    function addQuickSet(dayKey, idx) {
-      const tpl = workoutTemplates[dayKey].exercises[idx];
-      const wEl = document.getElementById(`in_w_${dayKey}_${idx}`);
-      const rEl = document.getElementById(`in_r_${dayKey}_${idx}`);
-      const w = wEl.value.trim() || "0";
-      const r = rEl.value.trim() || "0";
-      if (w === "0" && r === "0") {
-        rEl.focus();
-        return;
-      }
-      state.workouts.push({ name: tpl.name, w, r, day: dayKey });
-      const g = state.goals.find(x => x.id === "g8");
-      if (g) g.done = true;
-      saveMain();
-      renderWorkouts();
-      renderGoals();
-      pushHistory(`🏋️ [${dayKey}] ${tpl.name}: ${w} kg × ${r}`);
-    }
-
-    function delWorkoutByIndex(globalIdx) {
-      state.workouts.splice(globalIdx, 1);
-      saveMain();
-      renderWorkouts();
-    }
-
-    function renderWorkouts() {
-      const tpl = workoutTemplates[activeWoDay];
-      document.getElementById("woDaySummaryBox").innerHTML = tpl.summary;
-      document.getElementById("todayTotalSetsBadge").textContent = `${state.workouts.length} Set Girildi`;
-
-      const container = document.getElementById("readyWorkoutCards");
-      const numCls = activeWoDay.toLowerCase();
-
-      container.innerHTML = tpl.exercises.map((ex, idx) => {
-        const todaySets = [];
-        state.workouts.forEach((wItem, gIdx) => {
-          if (wItem.name === ex.name) {
-            todaySets.push({ ...wItem, gIdx });
-          }
-        });
-
-        const lastRecHtml = getLastRecordForExercise(ex.name);
-        const defaultW = todaySets.length ? todaySets[todaySets.length - 1].w : "";
-        const defaultR = todaySets.length ? todaySets[todaySets.length - 1].r : "";
-
-        const chipsHtml = todaySets.length
-          ? `<div class="ex-sets-chips">
-              ${todaySets.map((s, sIdx) => `
-                <span class="set-chip">
-                  Set ${sIdx + 1}: ${s.w} kg × ${s.r}
-                  <button type="button" onclick="delWorkoutByIndex(${s.gIdx})" title="Seti sil">✕</button>
-                </span>
-              `).join("")}
-             </div>`
-          : "";
-
-        return `
-          <div class="ex-ready-card ${todaySets.length ? "has-sets" : ""}">
-            <div class="ex-ready-top">
-              <div class="ex-title-row">
-                <span class="ex-num ${numCls}">${idx + 1}</span>
-                <span>${ex.name}</span>
-              </div>
-              <span class="ex-target-badge">${ex.target} • ${ex.sets}</span>
-            </div>
-            <div class="ex-desc">${ex.desc}</div>
-            <div class="ex-last-rec">
-              <span>📈 ${lastRecHtml}</span>
-              ${todaySets.length ? `<span style="color:var(--green); font-weight:800;">✓ ${todaySets.length} Set</span>` : ""}
-            </div>
-            <div class="ex-input-row">
-              <input type="number" step="0.5" class="ex-mini-in" id="in_w_${activeWoDay}_${idx}" value="${defaultW}" placeholder="Ağırlık (kg)" />
-              <input type="number" class="ex-mini-in" id="in_r_${activeWoDay}_${idx}" value="${defaultR}" placeholder="Tekrar / Dk" />
-              <button type="button" class="btn primary" onclick="addQuickSet('${activeWoDay}', ${idx})">+ Set Ekle</button>
-            </div>
-            ${chipsHtml}
-          </div>
-        `;
-      }).join("");
-    }
-
-    /* ======================================================================
-       6. BESLENME & MAKRO HESAPLAMA
-       ====================================================================== */
-    function renderMacros() {
-      const m = state.macros;
-      document.getElementById("calNow").textContent = Math.round(m.cal);
-      document.getElementById("calMax").textContent = m.maxCal;
-      document.getElementById("proNow").textContent = Math.round(m.pro);
-      document.getElementById("proMax").textContent = m.maxPro;
-      document.getElementById("carbNow").textContent = Math.round(m.carb);
-      document.getElementById("carbMax").textContent = m.maxCarb;
-      document.getElementById("fatNow").textContent = Math.round(m.fat);
-      document.getElementById("fatMax").textContent = m.maxFat;
-      const pct = Math.min(100, Math.round((m.cal / m.maxCal) * 100));
-      document.getElementById("calBar").style.width = pct + "%";
-    }
-
-    function setMacroTarget(c, p, cb, f) {
-      Object.assign(state.macros, { maxCal: c, maxPro: p, maxCarb: cb, maxFat: f });
-      document.getElementById("btnTargetRest").classList.toggle("active-chip", c === 2550);
-      document.getElementById("btnTargetActive").classList.toggle("active-chip", c === 3000);
-      saveMain(); renderMacros();
-    }
-
-    function addMeal(name, c, p, cb, f) {
-      state.macros.cal += Number(c) || 0;
-      state.macros.pro += Number(p) || 0;
-      state.macros.carb += Number(cb) || 0;
-      state.macros.fat += Number(f) || 0;
-      if (state.macros.pro >= 150) {
-        const g = state.goals.find(x => x.id === "g4");
-        if (g) { g.done = true; renderGoals(); }
-      }
-      saveMain(); renderMacros();
-      pushHistory(`🥗 ${name} (+${c} kcal, +${p}g P)`);
-    }
-
-    function openMealModal() { document.getElementById("mealModal").classList.add("open"); }
-    function submitCustomMeal() {
-      const n = document.getElementById("mName").value.trim() || "Özel Öğün";
-      addMeal(n, document.getElementById("mCal").value, document.getElementById("mPro").value, document.getElementById("mCarb").value, document.getElementById("mFat").value);
-      closeModal("mealModal");
-    }
-    function resetMacros() {
-      Object.assign(state.macros, { cal: 0, pro: 0, carb: 0, fat: 0 });
-      saveMain(); renderMacros();
-    }
-
-    /* ======================================================================
-       7. GÜN GEÇMİŞİ ARŞİVİ GÖRÜNTÜLEYİCİ
-       ====================================================================== */
-    function populateArchiveSelector() {
-      syncActiveDayArchive();
-      const select = document.getElementById("archiveDaySelect");
-      const picker = document.getElementById("archiveDatePicker");
-      const keys = Object.keys(state.dailyArchive).sort().reverse();
-
-      if (!keys.length) {
-        select.innerHTML = `<option value="">Henüz arşivlenmiş gün yok</option>`;
-        return;
+      let filtAshi = [];
+      if (state.mode === 'ashi' || state.mode === 'all' || state.branch === 'İlk ve Acil Yardım') {
+        if (state.branch === 'all' || state.branch === 'İlk ve Acil Yardım') {
+          filtAshi = ashiDistricts.filter(a => {
+            if (state.side !== 'all' && a.side !== state.side) return false;
+            if (q) {
+              const hay = `${a.district} ${a.side} 112 ashi ilk ve acil yardım ${a.stations.map(s => s.n).join(' ')}`.toLocaleLowerCase('tr');
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+        }
       }
 
-      select.innerHTML = keys.map((k, idx) => {
-        let label = formatKeyTr(k);
-        if (k === state.activeDate) label += " (Aktif Gün)";
-        else if (idx === 1) label += " (Dün / Önceki)";
-        return `<option value="${k}">${label}</option>`;
-      }).join("");
-
-      const defaultKey = keys.length > 1 ? keys[1] : keys[0];
-      select.value = defaultKey;
-      picker.value = defaultKey;
-      renderArchiveDetail(defaultKey);
+      return { filtHosp, filtAshi };
     }
 
-    function renderArchiveDetail(dateKey) {
-      const box = document.getElementById("archiveDetailBox");
-      const picker = document.getElementById("archiveDatePicker");
-      const select = document.getElementById("archiveDaySelect");
-      if (!dateKey) {
-        box.innerHTML = `<div style="font-size:12px; color:var(--muted);">Görüntülenecek gün seçin.</div>`;
-        return;
-      }
-      picker.value = dateKey;
-      if ([...select.options].some(o => o.value === dateKey)) select.value = dateKey;
-
-      const snap = dateKey === state.activeDate ? state : state.dailyArchive[dateKey];
-      if (!snap) {
-        box.innerHTML = `<div style="padding:14px; text-align:center; background:var(--card-2); border-radius:12px; font-size:12px; color:var(--muted);">
-          <strong>${formatKeyTr(dateKey)}</strong> tarihine ait kayıtlı veri bulunamadı.
-        </div>`;
-        return;
-      }
-
-      const doneGoals = (snap.goals || []).filter(g => g.done);
-      const doneMorning = (snap.morning || []).filter(m => m.done);
-      const doneEvening = (snap.evening || []).filter(e => e.done);
-      const workouts = snap.workouts || [];
-      const showerLogs = snap.showerLogs || [];
-      const m = snap.macros || { cal: 0, pro: 0, carb: 0, fat: 0 };
-
-      box.innerHTML = `
-        <div style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:12px; padding:10px 12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:12px; font-weight:800; color:#93c5fd;">📅 ${formatKeyTr(dateKey)}</span>
-          <span style="font-size:11px; color:var(--muted);">${dateKey === state.activeDate ? "Devam Ediyor" : "Tamamlandı"}</span>
+    function buildHospitalPopup(h) {
+      const badgeCls = h.side === 'Avrupa'
+        ? 'bg-blue-50 text-blue-700 border-blue-200'
+        : 'bg-teal-50 text-teal-700 border-teal-200';
+      const rows = h.positions.map(p => `
+        <div class="flex items-center justify-between gap-2 text-xs py-1 border-t border-slate-100">
+          <span class="text-slate-700">${escapeHtml(p.branch)}</span>
+          <span class="font-semibold text-slate-900 shrink-0">${p.count} kişi</span>
         </div>
-
-        <div class="grid-3" style="margin-bottom:10px;">
-          <div class="macro-box">
-            <div class="macro-val" style="color:var(--accent);">${snap.water || 0} ml</div>
-            <div class="macro-lbl">Su Tüketimi</div>
+      `).join('');
+      const total = h.positions.reduce((s, p) => s + p.count, 0);
+      return `
+        <div class="min-w-[210px] max-w-[270px]">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <h3 class="text-sm font-bold text-slate-900 leading-tight">${escapeHtml(h.short)}</h3>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${badgeCls}">${escapeHtml(h.side)}</span>
           </div>
-          <div class="macro-box">
-            <div class="macro-val" style="color:var(--green);">${Math.round(m.cal)} kcal</div>
-            <div class="macro-lbl">${Math.round(m.pro)}g P • ${Math.round(m.carb)}g K • ${Math.round(m.fat)}g Y</div>
-          </div>
-          <div class="macro-box">
-            <div class="macro-val" style="color:var(--amber);">${doneGoals.length} / ${(snap.goals || []).length}</div>
-            <div class="macro-lbl">Tamamlanan Hedef</div>
-          </div>
+          <p class="text-[11px] text-slate-500 mb-1.5 leading-snug">${escapeHtml(h.full)}</p>
+          <div class="text-[11px] font-medium text-slate-600 mb-1">İlçe: ${escapeHtml(h.district)} • Toplam: <strong>${total} kişi</strong></div>
+          <div class="mt-1">${rows}</div>
         </div>
-
-        <div class="archive-section-title">🎯 İşaretlenen Günlük Hedefler</div>
-        ${doneGoals.length
-          ? doneGoals.map(g => `<div class="archive-row"><span>✅ ${g.title}</span><span style="color:var(--muted); font-size:11px;">Tamam</span></div>`).join("")
-          : `<div style="font-size:12px; color:var(--muted);">O gün işaretlenen hedef yok.</div>`}
-
-        <div class="archive-section-title">✨ Bakım &amp; Duş Rutini</div>
-        ${(doneMorning.length || doneEvening.length || showerLogs.length || snap.shavedToday)
-          ? [
-              ...doneMorning.map(x => `<div class="archive-row"><span>☀️ ${x.title}</span><span style="color:var(--green); font-size:11px;">Yapıldı</span></div>`),
-              ...doneEvening.map(x => `<div class="archive-row"><span>🌙 ${x.title}</span><span style="color:var(--green); font-size:11px;">Yapıldı</span></div>`),
-              ...showerLogs.map(x => `<div class="archive-row"><span>🚿 ${x}</span><span style="color:var(--amber); font-size:11px;">Kayıtlı</span></div>`),
-              snap.shavedToday && !showerLogs.includes("Tıraş Oldum") ? `<div class="archive-row"><span>🪒 Tıraş Oldum</span><span style="color:var(--amber); font-size:11px;">Kayıtlı</span></div>` : ""
-            ].join("")
-          : `<div style="font-size:12px; color:var(--muted);">O gün bakım kaydı girilmemiş.</div>`}
-
-        <div class="archive-section-title">🏋️ Antrenman Setleri (${workouts.length} Set)</div>
-        ${workouts.length
-          ? workouts.map(w => `<div class="archive-row"><span>💪 ${w.name}</span><strong style="color:var(--text);">${w.w} kg × ${w.r}</strong></div>`).join("")
-          : `<div style="font-size:12px; color:var(--muted);">O gün antrenman kaydı girilmemiş.</div>`}
       `;
     }
 
-    function renderHistory() {
-      const box = document.getElementById("historyList");
-      box.innerHTML = state.history.length
-        ? state.history.map(h => `<div style="font-size:12px; padding:8px 0; border-bottom:1px solid var(--border); color:var(--muted);">${h}</div>`).join("")
-        : `<div style="font-size:12px; color:var(--muted);">Henüz işlem kaydı yok.</div>`;
-    }
-    function clearHistory() { state.history = []; saveMain(); renderHistory(); }
-
-    /* ======================================================================
-       8. PARFÜM GURMESİ MODÜLÜ
-       ====================================================================== */
-    const pfDefaults = {
-      perfumes: [
-        { id: "p1", name: "Erba Pura", owner: "Ben", startDate: "2026-12-02", concentration: "%25 Extrait", targetDays: 21, rating: 0, note: "Sicilya narenciyesi & beyaz misk. Karanlık dolapta demleniyor." },
-        { id: "p2", name: "Althaïr", owner: "Ben", startDate: "2026-12-02", concentration: "%25 Extrait", targetDays: 30, rating: 0, note: "Tarçın, kakule ve Bourbon vanilyası. 3-4. haftada kremsileşecek." },
-        { id: "p3", name: "Le Male Elixir", owner: "Ben", startDate: "2026-12-02", concentration: "%25 Extrait", targetDays: 30, rating: 0, note: "Lavanta, nane, bal ve tütün. Oda sıcaklığında dinleniyor." },
-        { id: "p4", name: "Tobacco Vanille + Althaïr (Özel Harman)", owner: "Ben", startDate: "2026-12-02", concentration: "%25 Extrait", targetDays: 30, rating: 0, note: "Özel tütün-vanilya harmanı. Zirve olgunluk için 30 gün hedefi." },
-        { id: "p5", name: "Libre", owner: "Eşim", startDate: "2026-12-02", concentration: "%25 Extrait", targetDays: 21, rating: 0, note: "Lavanta, portakal çiçeği ve Madagaskar vanilyası." },
-        { id: "p6", name: "Bare Vanilla", owner: "Eşim", startDate: "2026-12-02", concentration: "%25 Extrait", targetDays: 14, rating: 0, note: "Çırpılmış vanilya & kaşmir odunu." },
-        { id: "p7", name: "Good Girl", owner: "Eşim", startDate: "2026-12-02", concentration: "%25 Extrait", targetDays: 30, rating: 0, note: "Badem, kahve, sümbülteber ve tonka fasulyesi." },
-        { id: "p8", name: "Hypnotic Poison", owner: "Eşim", startDate: "2026-12-02", concentration: "%25 Extrait", targetDays: 30, rating: 0, note: "Acı badem, yasemin ve kremsi vanilya." },
-        { id: "p9", name: "Crystal Noir", owner: "Eşim", startDate: "2026-12-02", concentration: "%25 Extrait", targetDays: 30, rating: 0, note: "Kakule, zencefil, hindistan cevizi ve sandal ağacı." }
-      ],
-      wishlist: [
-        { id: "w1", title: "Initio Rehab (Esans)", category: "Esans", note: "İthal üst seri (Luzi / Givaudan) — Önce 15 gr alınıp test edilecek.", shop: "Sassa / Cabir Esans", done: false },
-        { id: "w2", title: "Parfums de Marly Galloway (Esans)", category: "Esans", note: "İthal üst seri (Luzi / Givaudan) — Ferah misk & narenciye imza adayı.", shop: "Sassa / Cabir Esans", done: false },
-        { id: "w3", title: "15 mm Geçmeli (Snap-on) Sprey Valfi", category: "Şişe & Valf", note: "Düz boyunlu Layton şişesi için pensiz el baskısıyla kilitlenen valf.", shop: "Yıldız Esans Deposu", done: false },
-        { id: "w4", title: "Siyah / Koyu Amber Vidalı Şişeler (30 ml & 50 ml)", category: "Şişe & Valf", note: "UV korumalı, kolay dolum ve yeniden kullanım için vidalı boyun.", shop: "Yıldız Esans Deposu", done: false }
-      ]
-    };
-
-    let pfState;
-    try { pfState = JSON.parse(localStorage.getItem(PF_KEY)) || JSON.parse(JSON.stringify(pfDefaults)); }
-    catch (e) { pfState = JSON.parse(JSON.stringify(pfDefaults)); }
-    let pfFilter = "all";
-
-    function savePf() { localStorage.setItem(PF_KEY, JSON.stringify(pfState)); }
-    function pfDays(dStr) {
-      const s = new Date(dStr + "T00:00:00");
-      const logicalToday = getLogicalDateObj();
-      return Math.max(0, Math.floor((logicalToday - s) / 86400000));
-    }
-
-    function switchPfSub(id, btn) {
-      document.querySelectorAll(".pf-subview").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll(".pf-subnav-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      btn.classList.add("active");
-    }
-
-    function setPfFilter(f, btn) {
-      pfFilter = f;
-      document.querySelectorAll("#pfFilterGroup .btn").forEach(b => b.classList.remove("active-chip"));
-      btn.classList.add("active-chip");
-      renderPf();
-    }
-
-    function renderPf() {
-      let ready = 0, peak = 0;
-      pfState.perfumes.forEach(p => {
-        const d = pfDays(p.startDate);
-        if (d >= 14) ready++;
-        if (d >= 30) peak++;
-      });
-      document.getElementById("pfStatTotal").textContent = pfState.perfumes.length;
-      document.getElementById("pfStatReady").textContent = ready;
-      document.getElementById("pfStatPeak").textContent = peak;
-
-      const list = pfState.perfumes.filter(p => pfFilter === "all" ? true : p.owner === pfFilter);
-      document.getElementById("pfList").innerHTML = list.map(p => {
-        const d = pfDays(p.startDate);
-        const t = Number(p.targetDays) || 30;
-        const pct = Math.min(100, Math.round((d / t) * 100));
-        const cls = d >= 30 ? "peak" : (d >= 14 ? "ready" : "maturing");
-        const txt = d >= 30 ? "30+ Gün Zirve" : (d >= 14 ? "14+ Gün Hazır" : "Demleniyor");
-        let stars = "";
-        for (let i = 1; i <= 5; i++) {
-          stars += `<button class="pf-star ${i <= p.rating ? "filled" : ""}" onclick="ratePf('${p.id}', ${i})">★</button>`;
-        }
-        return `
-          <div class="card">
-            <div class="card-head" style="margin-bottom:6px;">
-              <div>
-                <div class="card-title">${p.name}</div>
-                <div class="card-sub">${p.owner} • ${p.concentration} • ${p.startDate.split("-").reverse().join(".")}</div>
-              </div>
-              <span class="pf-badge ${cls}">${txt}</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
-              <span>Geçen Süre: <strong style="color:var(--text);">${d}. Gün</strong></span>
-              <span>Hedef: ${t} Gün (%${pct})</span>
-            </div>
-            <div class="prog-track"><div class="prog-fill ${d >= 30 ? "green" : "amber"}" style="width:${pct}%"></div></div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <div>${stars}</div>
-              <div class="btn-row">
-                <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="editPf('${p.id}')">Düzenle</button>
-                <button class="btn danger" style="padding:4px 8px; font-size:11px;" onclick="delPf('${p.id}')">Sil</button>
-              </div>
-            </div>
-            <textarea class="textarea" rows="2" style="margin:0; font-size:12px;" oninput="notePf('${p.id}', this.value)" placeholder="Tadım notu...">${p.note || ""}</textarea>
-          </div>`;
-      }).join("");
-    }
-
-    function ratePf(id, s) {
-      const p = pfState.perfumes.find(x => x.id === id);
-      if (p) { p.rating = p.rating === s ? 0 : s; savePf(); renderPf(); }
-    }
-    function notePf(id, val) {
-      const p = pfState.perfumes.find(x => x.id === id);
-      if (p) { p.note = val; savePf(); }
-    }
-    function delPf(id) { pfState.perfumes = pfState.perfumes.filter(x => x.id !== id); savePf(); renderPf(); }
-
-    function openPfModal() {
-      document.getElementById("pfModalHead").textContent = "Yeni Parfüm Ekle";
-      document.getElementById("pfEditId").value = "";
-      document.getElementById("pfNameIn").value = "";
-      document.getElementById("pfDateIn").value = getLogicalDateKey();
-      document.getElementById("pfModal").classList.add("open");
-    }
-    function editPf(id) {
-      const p = pfState.perfumes.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById("pfModalHead").textContent = "Parfümü Düzenle";
-      document.getElementById("pfEditId").value = p.id;
-      document.getElementById("pfNameIn").value = p.name;
-      document.getElementById("pfOwnerIn").value = p.owner;
-      document.getElementById("pfDateIn").value = p.startDate;
-      document.getElementById("pfConcIn").value = p.concentration;
-      document.getElementById("pfTargetIn").value = p.targetDays;
-      document.getElementById("pfModal").classList.add("open");
-    }
-    function savePfItem() {
-      const id = document.getElementById("pfEditId").value;
-      const name = document.getElementById("pfNameIn").value.trim();
-      if (!name) return;
-      const obj = {
-        name,
-        owner: document.getElementById("pfOwnerIn").value,
-        startDate: document.getElementById("pfDateIn").value,
-        concentration: document.getElementById("pfConcIn").value.trim(),
-        targetDays: Number(document.getElementById("pfTargetIn").value)
-      };
-      if (id) {
-        const ex = pfState.perfumes.find(x => x.id === id);
-        if (ex) Object.assign(ex, obj);
-      } else {
-        pfState.perfumes.unshift({ id: "p_" + Date.now(), rating: 0, note: "", ...obj });
-        pushHistory(`🧴 Yeni parfüm eklendi: ${name}`);
-      }
-      savePf(); renderPf(); closeModal("pfModal");
-    }
-
-    function renderPfWish() {
-      document.getElementById("pfWishList").innerHTML = pfState.wishlist.map(w => `
-        <div class="pf-wish-row ${w.done ? "done" : ""}">
-          <div class="ci-box" style="border-color:var(--amber); background:${w.done ? "var(--amber)" : "transparent"}; color:#111827; cursor:pointer;" onclick="togglePfWish('${w.id}')">${w.done ? "✓" : ""}</div>
-          <div style="flex:1;">
-            <div class="pf-wtitle" style="font-size:13px; font-weight:700;">${w.title}</div>
-            <div style="font-size:11px; color:var(--muted); margin-top:2px;">${w.note || ""}</div>
-            <div style="font-size:10px; color:var(--amber); margin-top:4px; font-weight:700;">${w.category} • 📍 ${w.shop}</div>
-          </div>
-          <button class="btn danger" style="padding:4px 8px; font-size:11px;" onclick="delPfWish('${w.id}')">Sil</button>
+    function buildAshiPopup(a) {
+      const total = a.stations.reduce((s, st) => s + st.c, 0);
+      const list = a.stations.map(st => `
+        <div class="flex items-center justify-between gap-2 text-xs py-1 border-t border-slate-100">
+          <span class="text-slate-700">${escapeHtml(st.n)} ASHİ</span>
+          <span class="font-semibold text-amber-700 shrink-0">${st.c} kişi</span>
         </div>
-      `).join("");
+      `).join('');
+      return `
+        <div class="min-w-[200px] max-w-[260px]">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <h3 class="text-sm font-bold text-slate-900 leading-tight">${escapeHtml(a.district)} (112)</h3>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border bg-amber-50 text-amber-800 border-amber-200 shrink-0">${escapeHtml(a.side)}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mb-1.5">${a.stations.length} istasyon • Toplam: <strong>${total} kişi</strong></div>
+          <div>${list}</div>
+          <p class="text-[10px] text-slate-400 mt-1.5">Konum ilçe merkezini temsil eder.</p>
+        </div>
+      `;
     }
-    function togglePfWish(id) {
-      const w = pfState.wishlist.find(x => x.id === id);
-      if (w) { w.done = !w.done; savePf(); renderPfWish(); }
-    }
-    function delPfWish(id) { pfState.wishlist = pfState.wishlist.filter(x => x.id !== id); savePf(); renderPfWish(); }
-    function openPfWishModal() { document.getElementById("pfWishModal").classList.add("open"); }
-    function savePfWish() {
-      const t = document.getElementById("pfWTitle").value.trim();
-      if (!t) return;
-      const cat = document.getElementById("pfWCat").value;
-      pfState.wishlist.unshift({
-        id: "w_" + Date.now(),
-        title: t,
-        category: cat,
-        note: document.getElementById("pfWNote").value.trim(),
-        shop: cat === "Esans" ? "Sassa / Cabir Esans" : "Yıldız Esans",
-        done: false
+
+    function render(shouldFit = false) {
+      markerLayer.clearLayers();
+      Object.keys(markerRefs).forEach(k => delete markerRefs[k]);
+
+      const { filtHosp, filtAshi } = getFilteredData();
+      const bounds = [];
+
+      // Hospital markers
+      filtHosp.forEach(h => {
+        const total = h.positions.reduce((s, p) => s + p.count, 0);
+        const color = h.side === 'Avrupa' ? '#2563eb' : '#0d9488';
+        const marker = L.circleMarker([h.lat, h.lng], {
+          radius: Math.min(11, 7 + total * 0.7),
+          fillColor: color,
+          color: '#ffffff',
+          weight: 2.2,
+          opacity: 1,
+          fillOpacity: 0.95
+        }).bindPopup(buildHospitalPopup(h));
+
+        marker.bindTooltip(escapeHtml(h.short), {
+          permanent: true,
+          direction: h.dir || 'top',
+          offset: h.offset || [0, -10],
+          className: `hosp-label ${h.side.toLocaleLowerCase('tr') === 'avrupa' ? 'avrupa' : 'anadolu'}`
+        });
+
+        marker.on('click', () => {
+          state.selectedId = h.id;
+          highlightSidebarItem(h.id);
+        });
+
+        marker.addTo(markerLayer);
+        markerRefs[h.id] = marker;
+        bounds.push([h.lat, h.lng]);
       });
-      savePf(); renderPfWish(); closeModal("pfWishModal");
+
+      // ASHİ district markers
+      filtAshi.forEach(a => {
+        const total = a.stations.reduce((s, st) => s + st.c, 0);
+        const marker = L.circleMarker([a.lat, a.lng], {
+          radius: Math.min(14, 6 + Math.sqrt(total) * 2),
+          fillColor: '#f59e0b',
+          color: '#ffffff',
+          weight: 1.8,
+          opacity: 1,
+          fillOpacity: 0.85
+        }).bindPopup(buildAshiPopup(a));
+
+        marker.bindTooltip(`${escapeHtml(a.district)} (${total})`, {
+          permanent: true,
+          direction: 'top',
+          offset: [0, -8],
+          className: 'ashi-label'
+        });
+
+        marker.on('click', () => {
+          state.selectedId = a.id;
+          highlightSidebarItem(a.id);
+        });
+
+        marker.addTo(markerLayer);
+        markerRefs[a.id] = marker;
+        bounds.push([a.lat, a.lng]);
+      });
+
+      // Render sidebar list
+      const listEl = document.getElementById('sidebar-list');
+      const totalItems = filtHosp.length + filtAshi.length;
+      const totalQuota =
+        filtHosp.reduce((s, h) => s + h.positions.reduce((x, p) => x + p.count, 0), 0) +
+        filtAshi.reduce((s, a) => s + a.stations.reduce((x, st) => x + st.c, 0), 0);
+
+      document.getElementById('result-count').textContent = `${totalItems} nokta gösteriliyor`;
+      document.getElementById('quota-count').textContent = `${totalQuota} kontenjan`;
+
+      if (totalItems === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Filtreye uygun görevlendirme yeri bulunamadı.</div>`;
+      } else {
+        const hospHtml = filtHosp.map(h => {
+          const total = h.positions.reduce((s, p) => s + p.count, 0);
+          const dotCls = h.side === 'Avrupa' ? 'bg-blue-600' : 'bg-teal-600';
+          const branchText = h.positions.map(p => `${p.branch} (${p.count})`).join(', ');
+          const active = state.selectedId === h.id ? 'bg-blue-50/70' : '';
+          return `
+            <button type="button" data-id="${h.id}" data-lat="${h.lat}" data-lng="${h.lng}" data-zoom="14" class="list-item w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition flex items-start gap-2.5 ${active}">
+              <span class="w-2.5 h-2.5 rounded-full ${dotCls} mt-1.5 shrink-0"></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(h.short)}</span>
+                  <span class="text-[10px] font-semibold text-slate-500 shrink-0">${total} kişi</span>
+                </div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(h.district)} • ${escapeHtml(h.side)}</div>
+                <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(branchText)}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        const ashiHtml = filtAshi.map(a => {
+          const total = a.stations.reduce((s, st) => s + st.c, 0);
+          const stText = a.stations.map(st => st.n).join(', ');
+          const active = state.selectedId === a.id ? 'bg-amber-50/70' : '';
+          return `
+            <button type="button" data-id="${a.id}" data-lat="${a.lat}" data-lng="${a.lng}" data-zoom="12" class="list-item w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition flex items-start gap-2.5 ${active}">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(a.district)} (112)</span>
+                  <span class="text-[10px] font-semibold text-amber-700 shrink-0">${total} kişi</span>
+                </div>
+                <div class="text-[11px] text-slate-500 truncate">${a.stations.length} istasyon • ${escapeHtml(a.side)}</div>
+                <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(stText)}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        listEl.innerHTML = hospHtml + ashiHtml;
+        listEl.querySelectorAll('.list-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const lat = parseFloat(btn.dataset.lat);
+            const lng = parseFloat(btn.dataset.lng);
+            const zoom = parseInt(btn.dataset.zoom, 10) || 13;
+            state.selectedId = id;
+            highlightSidebarItem(id);
+            map.flyTo([lat, lng], Math.max(map.getZoom(), zoom), { duration: 0.6 });
+            if (markerRefs[id]) {
+              setTimeout(() => markerRefs[id].openPopup(), 250);
+            }
+          });
+        });
+      }
+
+      if (shouldFit && bounds.length > 0) {
+        map.fitBounds(bounds, { paddingTopLeft: [76, 48], paddingBottomRight: [48, 48], maxZoom: 13 });
+      }
     }
 
-    function setPfVol(v) { document.getElementById("pfVolRange").value = v; calcPf(); }
-    function setPfConc(c) { document.getElementById("pfConcRange").value = c; calcPf(); }
-    function calcPf() {
-      const v = parseFloat(document.getElementById("pfVolRange").value) || 33;
-      const c = parseFloat(document.getElementById("pfConcRange").value) || 25;
-      const lbl = c <= 12 ? "EDT" : (c <= 20 ? "EDP" : (c <= 27 ? "Extrait" : "Intense"));
-      document.getElementById("pfVolLbl").textContent = v + " ml";
-      document.getElementById("pfConcLbl").textContent = "%" + c + " (" + lbl + ")";
-      const ess = (v * (c / 100)).toFixed(2);
-      document.getElementById("pfEssOut").textContent = ess + " ml";
-      document.getElementById("pfAlcOut").textContent = (v - parseFloat(ess)).toFixed(2) + " ml";
+    function highlightSidebarItem(id) {
+      document.querySelectorAll('.list-item').forEach(el => {
+        el.classList.toggle('bg-blue-50/70', el.dataset.id === id && id.startsWith('h'));
+        el.classList.toggle('bg-amber-50/70', el.dataset.id === id && id.startsWith('a'));
+      });
     }
 
-    function openPfBackup() {
-      document.getElementById("pfBackupArea").value = JSON.stringify(pfState);
-      document.getElementById("pfBackupModal").classList.add("open");
-    }
-    function copyPfBackup() {
-      const a = document.getElementById("pfBackupArea");
-      a.select(); document.execCommand("copy");
-    }
-    function restorePfBackup() {
-      try {
-        const p = JSON.parse(document.getElementById("pfBackupArea").value);
-        if (p && Array.isArray(p.perfumes)) {
-          pfState = p; savePf(); renderPf(); renderPfWish(); closeModal("pfBackupModal");
-        }
-      } catch (e) {}
+    function setActiveGroup(selector, activeEl, activeClasses) {
+      document.querySelectorAll(selector).forEach(btn => {
+        btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        btn.classList.add('text-slate-600');
+      });
+      activeEl.classList.add(...activeClasses);
+      activeEl.classList.remove('text-slate-600');
     }
 
-    function renderAllUI() {
-      const logicalNow = getLogicalDateObj();
-      document.getElementById("headerDateLabel").textContent =
-        logicalNow.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" }) + " • Gün sonu 02:00";
-      renderWater();
-      renderGoals();
-      renderCheckList(state.morning, "morningCareList", "morning");
-      renderCheckList(state.evening, "eveningCareList", "evening");
-      document.getElementById("shaveAlert").classList.toggle("show", Boolean(state.shavedToday));
-      renderVacRing();
-      renderKegRing();
-      renderWorkouts();
-      renderMacros();
-      renderHistory();
-      renderPf();
-      renderPfWish();
-      calcPf();
-    }
+    // Mode buttons
+    document.getElementById('mode-hosp').addEventListener('click', e => {
+      state.mode = 'hosp';
+      if (state.branch === 'İlk ve Acil Yardım') {
+        state.branch = 'all';
+        document.getElementById('branch-filter').value = 'all';
+      }
+      setActiveGroup('.mode-btn', e.currentTarget, ['bg-white', 'text-slate-900', 'shadow-sm']);
+      render(true);
+    });
+    document.getElementById('mode-all').addEventListener('click', e => {
+      state.mode = 'all';
+      setActiveGroup('.mode-btn', e.currentTarget, ['bg-white', 'text-slate-900', 'shadow-sm']);
+      render(true);
+    });
+    document.getElementById('mode-ashi').addEventListener('click', e => {
+      state.mode = 'ashi';
+      setActiveGroup('.mode-btn', e.currentTarget, ['bg-white', 'text-slate-900', 'shadow-sm']);
+      render(true);
+    });
 
-    saveMain();
-    renderAllUI();
-    setInterval(syncActiveDayArchive, 60000);
+    // Side buttons
+    document.getElementById('side-all').addEventListener('click', e => {
+      state.side = 'all';
+      setActiveGroup('.side-btn', e.currentTarget, ['bg-white', 'text-slate-900', 'shadow-sm']);
+      render(true);
+    });
+    document.getElementById('side-avrupa').addEventListener('click', e => {
+      state.side = 'Avrupa';
+      setActiveGroup('.side-btn', e.currentTarget, ['bg-white', 'text-slate-900', 'shadow-sm']);
+      render(true);
+    });
+    document.getElementById('side-anadolu').addEventListener('click', e => {
+      state.side = 'Anadolu';
+      setActiveGroup('.side-btn', e.currentTarget, ['bg-white', 'text-slate-900', 'shadow-sm']);
+      render(true);
+    });
+
+    // Branch select
+    document.getElementById('branch-filter').addEventListener('change', e => {
+      state.branch = e.target.value;
+      if (state.branch === 'İlk ve Acil Yardım' && state.mode === 'hosp') {
+        state.mode = 'ashi';
+        setActiveGroup('.mode-btn', document.getElementById('mode-ashi'), ['bg-white', 'text-slate-900', 'shadow-sm']);
+      }
+      render(true);
+    });
+
+    // Search input
+    document.getElementById('search-input').addEventListener('input', e => {
+      state.search = e.target.value;
+      render(false);
+    });
+
+    // Label toggle
+    const labelBtn = document.getElementById('toggle-labels');
+    labelBtn.addEventListener('click', () => {
+      state.showLabels = !state.showLabels;
+      document.getElementById('map-wrap').classList.toggle('labels-hidden', !state.showLabels);
+      labelBtn.classList.toggle('bg-blue-50', state.showLabels);
+      labelBtn.classList.toggle('text-blue-700', state.showLabels);
+      labelBtn.classList.toggle('border-blue-200', state.showLabels);
+      labelBtn.classList.toggle('bg-white', !state.showLabels);
+      labelBtn.classList.toggle('text-slate-600', !state.showLabels);
+      labelBtn.classList.toggle('border-slate-200', !state.showLabels);
+    });
+
+    // Fit bounds button
+    document.getElementById('fit-btn').addEventListener('click', () => render(true));
+
+    // Basemap switch
+    function switchBasemap(key, btnEl) {
+      if (state.basemap === key) return;
+      map.removeLayer(baseLayers[state.basemap]);
+      baseLayers[key].addTo(map);
+      state.basemap = key;
+      setActiveGroup('.base-btn', btnEl, ['bg-white', 'text-slate-900', 'shadow-sm']);
+    }
+    document.getElementById('base-street').addEventListener('click', e => switchBasemap('street', e.currentTarget));
+    document.getElementById('base-gray').addEventListener('click', e => switchBasemap('gray', e.currentTarget));
+    document.getElementById('base-topo').addEventListener('click', e => switchBasemap('topo', e.currentTarget));
+
+    // Initial render
+    render(true);
+    setTimeout(() => map.invalidateSize(), 200);
+    window.addEventListener('resize', () => map.invalidateSize());
   </script>
 </body>
 </html>
+```
