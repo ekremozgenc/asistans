@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -72,6 +72,25 @@
     .leaflet-tooltip.ashi-label::before {
       display: none;
     }
+    .leaflet-tooltip.vashi-label {
+      background: rgba(255, 241, 242, 0.96);
+      border: 1px solid rgba(225, 29, 72, 0.45);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #9f1239;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+      white-space: nowrap;
+    }
+    .leaflet-tooltip.vashi-label.conflict {
+      background: rgba(255, 247, 237, 0.96);
+      border-color: rgba(234, 88, 12, 0.55);
+      color: #9a3412;
+    }
+    .leaflet-tooltip.vashi-label::before {
+      display: none;
+    }
     .leaflet-popup-content-wrapper {
       border-radius: 12px;
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
@@ -81,7 +100,8 @@
       font-family: 'Inter', sans-serif;
     }
     .labels-hidden .leaflet-tooltip.hosp-label,
-    .labels-hidden .leaflet-tooltip.ashi-label {
+    .labels-hidden .leaflet-tooltip.ashi-label,
+    .labels-hidden .leaflet-tooltip.vashi-label {
       display: none !important;
     }
   </style>
@@ -102,7 +122,7 @@
             İstanbul Görevlendirme Haritası
           </h1>
           <p class="text-xs text-slate-500 truncate">
-            KPSS 2026-3 SB • Ön Lisans • 21 Hastane &amp; 59 Acil Sağlık İstasyonu (195 Kontenjan)
+            KPSS 2026-3 SB • Ön Lisans • 21 Hastane, 17 Konumlu ASHİ &amp; 42 Kalan ASHİ (195 Kontenjan)
           </p>
         </div>
       </div>
@@ -117,9 +137,13 @@
           <span class="w-2 h-2 rounded-full bg-teal-600"></span>
           Anadolu Hastane: <strong id="stat-as-hosp">0</strong>
         </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+          <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+          Konumlu ASHİ: <strong id="stat-vashi">0</strong>
+        </span>
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
           <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          112 ASHİ: <strong id="stat-ashi">0</strong> kişi
+          Kalan ASHİ: <strong id="stat-ashi">0</strong> kişi
         </span>
       </div>
     </div>
@@ -137,7 +161,7 @@
           Tümü
         </button>
         <button id="mode-ashi" type="button" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">
-          112 ASHİ (31 İlçe)
+          ASHİ (59)
         </button>
       </div>
 
@@ -211,7 +235,7 @@
         </div>
         <div id="sidebar-list" class="flex-1 overflow-y-auto divide-y divide-slate-100"></div>
         <div class="px-3 py-2 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-500 leading-snug">
-          Hastaneler gerçek yerleşke konumlarıyla; 112 ASHİ istasyonları ilçe bazlı gruplanmış olarak gösterilir.
+          Hastaneler ve bulunan 17 ASHİ gerçek/sokak konumlarıyla; kalan 42 ASHİ ilçe merkeziyle gösterilir.
         </div>
       </aside>
 
@@ -227,7 +251,13 @@
             <span class="w-3 h-3 rounded-full bg-teal-600 border-2 border-white shadow"></span> Anadolu Hastanesi
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded-full bg-amber-500 border-2 border-white shadow"></span> 112 ASHİ (İlçe)
+            <span class="w-3 h-3 rounded-full bg-rose-600 border-2 border-white shadow"></span> Konumlu ASHİ (17)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-orange-500 border-2 border-white shadow"></span> Uyarı / Çakışmalı
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-amber-500 border-2 border-white shadow"></span> Kalan ASHİ (İlçe)
           </span>
         </div>
       </section>
@@ -503,44 +533,63 @@
       }
     ];
 
-    // 59 ASHİ stations grouped across 31 districts (149 total positions)
+    // 17 individually pinpointed ASHİ stations (29 positions) — verified via Google Maps / Yandex / AtamaRehberi / DoktorTakvimi
+    const verifiedAshi = [
+      { id: 'v1', name: 'Şişli 8 Nolu', district: 'Şişli', side: 'Avrupa', lat: 41.0515, lng: 28.9753, count: 1, address: 'Yayla, Yay Meydanı Cd. No:1, 34377 Şişli/İstanbul', source: 'Google Haritalar', status: 'verified', note: '24 saat açık olarak doğrulanmış 112 istasyonu.' },
+      { id: 'v2', name: 'Tuzla 3 Nolu', district: 'Tuzla', side: 'Anadolu', lat: 40.8175, lng: 29.3041, count: 3, address: 'Aydıntepe, Unnamed Road, 34947 Tuzla/İstanbul', source: 'Google Haritalar', status: 'verified', note: 'Doğrudan Google Haritalar pini bulundu.' },
+      { id: 'v3', name: 'Tuzla 2 Nolu', district: 'Tuzla', side: 'Anadolu', lat: 40.8195, lng: 29.3071, count: 1, address: 'Aydıntepe, Unnamed Road, 34947 Tuzla/İstanbul', source: 'AtamaRehberi', status: 'verified', note: 'Tuzla 3 Nolu ile aynı sokak bölgesi (görsel çakışmayı önlemek için küçük ofset verildi).' },
+      { id: 'v4', name: 'Tuzla 7 Nolu', district: 'Tuzla', side: 'Anadolu', lat: 40.9399, lng: 29.3683, count: 1, address: 'Hacı Osman Çökmez Tuzla 7 Nolu 112 ASHİ, İstanbul Park Bul., Tuzla/İstanbul', source: 'Yandex Haritalar', status: 'verified', note: 'İstanbul Park Bulvarı üzerinde kayıtlı 112 istasyonu.' },
+      { id: 'v5', name: 'Bayrampaşa 4 Nolu', district: 'Bayrampaşa', side: 'Avrupa', lat: 41.0612, lng: 28.9019, count: 1, address: 'Yıldırım Mah., Bir Sok., Bayrampaşa/İstanbul', source: 'Yandex Haritalar', status: 'verified', note: 'Bir Sokak üzerinde kayıtlı istasyon.' },
+      { id: 'v6', name: 'Güngören 3 Nolu', district: 'Güngören', side: 'Avrupa', lat: 41.0148, lng: 28.8966, count: 1, address: 'Tozkoparan, Cevat Açıkalın Cd., 34173 Güngören/İstanbul', source: 'AtamaRehberi / Yandex', status: 'verified', note: 'Cevat Açıkalın Caddesi konumu.' },
+      { id: 'v7', name: 'Bağcılar 6 Nolu', district: 'Bağcılar', side: 'Avrupa', lat: 41.0254, lng: 28.8442, count: 1, address: 'Kazım Karabekir, 258. Sokak 15/A, 34203 Bağcılar/İstanbul', source: 'AtamaRehberi / ilceler.org', status: 'verified', note: 'Kazım Karabekir 258. Sokak konumu.' },
+      { id: 'v8', name: 'Bağcılar 12 Nolu', district: 'Bağcılar', side: 'Avrupa', lat: 41.0421, lng: 28.8438, count: 1, address: 'Yenimahalle, Ahmet Kabaklı Cd., 34210 Bağcılar/İstanbul', source: 'AtamaRehberi / Yandex', status: 'verified', note: 'Ahmet Kabaklı Caddesi konumu.' },
+      { id: 'v9', name: 'Esenyurt 10 Nolu', district: 'Esenyurt', side: 'Avrupa', lat: 41.0200, lng: 28.6674, count: 1, address: 'Mehterçeşme Mah., 2007. Sok., 10, Esenyurt/İstanbul', source: 'Yandex Haritalar', status: 'verified', note: 'Mehterçeşme 2007. Sokak konumu.' },
+      { id: 'v10', name: 'Beylikdüzü 6 Nolu', district: 'Beylikdüzü', side: 'Avrupa', lat: 41.0015, lng: 28.6699, count: 1, address: 'Yakuplu, Yakuplu Cd. No:19, 34524 Beylikdüzü/İstanbul', source: 'AtamaRehberi / Yandex', status: 'verified', note: 'Yakuplu Caddesi konumu.' },
+      { id: 'v11', name: 'Sancaktepe 6 Nolu', district: 'Sancaktepe', side: 'Anadolu', lat: 41.0110, lng: 29.2267, count: 2, address: 'Atatürk Mah., Yüce Sok., 26, Sancaktepe/İstanbul', source: 'Yandex Haritalar', status: 'verified', note: 'Atatürk Mahallesi Yüce Sokak konumu.' },
+      { id: 'v12', name: 'Maltepe 4 Nolu', district: 'Maltepe', side: 'Anadolu', lat: 40.9676, lng: 29.1315, count: 3, address: 'Fındıklı Mah. Atatürk Cad. Başıbüyük, 34854 Maltepe/İstanbul', source: 'DoktorTakvimi / Yandex', status: 'verified', note: 'Fındıklı / Başıbüyük Yolu bölgesi.' },
+      { id: 'v13', name: 'Şile 2 Nolu', district: 'Şile', side: 'Anadolu', lat: 41.1775, lng: 29.6109, count: 1, address: 'Çavuş Mah. Üsküdar Cad. No:25, 34980 Şile/İstanbul', source: 'DoktorTakvimi / Yandex', status: 'verified', note: 'Üsküdar Caddesi No:25 konumu.' },
+      { id: 'v14', name: 'Kağıthane 4 Nolu', district: 'Kağıthane', side: 'Avrupa', lat: 41.0929, lng: 29.0019, count: 2, address: 'Sultan Selim, Şahinler Cd. No:16, 34415 Kağıthane/İstanbul', source: 'AtamaRehberi', status: 'conflict', note: 'Uyarı: Google Haritalar\u2019da bu adres Kağıthane 4 Nolu Aile Sağlığı Merkezi (ASM) olarak görünüyor.' },
+      { id: 'v15', name: 'Kağıthane 5 Nolu', district: 'Kağıthane', side: 'Avrupa', lat: 41.0819, lng: 29.0055, count: 4, address: 'Çeliktepe, Sarıgöl Cd. Aydınlar cami altı No:39 D, 34413 Kağıthane/İstanbul', source: 'AtamaRehberi', status: 'conflict', note: 'Uyarı: Google Haritalar\u2019da bu adres Kağıthane 5 Nolu Aile Sağlığı Merkezi (ASM) olarak görünüyor.' },
+      { id: 'v16', name: 'Fatih 14 Nolu', district: 'Fatih', side: 'Avrupa', lat: 41.0023, lng: 28.9563, count: 3, address: 'Hoca Paşa, Kennedy Cad. No:9, 34110 Fatih/İstanbul', source: 'AtamaRehberi', status: 'conflict', note: 'Uyarı: Google Haritalar\u2019da bu adres Fatih 9 Nolu 112 Acil Sağlık İstasyonu olarak görünüyor.' },
+      { id: 'v17', name: 'Sancaktepe 4 Nolu', district: 'Sancaktepe', side: 'Anadolu', lat: 41.0332, lng: 29.1815, count: 2, address: 'Mimar Sinan, Selim Dede Cd. No:47, 34782 Çekmeköy/İstanbul', source: 'AtamaRehberi', status: 'conflict', note: 'Uyarı: Google Haritalar\u2019da bu adres Çekmeköy 1 ve 4 Nolu 112 İstasyonu olarak kayıtlı.' }
+    ];
+
+    // Remaining 42 ASHİ stations without verified street pin (120 positions across 28 districts)
     const ashiDistricts = [
       { id: 'a1', district: 'Arnavutköy', side: 'Avrupa', lat: 41.1856, lng: 28.7419, stations: [{ n: '5 Nolu', c: 5 }, { n: '9 Nolu', c: 4 }] },
       { id: 'a2', district: 'Ataşehir', side: 'Anadolu', lat: 40.9847, lng: 29.1067, stations: [{ n: '8 Nolu', c: 2 }, { n: '10 Nolu', c: 2 }] },
-      { id: 'a3', district: 'Bahçelievler', side: 'Avrupa', lat: 41.0018, lng: 28.8615, stations: [{ n: '6 Nolu', c: 1 }] },
-      { id: 'a4', district: 'Bağcılar', side: 'Avrupa', lat: 41.0390, lng: 28.8567, stations: [{ n: '6 Nolu', c: 1 }, { n: '12 Nolu', c: 1 }, { n: '13 Nolu', c: 8 }] },
-      { id: 'a5', district: 'Bayrampaşa', side: 'Avrupa', lat: 41.0468, lng: 28.9022, stations: [{ n: '2 Nolu', c: 1 }, { n: '4 Nolu', c: 1 }] },
+      { id: 'a3', district: 'Bahçelievler', side: 'Avrupa', lat: 41.0018, lng: 28.8615, stations: [{ n: '6 Nolu (ASM çakışma uyarısı)', c: 1 }] },
+      { id: 'a4', district: 'Bağcılar', side: 'Avrupa', lat: 41.0390, lng: 28.8567, stations: [{ n: '13 Nolu', c: 8 }] },
+      { id: 'a5', district: 'Bayrampaşa', side: 'Avrupa', lat: 41.0468, lng: 28.9022, stations: [{ n: '2 Nolu', c: 1 }] },
       { id: 'a6', district: 'Başakşehir', side: 'Avrupa', lat: 41.0932, lng: 28.8020, stations: [{ n: '7 Nolu', c: 2 }] },
       { id: 'a7', district: 'Beşiktaş', side: 'Avrupa', lat: 41.0430, lng: 29.0094, stations: [{ n: '7 Nolu', c: 3 }] },
-      { id: 'a8', district: 'Beylikdüzü', side: 'Avrupa', lat: 41.0011, lng: 28.6419, stations: [{ n: '3 Nolu', c: 2 }, { n: '6 Nolu', c: 1 }] },
+      { id: 'a8', district: 'Beylikdüzü', side: 'Avrupa', lat: 41.0011, lng: 28.6419, stations: [{ n: '3 Nolu', c: 2 }] },
       { id: 'a9', district: 'Büyükçekmece', side: 'Avrupa', lat: 41.0201, lng: 28.5855, stations: [{ n: '8 Nolu', c: 4 }] },
       { id: 'a10', district: 'Çatalca', side: 'Avrupa', lat: 41.1433, lng: 28.4614, stations: [{ n: '6 Nolu', c: 1 }, { n: '7 Nolu', c: 1 }] },
       { id: 'a11', district: 'Esenler', side: 'Avrupa', lat: 41.0430, lng: 28.8756, stations: [{ n: '8 Nolu', c: 1 }] },
-      { id: 'a12', district: 'Esenyurt', side: 'Avrupa', lat: 41.0342, lng: 28.6801, stations: [{ n: '3 Nolu', c: 2 }, { n: '10 Nolu', c: 1 }, { n: '12 Nolu', c: 3 }, { n: '16 Nolu', c: 1 }, { n: '19 Nolu', c: 4 }] },
-      { id: 'a13', district: 'Fatih', side: 'Avrupa', lat: 41.0186, lng: 28.9497, stations: [{ n: '12 Nolu', c: 3 }, { n: '14 Nolu', c: 3 }] },
+      { id: 'a12', district: 'Esenyurt', side: 'Avrupa', lat: 41.0342, lng: 28.6801, stations: [{ n: '3 Nolu', c: 2 }, { n: '12 Nolu', c: 3 }, { n: '16 Nolu', c: 1 }, { n: '19 Nolu', c: 4 }] },
+      { id: 'a13', district: 'Fatih', side: 'Avrupa', lat: 41.0186, lng: 28.9497, stations: [{ n: '12 Nolu', c: 3 }] },
       { id: 'a14', district: 'Gaziosmanpaşa', side: 'Avrupa', lat: 41.0642, lng: 28.9125, stations: [{ n: '4 Nolu', c: 3 }] },
-      { id: 'a15', district: 'Güngören', side: 'Avrupa', lat: 41.0226, lng: 28.8722, stations: [{ n: '3 Nolu', c: 1 }, { n: '5 Nolu', c: 1 }, { n: '6 Nolu', c: 1 }] },
+      { id: 'a15', district: 'Güngören', side: 'Avrupa', lat: 41.0226, lng: 28.8722, stations: [{ n: '5 Nolu', c: 1 }, { n: '6 Nolu', c: 1 }] },
       { id: 'a16', district: 'Kadıköy', side: 'Anadolu', lat: 40.9819, lng: 29.0576, stations: [{ n: '8 Nolu', c: 1 }] },
-      { id: 'a17', district: 'Kağıthane', side: 'Avrupa', lat: 41.0811, lng: 28.9722, stations: [{ n: '4 Nolu', c: 2 }, { n: '5 Nolu', c: 4 }, { n: '7 Nolu', c: 3 }, { n: '11 Nolu', c: 3 }] },
+      { id: 'a17', district: 'Kağıthane', side: 'Avrupa', lat: 41.0811, lng: 28.9722, stations: [{ n: '7 Nolu', c: 3 }, { n: '11 Nolu', c: 3 }] },
       { id: 'a18', district: 'Kartal', side: 'Anadolu', lat: 40.8997, lng: 29.1936, stations: [{ n: '11 Nolu', c: 3 }] },
       { id: 'a19', district: 'Küçükçekmece', side: 'Avrupa', lat: 41.0005, lng: 28.7803, stations: [{ n: '13 Nolu', c: 2 }] },
-      { id: 'a20', district: 'Maltepe', side: 'Anadolu', lat: 40.9357, lng: 29.1551, stations: [{ n: '3 Nolu', c: 1 }, { n: '4 Nolu', c: 3 }] },
+      { id: 'a20', district: 'Maltepe', side: 'Anadolu', lat: 40.9357, lng: 29.1551, stations: [{ n: '3 Nolu', c: 1 }] },
       { id: 'a21', district: 'Pendik', side: 'Anadolu', lat: 40.8794, lng: 29.2581, stations: [{ n: '5 Nolu', c: 2 }, { n: '13 Nolu', c: 1 }, { n: '16 Nolu', c: 3 }] },
-      { id: 'a22', district: 'Sancaktepe', side: 'Anadolu', lat: 41.0029, lng: 29.2314, stations: [{ n: '4 Nolu', c: 2 }, { n: '6 Nolu', c: 2 }, { n: '10 Nolu', c: 7 }] },
+      { id: 'a22', district: 'Sancaktepe', side: 'Anadolu', lat: 41.0029, lng: 29.2314, stations: [{ n: '10 Nolu', c: 7 }] },
       { id: 'a23', district: 'Sarıyer', side: 'Avrupa', lat: 41.1669, lng: 29.0572, stations: [{ n: '7 Nolu', c: 2 }, { n: '8 Nolu', c: 3 }] },
       { id: 'a24', district: 'Silivri', side: 'Avrupa', lat: 41.0736, lng: 28.2464, stations: [{ n: '10 Nolu', c: 5 }, { n: '11 Nolu', c: 2 }] },
       { id: 'a25', district: 'Sultanbeyli', side: 'Anadolu', lat: 40.9607, lng: 29.2707, stations: [{ n: '2 Nolu', c: 3 }] },
-      { id: 'a26', district: 'Şile', side: 'Anadolu', lat: 41.1753, lng: 29.6133, stations: [{ n: '2 Nolu', c: 1 }] },
-      { id: 'a27', district: 'Şişli', side: 'Avrupa', lat: 41.0602, lng: 28.9877, stations: [{ n: '8 Nolu', c: 1 }] },
-      { id: 'a28', district: 'Tuzla', side: 'Anadolu', lat: 40.8169, lng: 29.3036, stations: [{ n: '2 Nolu', c: 1 }, { n: '3 Nolu', c: 3 }, { n: '7 Nolu', c: 1 }] },
-      { id: 'a29', district: 'Ümraniye', side: 'Anadolu', lat: 41.0165, lng: 29.1248, stations: [{ n: '6 Nolu', c: 1 }, { n: '16 Nolu', c: 10 }] },
-      { id: 'a30', district: 'Üsküdar', side: 'Anadolu', lat: 41.0233, lng: 29.0156, stations: [{ n: '12 Nolu', c: 4 }, { n: '16 Nolu', c: 4 }] },
-      { id: 'a31', district: 'Zeytinburnu', side: 'Avrupa', lat: 40.9944, lng: 28.9044, stations: [{ n: '6 Nolu', c: 5 }] }
+      { id: 'a26', district: 'Ümraniye', side: 'Anadolu', lat: 41.0165, lng: 29.1248, stations: [{ n: '6 Nolu', c: 1 }, { n: '16 Nolu', c: 10 }] },
+      { id: 'a27', district: 'Üsküdar', side: 'Anadolu', lat: 41.0233, lng: 29.0156, stations: [{ n: '12 Nolu (FAAL DEĞİL)', c: 4 }, { n: '16 Nolu', c: 4 }] },
+      { id: 'a28', district: 'Zeytinburnu', side: 'Avrupa', lat: 40.9944, lng: 28.9044, stations: [{ n: '6 Nolu', c: 5 }] }
     ];
 
     // Summary stats
     document.getElementById('stat-eu-hosp').textContent = hospitals.filter(h => h.side === 'Avrupa').length;
     document.getElementById('stat-as-hosp').textContent = hospitals.filter(h => h.side === 'Anadolu').length;
+    document.getElementById('stat-vashi').textContent = `${verifiedAshi.length} (${verifiedAshi.reduce((s, v) => s + v.count, 0)} kişi)`;
     document.getElementById('stat-ashi').textContent = ashiDistricts.reduce((sum, a) => sum + a.stations.reduce((s, st) => s + st.c, 0), 0);
 
     // Map init with keyless ArcGIS MapServer HTTPS tiles
@@ -603,6 +652,20 @@
         }
       }
 
+      let filtVashi = [];
+      if (state.mode === 'ashi' || state.mode === 'all' || state.branch === 'İlk ve Acil Yardım') {
+        if (state.branch === 'all' || state.branch === 'İlk ve Acil Yardım') {
+          filtVashi = verifiedAshi.filter(v => {
+            if (state.side !== 'all' && v.side !== state.side) return false;
+            if (q) {
+              const hay = `${v.name} ${v.district} ${v.side} ${v.address} ${v.source} 112 ashi ilk ve acil yardım`.toLocaleLowerCase('tr');
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+        }
+      }
+
       let filtAshi = [];
       if (state.mode === 'ashi' || state.mode === 'all' || state.branch === 'İlk ve Acil Yardım') {
         if (state.branch === 'all' || state.branch === 'İlk ve Acil Yardım') {
@@ -617,7 +680,7 @@
         }
       }
 
-      return { filtHosp, filtAshi };
+      return { filtHosp, filtVashi, filtAshi };
     }
 
     function buildHospitalPopup(h) {
@@ -640,6 +703,26 @@
           <p class="text-[11px] text-slate-500 mb-1.5 leading-snug">${escapeHtml(h.full)}</p>
           <div class="text-[11px] font-medium text-slate-600 mb-1">İlçe: ${escapeHtml(h.district)} • Toplam: <strong>${total} kişi</strong></div>
           <div class="mt-1">${rows}</div>
+        </div>
+      `;
+    }
+
+    function buildVerifiedAshiPopup(v) {
+      const isConflict = v.status === 'conflict';
+      const badgeCls = isConflict
+        ? 'bg-orange-50 text-orange-800 border-orange-200'
+        : 'bg-rose-50 text-rose-700 border-rose-200';
+      const badgeText = isConflict ? 'Uyarı / Çakışmalı' : 'Doğrulandı';
+      return `
+        <div class="min-w-[215px] max-w-[275px]">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <h3 class="text-sm font-bold text-slate-900 leading-tight">${escapeHtml(v.name)} ASHİ</h3>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${badgeCls}">${badgeText}</span>
+          </div>
+          <div class="text-[11px] text-slate-600 mb-1">${escapeHtml(v.district)} • ${escapeHtml(v.side)} • <strong>${v.count} kişi</strong></div>
+          <p class="text-[11px] text-slate-700 bg-slate-50 border border-slate-100 rounded-lg p-2 leading-snug mb-1.5">${escapeHtml(v.address)}</p>
+          <div class="text-[10px] text-slate-500 leading-snug"><strong>Kaynak:</strong> ${escapeHtml(v.source)}</div>
+          <div class="text-[10px] ${isConflict ? 'text-orange-700 font-medium' : 'text-slate-500'} mt-1 leading-snug">${escapeHtml(v.note)}</div>
         </div>
       `;
     }
@@ -669,7 +752,7 @@
       markerLayer.clearLayers();
       Object.keys(markerRefs).forEach(k => delete markerRefs[k]);
 
-      const { filtHosp, filtAshi } = getFilteredData();
+      const { filtHosp, filtVashi, filtAshi } = getFilteredData();
       const bounds = [];
 
       // Hospital markers
@@ -700,6 +783,35 @@
         marker.addTo(markerLayer);
         markerRefs[h.id] = marker;
         bounds.push([h.lat, h.lng]);
+      });
+
+      // Individually pinpointed ASHİ markers
+      filtVashi.forEach(v => {
+        const isConflict = v.status === 'conflict';
+        const marker = L.circleMarker([v.lat, v.lng], {
+          radius: Math.min(11, 6.5 + v.count * 0.8),
+          fillColor: isConflict ? '#ea580c' : '#e11d48',
+          color: '#ffffff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.94
+        }).bindPopup(buildVerifiedAshiPopup(v));
+
+        marker.bindTooltip(`${escapeHtml(v.name)} (${v.count})`, {
+          permanent: true,
+          direction: 'top',
+          offset: [0, -8],
+          className: `vashi-label ${isConflict ? 'conflict' : ''}`
+        });
+
+        marker.on('click', () => {
+          state.selectedId = v.id;
+          highlightSidebarItem(v.id);
+        });
+
+        marker.addTo(markerLayer);
+        markerRefs[v.id] = marker;
+        bounds.push([v.lat, v.lng]);
       });
 
       // ASHİ district markers
@@ -733,9 +845,10 @@
 
       // Render sidebar list
       const listEl = document.getElementById('sidebar-list');
-      const totalItems = filtHosp.length + filtAshi.length;
+      const totalItems = filtHosp.length + filtVashi.length + filtAshi.length;
       const totalQuota =
         filtHosp.reduce((s, h) => s + h.positions.reduce((x, p) => x + p.count, 0), 0) +
+        filtVashi.reduce((s, v) => s + v.count, 0) +
         filtAshi.reduce((s, a) => s + a.stations.reduce((x, st) => x + st.c, 0), 0);
 
       document.getElementById('result-count').textContent = `${totalItems} nokta gösteriliyor`;
@@ -783,7 +896,27 @@
           `;
         }).join('');
 
-        listEl.innerHTML = hospHtml + ashiHtml;
+        const vashiHtml = filtVashi.map(v => {
+          const isConflict = v.status === 'conflict';
+          const dotCls = isConflict ? 'bg-orange-500' : 'bg-rose-600';
+          const countCls = isConflict ? 'text-orange-700' : 'text-rose-700';
+          const active = state.selectedId === v.id ? 'bg-rose-50/70' : '';
+          return `
+            <button type="button" data-id="${v.id}" data-lat="${v.lat}" data-lng="${v.lng}" data-zoom="14" class="list-item w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition flex items-start gap-2.5 ${active}">
+              <span class="w-2.5 h-2.5 rounded-full ${dotCls} mt-1.5 shrink-0"></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(v.name)} ASHİ</span>
+                  <span class="text-[10px] font-semibold ${countCls} shrink-0">${v.count} kişi</span>
+                </div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(v.district)} • Kaynak: ${escapeHtml(v.source)}</div>
+                <div class="text-[10px] ${isConflict ? 'text-orange-700' : 'text-slate-400'} truncate mt-0.5">${isConflict ? 'Uyarı: ' + escapeHtml(v.note.replace('Uyarı: ', '')) : escapeHtml(v.address)}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        listEl.innerHTML = hospHtml + vashiHtml + ashiHtml;
         listEl.querySelectorAll('.list-item').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.id;
@@ -808,6 +941,7 @@
     function highlightSidebarItem(id) {
       document.querySelectorAll('.list-item').forEach(el => {
         el.classList.toggle('bg-blue-50/70', el.dataset.id === id && id.startsWith('h'));
+        el.classList.toggle('bg-rose-50/70', el.dataset.id === id && id.startsWith('v'));
         el.classList.toggle('bg-amber-50/70', el.dataset.id === id && id.startsWith('a'));
       });
     }
@@ -910,4 +1044,3 @@
   </script>
 </body>
 </html>
-```
