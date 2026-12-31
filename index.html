@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>İstanbul Görevlendirme Haritası — KPSS 2026-3 SB</title>
+  <title>İstanbul İlk ve Acil Yardım Haritası — KPSS 2026-3 SB</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -34,29 +34,8 @@
         height: 460px;
       }
       #sidebar-list {
-        max-height: 360px;
+        max-height: 380px;
       }
-    }
-    /* Custom permanent hospital labels */
-    .leaflet-tooltip.hosp-label {
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(15, 23, 42, 0.14);
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #0f172a;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
-      white-space: nowrap;
-    }
-    .leaflet-tooltip.hosp-label.avrupa {
-      border-left: 3px solid #2563eb;
-    }
-    .leaflet-tooltip.hosp-label.anadolu {
-      border-left: 3px solid #0d9488;
-    }
-    .leaflet-tooltip.hosp-label::before {
-      display: none;
     }
     .leaflet-tooltip.ashi-label {
       background: rgba(255, 251, 235, 0.94);
@@ -99,10 +78,17 @@
       margin: 12px 14px;
       font-family: 'Inter', sans-serif;
     }
-    .labels-hidden .leaflet-tooltip.hosp-label,
+    .popup-scroll {
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
     .labels-hidden .leaflet-tooltip.ashi-label,
     .labels-hidden .leaflet-tooltip.vashi-label {
       display: none !important;
+    }
+    .labels-hidden .leaflet-tooltip.hover-label {
+      display: block !important;
     }
   </style>
 </head>
@@ -111,18 +97,18 @@
   <header class="bg-white border-b border-slate-200 px-4 py-3">
     <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z"/>
-            <circle cx="12" cy="11" r="2.2" fill="currentColor" stroke="none"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v6M9 11h6"/>
           </svg>
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
-            İstanbul Görevlendirme Haritası
+            İstanbul İlk ve Acil Yardım Haritası
           </h1>
           <p class="text-xs text-slate-500 truncate">
-            KPSS 2026-3 SB • Ön Lisans • 21 Hastane, 17 Konumlu ASHİ &amp; 42 Kalan ASHİ (195 Kontenjan)
+            KPSS 2026-3 SB Tablo 2 • 225 ASHİ, 503 Kontenjan, 38 İlçe • Taban Puan: KPSS 2025/5 & 2025/4
           </p>
         </div>
       </div>
@@ -131,19 +117,15 @@
       <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
           <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-          Avrupa Hastane: <strong id="stat-eu-hosp">0</strong>
+          Avrupa: <strong id="stat-eu">0</strong>
         </span>
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
           <span class="w-2 h-2 rounded-full bg-teal-600"></span>
-          Anadolu Hastane: <strong id="stat-as-hosp">0</strong>
+          Anadolu: <strong id="stat-as">0</strong>
         </span>
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
           <span class="w-2 h-2 rounded-full bg-rose-600"></span>
-          Konumlu ASHİ: <strong id="stat-vashi">0</strong>
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          Kalan ASHİ: <strong id="stat-ashi">0</strong> kişi
+          ASHİ: <strong id="stat-total">0</strong>
         </span>
       </div>
     </div>
@@ -152,46 +134,21 @@
   <!-- Filter toolbar -->
   <div class="bg-white border-b border-slate-200 px-4 py-2.5">
     <div class="max-w-[1600px] mx-auto flex flex-wrap items-center gap-2">
-      <!-- Mode selector -->
-      <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="Görünüm">
-        <button id="mode-hosp" type="button" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">
-          Hastaneler (21)
-        </button>
-        <button id="mode-all" type="button" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">
-          Tümü
-        </button>
-        <button id="mode-ashi" type="button" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">
-          ASHİ (59)
-        </button>
-      </div>
-
       <!-- Side selector -->
       <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="Yaka">
-        <button id="side-all" type="button" class="side-btn px-2.5 py-1.5 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm transition">
+        <button id="side-all" type="button" class="side-btn px-2.5 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">
           İki Yaka
         </button>
-        <button id="side-avrupa" type="button" class="side-btn px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
+        <button id="side-avrupa" type="button" class="side-btn px-2.5 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">
           Avrupa
         </button>
-        <button id="side-anadolu" type="button" class="side-btn px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
+        <button id="side-anadolu" type="button" class="side-btn px-2.5 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">
           Anadolu
         </button>
       </div>
 
-      <!-- Branch filter -->
-      <select id="branch-filter" aria-label="Branş filtresi" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-        <option value="all">Tüm Branşlar</option>
-        <option value="Patolojik Anatomi">Patolojik Anatomi</option>
-        <option value="Fizik Tedavi">Fizik Tedavi</option>
-        <option value="Elektronörofizyoloji">Elektronörofizyoloji</option>
-        <option value="Diyaliz">Diyaliz</option>
-        <option value="Eczane">Eczane</option>
-        <option value="İş ve Uğraşı Terapisi">İş ve Uğraşı Terapisi</option>
-        <option value="İlk ve Acil Yardım">İlk ve Acil Yardım (112)</option>
-      </select>
-
       <!-- Label toggle -->
-      <button id="toggle-labels" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
+      <button id="toggle-labels" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10M7 12h6m-6 5h10"/>
         </svg>
@@ -217,7 +174,7 @@
 
   <!-- Main Workspace -->
   <main class="max-w-[1600px] mx-auto p-3 sm:p-4">
-    <div class="map-shell grid grid-cols-1 lg:grid-cols-[330px_1fr] gap-3">
+    <div class="map-shell grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-3">
       <!-- Sidebar -->
       <aside class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
         <div class="p-3 border-b border-slate-100 space-y-2">
@@ -226,38 +183,32 @@
               <circle cx="11" cy="11" r="7"/>
               <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
             </svg>
-            <input id="search-input" type="text" placeholder="Hastane, ilçe veya branş ara..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+            <input id="search-input" type="text" placeholder="İlçe, istasyon, ÖSYM kodu veya adres ara..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition" />
           </div>
           <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
-            <span id="result-count">21 nokta gösteriliyor</span>
-            <span id="quota-count" class="font-semibold text-slate-700">46 kontenjan</span>
+            <span id="result-count">0 nokta gösteriliyor</span>
+            <span id="quota-count" class="font-semibold text-slate-700">0 kontenjan</span>
           </div>
         </div>
         <div id="sidebar-list" class="flex-1 overflow-y-auto divide-y divide-slate-100"></div>
         <div class="px-3 py-2 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-500 leading-snug">
-          Hastaneler ve bulunan 17 ASHİ gerçek/sokak konumlarıyla; kalan 42 ASHİ ilçe merkeziyle gösterilir.
+          Tüm 225 ASHİ tek listede birleştirilmiştir. Sokak/mahalle adresi doğrulanan 33 istasyon kırmızı/turuncu pinlerle, diğer 192 istasyon ilçe merkezinde gösterilir.
         </div>
       </aside>
 
       <!-- Map Container -->
-      <section id="map-wrap" class="relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <section id="map-wrap" class="labels-hidden relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div id="map"></div>
         <!-- Compact floating legend -->
         <div class="hidden sm:flex items-center gap-3 absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-200 shadow-md text-[11px] font-medium text-slate-700">
           <span class="inline-flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded-full bg-blue-600 border-2 border-white shadow"></span> Avrupa Hastanesi
+            <span class="w-3 h-3 rounded-full bg-rose-600 border-2 border-white shadow"></span> Konumlu ASHİ (24)
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded-full bg-teal-600 border-2 border-white shadow"></span> Anadolu Hastanesi
+            <span class="w-3 h-3 rounded-full bg-orange-500 border-2 border-white shadow"></span> Uyarı / Çakışmalı (9)
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded-full bg-rose-600 border-2 border-white shadow"></span> Konumlu ASHİ (17)
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded-full bg-orange-500 border-2 border-white shadow"></span> Uyarı / Çakışmalı
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded-full bg-amber-500 border-2 border-white shadow"></span> Kalan ASHİ (İlçe)
+            <span class="w-3 h-3 rounded-full bg-amber-500 border-2 border-white shadow"></span> İlçe Merkezi Grubu (37 ilçe)
           </span>
         </div>
       </section>
@@ -265,332 +216,3774 @@
   </main>
 
   <script>
-    // 21 Unique Hospitals from KPSS 2026-3 SB Tablo 2 (Safari.pdf) — verified coordinates
-    const hospitals = [
-      {
-        id: 'h1',
-        short: 'Haydarpaşa Numune',
-        full: 'T.C. Sağlık Bakanlığı İstanbul Haydarpaşa Numune EAH',
-        district: 'Üsküdar',
-        side: 'Anadolu',
-        lat: 41.0047,
-        lng: 29.0238,
-        dir: 'top',
-        offset: [0, -10],
-        positions: [{ code: '203019691', branch: 'Patolojik Anatomi', count: 3 }]
-      },
-      {
-        id: 'h2',
-        short: 'Cemil Taşcıoğlu ŞH',
-        full: 'T.C. Sağlık Bakanlığı İstanbul Prof. Dr. Cemil Taşcıoğlu Şehir Hastanesi',
-        district: 'Şişli',
-        side: 'Avrupa',
-        lat: 41.0644,
-        lng: 28.9742,
-        dir: 'top',
-        offset: [0, -10],
-        positions: [
-          { code: '203019698', branch: 'Patolojik Anatomi', count: 2 },
-          { code: '203019740', branch: 'Elektronörofizyoloji', count: 1 }
-        ]
-      },
-      {
-        id: 'h3',
-        short: 'Çam ve Sakura ŞH',
-        full: 'T.C. Sağlık Bakanlığı Başakşehir Çam ve Sakura Şehir Hastanesi',
-        district: 'Başakşehir',
-        side: 'Avrupa',
-        lat: 41.1058,
-        lng: 28.7767,
-        dir: 'top',
-        offset: [0, -10],
-        positions: [{ code: '203019705', branch: 'Fizik Tedavi', count: 5 }]
-      },
-      {
-        id: 'h4',
-        short: 'Göztepe ŞH',
-        full: 'T.C. Sağlık Bakanlığı Göztepe Prof. Dr. Süleyman Yalçın Şehir Hastanesi',
-        district: 'Kadıköy',
-        side: 'Anadolu',
-        lat: 40.9872,
-        lng: 29.0565,
-        dir: 'right',
-        offset: [8, 0],
-        positions: [{ code: '203019712', branch: 'Fizik Tedavi', count: 1 }]
-      },
-      {
-        id: 'h5',
-        short: 'Tuzla DH',
-        full: 'T.C. Sağlık Bakanlığı Tuzla Devlet Hastanesi',
-        district: 'Tuzla',
-        side: 'Anadolu',
-        lat: 40.8526,
-        lng: 29.2989,
-        dir: 'top',
-        offset: [0, -10],
-        positions: [
-          { code: '203019719', branch: 'Fizik Tedavi', count: 1 },
-          { code: '203020230', branch: 'Diyaliz', count: 3 }
-        ]
-      },
-      {
-        id: 'h6',
-        short: 'Marmara Pendik EAH',
-        full: 'T.C. Sağlık Bakanlığı Marmara Üniversitesi Pendik EAH',
-        district: 'Pendik',
-        side: 'Anadolu',
-        lat: 40.8889,
-        lng: 29.2625,
-        dir: 'left',
-        offset: [-8, 0],
-        positions: [{ code: '203019726', branch: 'Elektronörofizyoloji', count: 1 }]
-      },
-      {
-        id: 'h7',
-        short: 'Kanuni S. Süleyman',
-        full: 'T.C. Sağlık Bakanlığı İstanbul Kanuni Sultan Süleyman EAH',
-        district: 'Küçükçekmece',
-        side: 'Avrupa',
-        lat: 41.0552,
-        lng: 28.7600,
-        dir: 'top',
-        offset: [0, -10],
-        positions: [{ code: '203019733', branch: 'Elektronörofizyoloji', count: 2 }]
-      },
-      {
-        id: 'h8',
-        short: 'İstanbul FTR EAH',
-        full: 'T.C. Sağlık Bakanlığı İstanbul Fizik Tedavi ve Rehabilitasyon EAH',
-        district: 'Bahçelievler',
-        side: 'Avrupa',
-        lat: 40.9951,
-        lng: 28.8535,
-        dir: 'left',
-        offset: [-8, 0],
-        positions: [{ code: '203019747', branch: 'Elektronörofizyoloji', count: 1 }]
-      },
-      {
-        id: 'h9',
-        short: 'Fatih Sultan Mehmet',
-        full: 'T.C. Sağlık Bakanlığı İstanbul Fatih Sultan Mehmet EAH',
-        district: 'Ataşehir',
-        side: 'Anadolu',
-        lat: 40.9706,
-        lng: 29.1049,
-        dir: 'right',
-        offset: [8, 0],
-        positions: [{ code: '203019754', branch: 'Elektronörofizyoloji', count: 2 }]
-      },
-      {
-        id: 'h10',
-        short: 'Haseki EAH',
-        full: 'T.C. Sağlık Bakanlığı İstanbul Haseki EAH (Sultangazi)',
-        district: 'Sultangazi',
-        side: 'Avrupa',
-        lat: 41.1043,
-        lng: 28.8726,
-        dir: 'top',
-        offset: [0, -10],
-        positions: [{ code: '203019761', branch: 'Elektronörofizyoloji', count: 1 }]
-      },
-      {
-        id: 'h11',
-        short: 'Abdülhamid Han',
-        full: 'T.C. Sağlık Bakanlığı İstanbul Sultan 2. Abdülhamid Han EAH',
-        district: 'Üsküdar',
-        side: 'Anadolu',
-        lat: 41.0003,
-        lng: 29.0290,
-        dir: 'bottom',
-        offset: [0, 10],
-        positions: [
-          { code: '203020181', branch: 'Diyaliz', count: 2 },
-          { code: '203020244', branch: 'Eczane', count: 1 }
-        ]
-      },
-      {
-        id: 'h12',
-        short: 'Mehmet Akif Ersoy',
-        full: 'T.C. Sağlık Bakanlığı İstanbul Mehmet Akif Ersoy Göğüs Kalp ve Damar Cerrahisi EAH',
-        district: 'Küçükçekmece',
-        side: 'Avrupa',
-        lat: 41.0334,
-        lng: 28.7770,
-        dir: 'bottom',
-        offset: [0, 10],
-        positions: [{ code: '203020188', branch: 'Diyaliz', count: 3 }]
-      },
-      {
-        id: 'h13',
-        short: 'Bağcılar EAH',
-        full: 'T.C. Sağlık Bakanlığı Bağcılar EAH',
-        district: 'Bağcılar',
-        side: 'Avrupa',
-        lat: 41.0298,
-        lng: 28.8710,
-        dir: 'top',
-        offset: [0, -10],
-        positions: [{ code: '203020195', branch: 'Diyaliz', count: 2 }]
-      },
-      {
-        id: 'h14',
-        short: 'İlhan Varank EAH',
-        full: 'T.C. Sağlık Bakanlığı Sancaktepe Şehit Prof. Dr. İlhan Varank EAH',
-        district: 'Sancaktepe',
-        side: 'Anadolu',
-        lat: 41.0056,
-        lng: 29.1949,
-        dir: 'right',
-        offset: [8, 0],
-        positions: [{ code: '203020202', branch: 'Diyaliz', count: 2 }]
-      },
-      {
-        id: 'h15',
-        short: 'İstanbul EAH',
-        full: 'T.C. Sağlık Bakanlığı İstanbul EAH (Samatya)',
-        district: 'Fatih',
-        side: 'Avrupa',
-        lat: 41.0033,
-        lng: 28.9378,
-        dir: 'bottom',
-        offset: [0, 10],
-        positions: [
-          { code: '203020209', branch: 'Diyaliz', count: 2 },
-          { code: '203020258', branch: 'Eczane', count: 2 }
-        ]
-      },
-      {
-        id: 'h16',
-        short: 'Taksim EAH',
-        full: 'T.C. Sağlık Bakanlığı Taksim EAH',
-        district: 'Beyoğlu',
-        side: 'Avrupa',
-        lat: 41.0331,
-        lng: 28.9831,
-        dir: 'right',
-        offset: [8, 0],
-        positions: [{ code: '203020216', branch: 'Diyaliz', count: 2 }]
-      },
-      {
-        id: 'h17',
-        short: 'Beykoz DH',
-        full: 'T.C. Sağlık Bakanlığı Beykoz Devlet Hastanesi',
-        district: 'Beykoz',
-        side: 'Anadolu',
-        lat: 41.1159,
-        lng: 29.0954,
-        dir: 'right',
-        offset: [8, 0],
-        positions: [{ code: '203020223', branch: 'Diyaliz', count: 1 }]
-      },
-      {
-        id: 'h18',
-        short: 'Mazhar Osman EAH',
-        full: 'T.C. Sağlık Bakanlığı İstanbul Prof. Dr. Mazhar Osman Ruh Sağlığı ve Sinir Hastalıkları EAH',
-        district: 'Bakırköy',
-        side: 'Avrupa',
-        lat: 40.9868,
-        lng: 28.8621,
-        dir: 'bottom',
-        offset: [0, 10],
-        positions: [{ code: '203020237', branch: 'İş ve Uğraşı Terapisi', count: 2 }]
-      },
-      {
-        id: 'h19',
-        short: 'Kartal Koşuyolu',
-        full: 'T.C. Sağlık Bakanlığı Kartal Koşuyolu Yüksek İhtisas EAH',
-        district: 'Kartal',
-        side: 'Anadolu',
-        lat: 40.9146,
-        lng: 29.1726,
-        dir: 'left',
-        offset: [-8, 0],
-        positions: [{ code: '203020251', branch: 'Eczane', count: 2 }]
-      },
-      {
-        id: 'h20',
-        short: 'Ümraniye EAH',
-        full: 'T.C. Sağlık Bakanlığı Ümraniye EAH',
-        district: 'Ümraniye',
-        side: 'Anadolu',
-        lat: 41.0328,
-        lng: 29.1010,
-        dir: 'top',
-        offset: [0, -10],
-        positions: [{ code: '203020265', branch: 'Eczane', count: 1 }]
-      },
-      {
-        id: 'h21',
-        short: 'Kartal Lütfi Kırdar',
-        full: 'T.C. Sağlık Bakanlığı Kartal Dr. Lütfi Kırdar Şehir Hastanesi',
-        district: 'Kartal',
-        side: 'Anadolu',
-        lat: 40.9160,
-        lng: 29.1752,
-        dir: 'right',
-        offset: [8, 0],
-        positions: [{ code: '203020272', branch: 'Eczane', count: 1 }]
-      }
-    ];
-
-    // 17 individually pinpointed ASHİ stations (29 positions) — verified via Google Maps / Yandex / AtamaRehberi / DoktorTakvimi
+    // 24 individually pinpointed ASHİ stations (43 positions) from tablo-2-ah4b3v-29124632.pdf
     const verifiedAshi = [
-      { id: 'v1', name: 'Şişli 8 Nolu', district: 'Şişli', side: 'Avrupa', lat: 41.0515, lng: 28.9753, count: 1, address: 'Yayla, Yay Meydanı Cd. No:1, 34377 Şişli/İstanbul', source: 'Google Haritalar', status: 'verified', note: '24 saat açık olarak doğrulanmış 112 istasyonu.' },
-      { id: 'v2', name: 'Tuzla 3 Nolu', district: 'Tuzla', side: 'Anadolu', lat: 40.8175, lng: 29.3041, count: 3, address: 'Aydıntepe, Unnamed Road, 34947 Tuzla/İstanbul', source: 'Google Haritalar', status: 'verified', note: 'Doğrudan Google Haritalar pini bulundu.' },
-      { id: 'v3', name: 'Tuzla 2 Nolu', district: 'Tuzla', side: 'Anadolu', lat: 40.8195, lng: 29.3071, count: 1, address: 'Aydıntepe, Unnamed Road, 34947 Tuzla/İstanbul', source: 'AtamaRehberi', status: 'verified', note: 'Tuzla 3 Nolu ile aynı sokak bölgesi (görsel çakışmayı önlemek için küçük ofset verildi).' },
-      { id: 'v4', name: 'Tuzla 7 Nolu', district: 'Tuzla', side: 'Anadolu', lat: 40.9399, lng: 29.3683, count: 1, address: 'Hacı Osman Çökmez Tuzla 7 Nolu 112 ASHİ, İstanbul Park Bul., Tuzla/İstanbul', source: 'Yandex Haritalar', status: 'verified', note: 'İstanbul Park Bulvarı üzerinde kayıtlı 112 istasyonu.' },
-      { id: 'v5', name: 'Bayrampaşa 4 Nolu', district: 'Bayrampaşa', side: 'Avrupa', lat: 41.0612, lng: 28.9019, count: 1, address: 'Yıldırım Mah., Bir Sok., Bayrampaşa/İstanbul', source: 'Yandex Haritalar', status: 'verified', note: 'Bir Sokak üzerinde kayıtlı istasyon.' },
-      { id: 'v6', name: 'Güngören 3 Nolu', district: 'Güngören', side: 'Avrupa', lat: 41.0148, lng: 28.8966, count: 1, address: 'Tozkoparan, Cevat Açıkalın Cd., 34173 Güngören/İstanbul', source: 'AtamaRehberi / Yandex', status: 'verified', note: 'Cevat Açıkalın Caddesi konumu.' },
-      { id: 'v7', name: 'Bağcılar 6 Nolu', district: 'Bağcılar', side: 'Avrupa', lat: 41.0254, lng: 28.8442, count: 1, address: 'Kazım Karabekir, 258. Sokak 15/A, 34203 Bağcılar/İstanbul', source: 'AtamaRehberi / ilceler.org', status: 'verified', note: 'Kazım Karabekir 258. Sokak konumu.' },
-      { id: 'v8', name: 'Bağcılar 12 Nolu', district: 'Bağcılar', side: 'Avrupa', lat: 41.0421, lng: 28.8438, count: 1, address: 'Yenimahalle, Ahmet Kabaklı Cd., 34210 Bağcılar/İstanbul', source: 'AtamaRehberi / Yandex', status: 'verified', note: 'Ahmet Kabaklı Caddesi konumu.' },
-      { id: 'v9', name: 'Esenyurt 10 Nolu', district: 'Esenyurt', side: 'Avrupa', lat: 41.0200, lng: 28.6674, count: 1, address: 'Mehterçeşme Mah., 2007. Sok., 10, Esenyurt/İstanbul', source: 'Yandex Haritalar', status: 'verified', note: 'Mehterçeşme 2007. Sokak konumu.' },
-      { id: 'v10', name: 'Beylikdüzü 6 Nolu', district: 'Beylikdüzü', side: 'Avrupa', lat: 41.0015, lng: 28.6699, count: 1, address: 'Yakuplu, Yakuplu Cd. No:19, 34524 Beylikdüzü/İstanbul', source: 'AtamaRehberi / Yandex', status: 'verified', note: 'Yakuplu Caddesi konumu.' },
-      { id: 'v11', name: 'Sancaktepe 6 Nolu', district: 'Sancaktepe', side: 'Anadolu', lat: 41.0110, lng: 29.2267, count: 2, address: 'Atatürk Mah., Yüce Sok., 26, Sancaktepe/İstanbul', source: 'Yandex Haritalar', status: 'verified', note: 'Atatürk Mahallesi Yüce Sokak konumu.' },
-      { id: 'v12', name: 'Maltepe 4 Nolu', district: 'Maltepe', side: 'Anadolu', lat: 40.9676, lng: 29.1315, count: 3, address: 'Fındıklı Mah. Atatürk Cad. Başıbüyük, 34854 Maltepe/İstanbul', source: 'DoktorTakvimi / Yandex', status: 'verified', note: 'Fındıklı / Başıbüyük Yolu bölgesi.' },
-      { id: 'v13', name: 'Şile 2 Nolu', district: 'Şile', side: 'Anadolu', lat: 41.1775, lng: 29.6109, count: 1, address: 'Çavuş Mah. Üsküdar Cad. No:25, 34980 Şile/İstanbul', source: 'DoktorTakvimi / Yandex', status: 'verified', note: 'Üsküdar Caddesi No:25 konumu.' },
-      { id: 'v14', name: 'Kağıthane 4 Nolu', district: 'Kağıthane', side: 'Avrupa', lat: 41.0929, lng: 29.0019, count: 2, address: 'Sultan Selim, Şahinler Cd. No:16, 34415 Kağıthane/İstanbul', source: 'AtamaRehberi', status: 'conflict', note: 'Uyarı: Google Haritalar\u2019da bu adres Kağıthane 4 Nolu Aile Sağlığı Merkezi (ASM) olarak görünüyor.' },
-      { id: 'v15', name: 'Kağıthane 5 Nolu', district: 'Kağıthane', side: 'Avrupa', lat: 41.0819, lng: 29.0055, count: 4, address: 'Çeliktepe, Sarıgöl Cd. Aydınlar cami altı No:39 D, 34413 Kağıthane/İstanbul', source: 'AtamaRehberi', status: 'conflict', note: 'Uyarı: Google Haritalar\u2019da bu adres Kağıthane 5 Nolu Aile Sağlığı Merkezi (ASM) olarak görünüyor.' },
-      { id: 'v16', name: 'Fatih 14 Nolu', district: 'Fatih', side: 'Avrupa', lat: 41.0023, lng: 28.9563, count: 3, address: 'Hoca Paşa, Kennedy Cad. No:9, 34110 Fatih/İstanbul', source: 'AtamaRehberi', status: 'conflict', note: 'Uyarı: Google Haritalar\u2019da bu adres Fatih 9 Nolu 112 Acil Sağlık İstasyonu olarak görünüyor.' },
-      { id: 'v17', name: 'Sancaktepe 4 Nolu', district: 'Sancaktepe', side: 'Anadolu', lat: 41.0332, lng: 29.1815, count: 2, address: 'Mimar Sinan, Selim Dede Cd. No:47, 34782 Çekmeköy/İstanbul', source: 'AtamaRehberi', status: 'conflict', note: 'Uyarı: Google Haritalar\u2019da bu adres Çekmeköy 1 ve 4 Nolu 112 İstasyonu olarak kayıtlı.' }
-    ];
+  {
+    "id": "v_203019775",
+    "osym": "203019775",
+    "sb": "10707",
+    "name": "Kağıthane 4 Nolu",
+    "fullName": "İSTANBUL KAĞITHANE 4 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+    "district": "Kağıthane",
+    "side": "Avrupa",
+    "lat": 41.0929,
+    "lng": 29.0019,
+    "count": 2,
+    "address": "Sultan Selim, Şahinler Cd. No:16, 34415 Kağıthane/İstanbul",
+    "source": "AtamaRehberi",
+    "status": "conflict",
+    "note": "Uyarı: Google Haritalar’da bu adres Kağıthane 4 Nolu Aile Sağlığı Merkezi (ASM) olarak görünüyor.",
+    "score": "86,80846",
+    "scorePeriod": "2025/4",
+    "scoreMax": "92,27071",
+    "scoreKont": 3,
+    "scoreUrl": "https://atamarehberi.com/istanbul-kagithane-4-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "86,80846"
+  },
+  {
+    "id": "v_203019796",
+    "osym": "203019796",
+    "sb": "188187",
+    "name": "Kağıthane 5 Nolu",
+    "fullName": "İSTANBUL KAĞITHANE 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Kağıthane",
+    "side": "Avrupa",
+    "lat": 41.0819,
+    "lng": 29.0055,
+    "count": 4,
+    "address": "Çeliktepe, Sarıgöl Cd. Aydınlar cami altı No:39 D, 34413 Kağıthane/İstanbul",
+    "source": "AtamaRehberi",
+    "status": "conflict",
+    "note": "Uyarı: Google Haritalar’da bu adres Kağıthane 5 Nolu Aile Sağlığı Merkezi (ASM) olarak görünüyor.",
+    "score": "86,89612",
+    "scorePeriod": "2025/4",
+    "scoreMax": "87,15708",
+    "scoreKont": 4,
+    "scoreUrl": "https://atamarehberi.com/istanbul-kagithane-5-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "86,89612"
+  },
+  {
+    "id": "v_203019838",
+    "osym": "203019838",
+    "sb": "10730",
+    "name": "Tuzla 2 Nolu",
+    "fullName": "İSTANBUL TUZLA 2 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Tuzla",
+    "side": "Anadolu",
+    "lat": 40.8195,
+    "lng": 29.3071,
+    "count": 1,
+    "address": "Aydıntepe, Unnamed Road, 34947 Tuzla/İstanbul",
+    "source": "AtamaRehberi",
+    "status": "verified",
+    "note": "Tuzla 3 Nolu ile aynı sokak bölgesi (görsel çakışmayı önlemek için küçük ofset verildi).",
+    "score": "86,58156",
+    "scorePeriod": "2025/5",
+    "scoreMax": "86,58156",
+    "scoreKont": 1,
+    "scoreUrl": "https://atamarehberi.com/istanbul-tuzla-2-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": ""
+  },
+  {
+    "id": "v_203019845",
+    "osym": "203019845",
+    "sb": "603647",
+    "name": "Esenyurt 10 Nolu",
+    "fullName": "İSTANBUL ESENYURT 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Esenyurt",
+    "side": "Avrupa",
+    "lat": 41.02,
+    "lng": 28.6674,
+    "count": 1,
+    "address": "Mehterçeşme Mah., 2007. Sok., 10, Esenyurt/İstanbul",
+    "source": "Yandex Haritalar",
+    "status": "verified",
+    "note": "Mehterçeşme 2007. Sokak konumu.",
+    "score": "86,77828",
+    "scorePeriod": "2025/4",
+    "scoreMax": "87,25062",
+    "scoreKont": 5,
+    "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-10-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "86,77828"
+  },
+  {
+    "id": "v_203019866",
+    "osym": "203019866",
+    "sb": "335218",
+    "name": "Fatih 14 Nolu",
+    "fullName": "İSTANBUL FATİH 14 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+    "district": "Fatih",
+    "side": "Avrupa",
+    "lat": 41.0023,
+    "lng": 28.9563,
+    "count": 3,
+    "address": "Hoca Paşa, Kennedy Cad. No:9, 34110 Fatih/İstanbul",
+    "source": "AtamaRehberi",
+    "status": "conflict",
+    "note": "Uyarı: Google Haritalar’da bu adres Fatih 9 Nolu 112 Acil Sağlık İstasyonu olarak görünüyor.",
+    "score": "85,59993",
+    "scorePeriod": "2025/5",
+    "scoreMax": "85,59993",
+    "scoreKont": 1,
+    "scoreUrl": "https://atamarehberi.com/istanbul-fatih-14-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "86,90976"
+  },
+  {
+    "id": "v_203019936",
+    "osym": "203019936",
+    "sb": "603649",
+    "name": "Şişli 8 Nolu",
+    "fullName": "İSTANBUL ŞİŞLİ 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Şişli",
+    "side": "Avrupa",
+    "lat": 41.0515,
+    "lng": 28.9753,
+    "count": 1,
+    "address": "Yayla, Yay Meydanı Cd. No:1, 34377 Şişli/İstanbul",
+    "source": "Google Haritalar",
+    "status": "verified",
+    "note": "24 saat açık olarak doğrulanmış 112 istasyonu.",
+    "score": "87,09672",
+    "scorePeriod": "2025/4",
+    "scoreMax": "87,67713",
+    "scoreKont": 4,
+    "scoreUrl": "https://atamarehberi.com/istanbul-sisli-8-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "87,09672"
+  },
+  {
+    "id": "v_203019985",
+    "osym": "203019985",
+    "sb": "10694",
+    "name": "Güngören 3 Nolu",
+    "fullName": "İSTANBUL GÜNGÖREN 3 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+    "district": "Güngören",
+    "side": "Avrupa",
+    "lat": 41.0148,
+    "lng": 28.8966,
+    "count": 1,
+    "address": "Tozkoparan, Cevat Açıkalın Cd., 34173 Güngören/İstanbul",
+    "source": "AtamaRehberi / Yandex",
+    "status": "verified",
+    "note": "Cevat Açıkalın Caddesi konumu.",
+    "score": "85,64087",
+    "scorePeriod": "2025/5",
+    "scoreMax": "85,84925",
+    "scoreKont": 2,
+    "scoreUrl": "https://atamarehberi.com/istanbul-gungoren-3-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "87,44047"
+  },
+  {
+    "id": "v_203020006",
+    "osym": "203020006",
+    "sb": "724154",
+    "name": "Bağcılar 12 Nolu",
+    "fullName": "İSTANBUL BAĞCILAR 12 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Bağcılar",
+    "side": "Avrupa",
+    "lat": 41.0421,
+    "lng": 28.8438,
+    "count": 1,
+    "address": "Yenimahalle, Ahmet Kabaklı Cd., 34210 Bağcılar/İstanbul",
+    "source": "AtamaRehberi / Yandex",
+    "status": "verified",
+    "note": "Ahmet Kabaklı Caddesi konumu.",
+    "score": "87,08696",
+    "scorePeriod": "2025/4",
+    "scoreMax": "87,66837",
+    "scoreKont": 3,
+    "scoreUrl": "https://atamarehberi.com/istanbul-bagcilar-12-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "87,08696"
+  },
+  {
+    "id": "v_203020020",
+    "osym": "203020020",
+    "sb": "335183",
+    "name": "Tuzla 3 Nolu",
+    "fullName": "İSTANBUL TUZLA 3 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Tuzla",
+    "side": "Anadolu",
+    "lat": 40.8175,
+    "lng": 29.3041,
+    "count": 3,
+    "address": "Aydıntepe, Unnamed Road, 34947 Tuzla/İstanbul",
+    "source": "Google Haritalar",
+    "status": "verified",
+    "note": "Doğrudan Google Haritalar pini bulundu.",
+    "score": "86,52996",
+    "scorePeriod": "2025/5",
+    "scoreMax": "86,52996",
+    "scoreKont": 1,
+    "scoreUrl": "https://atamarehberi.com/istanbul-tuzla-3-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": ""
+  },
+  {
+    "id": "v_203020048",
+    "osym": "203020048",
+    "sb": "10646",
+    "name": "Bağcılar 6 Nolu",
+    "fullName": "İSTANBUL BAĞCILAR 6 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+    "district": "Bağcılar",
+    "side": "Avrupa",
+    "lat": 41.0254,
+    "lng": 28.8442,
+    "count": 1,
+    "address": "Kazım Karabekir, 258. Sokak 15/A, 34203 Bağcılar/İstanbul",
+    "source": "AtamaRehberi / ilceler.org",
+    "status": "verified",
+    "note": "Kazım Karabekir 258. Sokak konumu.",
+    "score": "86,91465",
+    "scorePeriod": "2025/4",
+    "scoreMax": "87,07919",
+    "scoreKont": 4,
+    "scoreUrl": "https://atamarehberi.com/istanbul-bagcilar-6-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "86,91465"
+  },
+  {
+    "id": "v_203020055",
+    "osym": "203020055",
+    "sb": "694508",
+    "name": "Tuzla 7 Nolu",
+    "fullName": "İSTANBUL TUZLA 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Tuzla",
+    "side": "Anadolu",
+    "lat": 40.9399,
+    "lng": 29.3683,
+    "count": 1,
+    "address": "Hacı Osman Çökmez Tuzla 7 Nolu 112 ASHİ, İstanbul Park Bul., Tuzla/İstanbul",
+    "source": "Yandex Haritalar",
+    "status": "verified",
+    "note": "İstanbul Park Bulvarı üzerinde kayıtlı 112 istasyonu.",
+    "score": "",
+    "scorePeriod": "",
+    "scoreMax": "",
+    "scoreKont": 0,
+    "scoreUrl": "",
+    "score2025_4": ""
+  },
+  {
+    "id": "v_203020062",
+    "osym": "203020062",
+    "sb": "726764",
+    "name": "Bayrampaşa 4 Nolu",
+    "fullName": "İSTANBUL BAYRAMPAŞA 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Bayrampaşa",
+    "side": "Avrupa",
+    "lat": 41.0612,
+    "lng": 28.9019,
+    "count": 1,
+    "address": "Yıldırım Mah., Bir Sok., Bayrampaşa/İstanbul",
+    "source": "Yandex Haritalar",
+    "status": "verified",
+    "note": "Bir Sokak üzerinde kayıtlı istasyon.",
+    "score": "87,16585",
+    "scorePeriod": "2025/4",
+    "scoreMax": "87,47164",
+    "scoreKont": 4,
+    "scoreUrl": "https://atamarehberi.com/istanbul-bayrampasa-4-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "87,16585"
+  },
+  {
+    "id": "v_203020090",
+    "osym": "203020090",
+    "sb": "183433",
+    "name": "Maltepe 4 Nolu",
+    "fullName": "İSTANBUL MALTEPE 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Maltepe",
+    "side": "Anadolu",
+    "lat": 40.9676,
+    "lng": 29.1315,
+    "count": 3,
+    "address": "Fındıklı Mah. Atatürk Cad. Başıbüyük, 34854 Maltepe/İstanbul",
+    "source": "DoktorTakvimi / Yandex",
+    "status": "verified",
+    "note": "Fındıklı / Başıbüyük Yolu bölgesi.",
+    "score": "85,47433",
+    "scorePeriod": "2025/5",
+    "scoreMax": "86,20475",
+    "scoreKont": 4,
+    "scoreUrl": "https://atamarehberi.com/istanbul-maltepe-4-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": ""
+  },
+  {
+    "id": "v_203020111",
+    "osym": "203020111",
+    "sb": "188055",
+    "name": "Şile 2 Nolu",
+    "fullName": "İSTANBUL ŞİLE 2 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Şile",
+    "side": "Anadolu",
+    "lat": 41.1775,
+    "lng": 29.6109,
+    "count": 1,
+    "address": "Çavuş Mah. Üsküdar Cad. No:25, 34980 Şile/İstanbul",
+    "source": "DoktorTakvimi / Yandex",
+    "status": "verified",
+    "note": "Üsküdar Caddesi No:25 konumu.",
+    "score": "",
+    "scorePeriod": "",
+    "scoreMax": "",
+    "scoreKont": 0,
+    "scoreUrl": "",
+    "score2025_4": ""
+  },
+  {
+    "id": "v_203020118",
+    "osym": "203020118",
+    "sb": "694319",
+    "name": "Beylikdüzü 6 Nolu",
+    "fullName": "İSTANBUL BEYLİKDÜZÜ 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Beylikdüzü",
+    "side": "Avrupa",
+    "lat": 41.0015,
+    "lng": 28.6699,
+    "count": 1,
+    "address": "Yakuplu, Yakuplu Cd. No:19, 34524 Beylikdüzü/İstanbul",
+    "source": "AtamaRehberi / Yandex",
+    "status": "verified",
+    "note": "Yakuplu Caddesi konumu.",
+    "score": "85,61946",
+    "scorePeriod": "2025/5",
+    "scoreMax": "85,61946",
+    "scoreKont": 1,
+    "scoreUrl": "https://atamarehberi.com/istanbul-beylikduzu-6-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "88,56234"
+  },
+  {
+    "id": "v_203020153",
+    "osym": "203020153",
+    "sb": "335277",
+    "name": "Sancaktepe 4 Nolu",
+    "fullName": "İSTANBUL SANCAKTEPE 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Sancaktepe",
+    "side": "Anadolu",
+    "lat": 41.0332,
+    "lng": 29.1815,
+    "count": 2,
+    "address": "Mimar Sinan, Selim Dede Cd. No:47, 34782 Çekmeköy/İstanbul",
+    "source": "AtamaRehberi",
+    "status": "conflict",
+    "note": "Uyarı: Google Haritalar’da bu adres Çekmeköy 1 ve 4 Nolu 112 İstasyonu olarak kayıtlı.",
+    "score": "85,42950",
+    "scorePeriod": "2025/5",
+    "scoreMax": "85,51816",
+    "scoreKont": 2,
+    "scoreUrl": "https://atamarehberi.com/istanbul-sancaktepe-4-nolu-acil-saglik-hizmetleri-istasyonuu",
+    "score2025_4": "88,50098"
+  },
+  {
+    "id": "v_203020167",
+    "osym": "203020167",
+    "sb": "722491",
+    "name": "Sancaktepe 6 Nolu",
+    "fullName": "İSTANBUL SANCAKTEPE 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Sancaktepe",
+    "side": "Anadolu",
+    "lat": 41.011,
+    "lng": 29.2267,
+    "count": 2,
+    "address": "Atatürk Mah., Yüce Sok., 26, Sancaktepe/İstanbul",
+    "source": "Yandex Haritalar",
+    "status": "verified",
+    "note": "Atatürk Mahallesi Yüce Sokak konumu.",
+    "score": "85,75671",
+    "scorePeriod": "2025/5",
+    "scoreMax": "86,00603",
+    "scoreKont": 5,
+    "scoreUrl": "https://atamarehberi.com/istanbul-sancaktepe-6-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "88,19718"
+  },
+  {
+    "id": "v_203020629",
+    "osym": "203020629",
+    "sb": "10644",
+    "name": "Bağcılar 4 Nolu",
+    "fullName": "İSTANBUL BAĞCILAR 4 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+    "district": "Bağcılar",
+    "side": "Avrupa",
+    "lat": 41.042771,
+    "lng": 28.857404,
+    "count": 3,
+    "address": "Fevzi Çakmak, 2004. Sk. No:40, 34200 Bağcılar/İstanbul",
+    "source": "Google Haritalar / ilceler.org",
+    "status": "verified",
+    "note": "24 saat açık olarak doğrulanmış 112 istasyonu (koordinat 2004. Sk. No:39/B karşısı).",
+    "score": "85,60781",
+    "scorePeriod": "2025/5",
+    "scoreMax": "85,60781",
+    "scoreKont": 1,
+    "scoreUrl": "https://atamarehberi.com/istanbul-bagcilar-4-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "87,01395"
+  },
+  {
+    "id": "v_203023646",
+    "osym": "203023646",
+    "sb": "10665",
+    "name": "Beykoz 3 Nolu",
+    "fullName": "İSTANBUL BEYKOZ 3 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+    "district": "Beykoz",
+    "side": "Anadolu",
+    "lat": 41.146066,
+    "lng": 29.086312,
+    "count": 1,
+    "address": "Ortaçeşme, Sultan Aziz Cd. No:16, 34825 Beykoz/İstanbul",
+    "source": "Google Haritalar / ilceler.org",
+    "status": "verified",
+    "note": "Google Haritalar’da Sultan Aziz Cd. No:16 adresinde kayıtlı.",
+    "score": "",
+    "scorePeriod": "",
+    "scoreMax": "",
+    "scoreKont": 0,
+    "scoreUrl": "",
+    "score2025_4": ""
+  },
+  {
+    "id": "v_203023597",
+    "osym": "203023597",
+    "sb": "10667",
+    "name": "Beyoğlu 2 Nolu",
+    "fullName": "İSTANBUL BEYOĞLU 2 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+    "district": "Beyoğlu",
+    "side": "Avrupa",
+    "lat": 41.03094,
+    "lng": 28.99644,
+    "count": 1,
+    "address": "Harbiye, Taşkışla Cd. Süzer Plaza No:2, 34367 Şişli/İstanbul",
+    "source": "Google Haritalar / Wikimedia",
+    "status": "verified",
+    "note": "Google Haritalar’da Süzer Plaza (Taşkışla Cd. No:2) adresinde kayıtlı.",
+    "score": "",
+    "scorePeriod": "",
+    "scoreMax": "",
+    "scoreKont": 0,
+    "scoreUrl": "",
+    "score2025_4": ""
+  },
+  {
+    "id": "v_203020846",
+    "osym": "203020846",
+    "sb": "726778",
+    "name": "Esenyurt 7 Nolu",
+    "fullName": "İSTANBUL ESENYURT 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Esenyurt",
+    "side": "Avrupa",
+    "lat": 41.037046,
+    "lng": 28.655813,
+    "count": 2,
+    "address": "Battalgazi Mh, Şubat Sk. No:4, 34522 Esenyurt/İstanbul",
+    "source": "Google Haritalar / Maptons",
+    "status": "verified",
+    "note": "Google Haritalar’da Battalgazi Mah. Şubat Sk. No:4 adresinde kayıtlı.",
+    "score": "85,95443",
+    "scorePeriod": "2025/5",
+    "scoreMax": "85,95443",
+    "scoreKont": 1,
+    "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-7-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "86,84552"
+  },
+  {
+    "id": "v_203023457",
+    "osym": "203023457",
+    "sb": "10706",
+    "name": "Kağıthane 3 Nolu",
+    "fullName": "İSTANBUL KAĞITHANE 3 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+    "district": "Kağıthane",
+    "side": "Avrupa",
+    "lat": 41.080365,
+    "lng": 28.991261,
+    "count": 3,
+    "address": "Harmantepe, Abdi İpekçi Cd. No:13, 34410 Kağıthane/İstanbul",
+    "source": "Google Haritalar / ilceler.org",
+    "status": "verified",
+    "note": "24 saat açık olarak doğrulanmış 112 istasyonu (koordinat Abdi İpekçi Cd. No:9 yanı).",
+    "score": "86,89612",
+    "scorePeriod": "2025/4",
+    "scoreMax": "87,36845",
+    "scoreKont": 2,
+    "scoreUrl": "https://atamarehberi.com/istanbul-kagithane-3-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "86,89612"
+  },
+  {
+    "id": "v_203023618",
+    "osym": "203023618",
+    "sb": "726802",
+    "name": "Küçükçekmece 8 Nolu",
+    "fullName": "İSTANBUL K.ÇEKMECE 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Küçükçekmece",
+    "side": "Avrupa",
+    "lat": 41.03563,
+    "lng": 28.79257,
+    "count": 2,
+    "address": "Halkalı Merkez, 34100 Küçükçekmece/İstanbul",
+    "source": "Google Haritalar / Mapcarta",
+    "status": "verified",
+    "note": "24 saat açık olarak doğrulanmış 112 istasyonu (koordinat Halkalı Merkez mahalle merkezi).",
+    "score": "86,49878",
+    "scorePeriod": "2025/5",
+    "scoreMax": "86,49878",
+    "scoreKont": 1,
+    "scoreUrl": "https://atamarehberi.com/istanbul-k-cekmece-8-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "90,26263"
+  },
+  {
+    "id": "v_203020818",
+    "osym": "203020818",
+    "sb": "726814",
+    "name": "Pendik 7 Nolu",
+    "fullName": "İSTANBUL PENDİK 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Pendik",
+    "side": "Anadolu",
+    "lat": 40.881789,
+    "lng": 29.282183,
+    "count": 2,
+    "address": "Kavakpınar, Cemil Meriç Cd No:95, 34899 Pendik/İstanbul",
+    "source": "Google Haritalar / ilceler.org",
+    "status": "verified",
+    "note": "Google Haritalar’da kayıtlı 112 istasyonu (koordinat Cemil Meriç Cd. No:92 yanı).",
+    "score": "85,61646",
+    "scorePeriod": "2025/5",
+    "scoreMax": "86,49490",
+    "scoreKont": 3,
+    "scoreUrl": "https://atamarehberi.com/istanbul-pendik-7-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "90,45059"
+  },
+  {
+    "id": "v_203020741",
+    "osym": "203020741",
+    "sb": "43799",
+    "name": "Ataşehir 9 Nolu",
+    "fullName": "İSTANBUL ATAŞEHİR 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Ataşehir",
+    "side": "Anadolu",
+    "lat": 40.9898,
+    "lng": 29.1019,
+    "count": 1,
+    "address": "Barbaros, Barbaros Cd., 34746 Ataşehir/İstanbul",
+    "source": "AtamaRehberi / ilceler.org",
+    "status": "conflict",
+    "note": "Uyarı: Bu adres Ataşehir 9 Nolu Aile Sağlığı Merkezi (ASM) ile aynı.",
+    "score": "87,99558",
+    "scorePeriod": "2025/4",
+    "scoreMax": "88,55258",
+    "scoreKont": 4,
+    "scoreUrl": "https://atamarehberi.com/istanbul-atasehir-9-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "87,99558"
+  },
+  {
+    "id": "v_203020713",
+    "osym": "203020713",
+    "sb": "188192",
+    "name": "Çekmeköy 1 Nolu",
+    "fullName": "İSTANBUL ÇEKMEKÖY 1 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Çekmeköy",
+    "side": "Anadolu",
+    "lat": 41.0338,
+    "lng": 29.1823,
+    "count": 1,
+    "address": "Mimar Sinan, Selim Dede Cd. No:47, 34782 Çekmeköy/İstanbul",
+    "source": "Google Haritalar",
+    "status": "verified",
+    "note": "Çekmeköy 4 Nolu ile aynı bina (görsel çakışmayı önlemek için küçük ofset verildi).",
+    "score": "85,80930",
+    "scorePeriod": "2025/5",
+    "scoreMax": "85,80930",
+    "scoreKont": 1,
+    "scoreUrl": "https://atamarehberi.com/istanbul-cekmekoy-1-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": ""
+  },
+  {
+    "id": "v_203022582",
+    "osym": "203022582",
+    "sb": "335273",
+    "name": "Çekmeköy 4 Nolu",
+    "fullName": "İSTANBUL ÇEKMEKÖY 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Çekmeköy",
+    "side": "Anadolu",
+    "lat": 41.0332,
+    "lng": 29.1815,
+    "count": 1,
+    "address": "Mimar Sinan, Selim Dede Cd. No:47, 34782 Çekmeköy/İstanbul",
+    "source": "AtamaRehberi / Google Haritalar",
+    "status": "verified",
+    "note": "Google Haritalar’da Çekmeköy 1 ve 4 Nolu 112 İstasyonu olarak kayıtlı bina.",
+    "score": "86,75587",
+    "scorePeriod": "2025/5",
+    "scoreMax": "87,21744",
+    "scoreKont": 2,
+    "scoreUrl": "https://atamarehberi.com/istanbul-cekmekoy-4-nolu-acil-saglik-hizmetleri-istasyonuu",
+    "score2025_4": ""
+  },
+  {
+    "id": "v_203023849",
+    "osym": "203023849",
+    "sb": "726793",
+    "name": "Kadıköy 11 Nolu",
+    "fullName": "İSTANBUL KADIKÖY 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Kadıköy",
+    "side": "Anadolu",
+    "lat": 40.9913,
+    "lng": 29.02456,
+    "count": 1,
+    "address": "Caferağa, 34710 Kadıköy/İstanbul",
+    "source": "AtamaRehberi / Mapcarta",
+    "status": "verified",
+    "note": "Caferağa 112 Acil Yardım İstasyonu bölgesi (koordinat mahalle merkezi).",
+    "score": "88,50975",
+    "scorePeriod": "2025/4",
+    "scoreMax": "88,81066",
+    "scoreKont": 3,
+    "scoreUrl": "https://atamarehberi.com/istanbul-kadikoy-11-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "88,50975"
+  },
+  {
+    "id": "v_203020853",
+    "osym": "203020853",
+    "sb": "187668",
+    "name": "Kartal 4 Nolu",
+    "fullName": "İSTANBUL KARTAL 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Kartal",
+    "side": "Anadolu",
+    "lat": 40.903833,
+    "lng": 29.185993,
+    "count": 1,
+    "address": "Esentepe, İnönü Cd. No:95, 34870 Kartal/İstanbul",
+    "source": "Yandex Haritalar / ilceler.org",
+    "status": "verified",
+    "note": "Doğrulanmış Kartal 4 No’lu Acil Yardım İstasyonu adresi ve koordinatı.",
+    "score": "89,34724",
+    "scorePeriod": "2025/4",
+    "scoreMax": "92,60568",
+    "scoreKont": 2,
+    "scoreUrl": "https://atamarehberi.com/istanbul-kartal-4-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "89,34724"
+  },
+  {
+    "id": "v_203019852",
+    "osym": "203019852",
+    "sb": "694399",
+    "name": "Kartal 11 Nolu",
+    "fullName": "İSTANBUL KARTAL 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Kartal",
+    "side": "Anadolu",
+    "lat": 40.912755,
+    "lng": 29.175126,
+    "count": 3,
+    "address": "Cevizli, Mustafa Kemal Cd. No:36, 34865 Kartal/İstanbul",
+    "source": "AtamaRehberi / ilceler.org",
+    "status": "conflict",
+    "note": "Uyarı: Google Haritalar’da bu adres Kartal 1 Nolu Acil Yardım İstasyonu olarak kayıtlı (koordinat No:42 yanı).",
+    "score": "86,01380",
+    "scorePeriod": "2025/5",
+    "scoreMax": "86,02456",
+    "scoreKont": 2,
+    "scoreUrl": "https://atamarehberi.com/istanbul-kartal-11-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "88,95479"
+  },
+  {
+    "id": "v_203020860",
+    "osym": "203020860",
+    "sb": "726796",
+    "name": "Kağıthane 8 Nolu",
+    "fullName": "İSTANBUL KAĞITHANE 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Kağıthane",
+    "side": "Avrupa",
+    "lat": 41.075351,
+    "lng": 28.983685,
+    "count": 2,
+    "address": "Çağlayan, Hürriyet, Taşocağı Cd., 34403 Kağıthane/İstanbul",
+    "source": "AtamaRehberi / ilceler.org",
+    "status": "conflict",
+    "note": "Uyarı: Google Haritalar’da Taşocağı Cd. Kağıthane 6 Nolu 112 İstasyonu olarak görünüyor.",
+    "score": "86,98277",
+    "scorePeriod": "2025/4",
+    "scoreMax": "87,53300",
+    "scoreKont": 3,
+    "scoreUrl": "https://atamarehberi.com/istanbul-kagithane-8-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "86,98277"
+  },
+  {
+    "id": "v_203022309",
+    "osym": "203022309",
+    "sb": "726835",
+    "name": "Ümraniye 10 Nolu",
+    "fullName": "İSTANBUL ÜMRANİYE 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Ümraniye",
+    "side": "Anadolu",
+    "lat": 41.0182,
+    "lng": 29.1162,
+    "count": 3,
+    "address": "Armağanevler, Neyzen Tevfik Sk. No:17, 34760 Ümraniye/İstanbul",
+    "source": "AtamaRehberi / Sağlık Ocakları",
+    "status": "conflict",
+    "note": "Uyarı: Bu adres Ümraniye 10 Nolu Aile Sağlığı Merkezi (ASM) ile aynı.",
+    "score": "86,22517",
+    "scorePeriod": "2025/5",
+    "scoreMax": "86,22517",
+    "scoreKont": 1,
+    "scoreUrl": "https://atamarehberi.com/istanbul-umraniye-10-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": ""
+  },
+  {
+    "id": "v_203023555",
+    "osym": "203023555",
+    "sb": "43802",
+    "name": "Ümraniye 14 Nolu",
+    "fullName": "İSTANBUL ÜMRANİYE 14 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+    "district": "Ümraniye",
+    "side": "Anadolu",
+    "lat": 41.027729,
+    "lng": 29.148665,
+    "count": 2,
+    "address": "Parseller, Gamet Sk., 34773 Ümraniye/İstanbul",
+    "source": "AtamaRehberi / ilceler.org",
+    "status": "conflict",
+    "note": "Uyarı: Bu adres Ümraniye 14 Nolu Aile Sağlığı Merkezi (ASM) ile aynı.",
+    "score": "85,57363",
+    "scorePeriod": "2025/5",
+    "scoreMax": "85,57363",
+    "scoreKont": 1,
+    "scoreUrl": "https://atamarehberi.com/istanbul-umraniye-14-nolu-acil-saglik-hizmetleri-istasyonu",
+    "score2025_4": "87,81250"
+  }
+];
 
-    // Remaining 42 ASHİ stations without verified street pin (120 positions across 28 districts)
+    // Remaining 201 ASHİ stations grouped across 37 district centers (460 positions)
     const ashiDistricts = [
-      { id: 'a1', district: 'Arnavutköy', side: 'Avrupa', lat: 41.1856, lng: 28.7419, stations: [{ n: '5 Nolu', c: 5 }, { n: '9 Nolu', c: 4 }] },
-      { id: 'a2', district: 'Ataşehir', side: 'Anadolu', lat: 40.9847, lng: 29.1067, stations: [{ n: '8 Nolu', c: 2 }, { n: '10 Nolu', c: 2 }] },
-      { id: 'a3', district: 'Bahçelievler', side: 'Avrupa', lat: 41.0018, lng: 28.8615, stations: [{ n: '6 Nolu (ASM çakışma uyarısı)', c: 1 }] },
-      { id: 'a4', district: 'Bağcılar', side: 'Avrupa', lat: 41.0390, lng: 28.8567, stations: [{ n: '13 Nolu', c: 8 }] },
-      { id: 'a5', district: 'Bayrampaşa', side: 'Avrupa', lat: 41.0468, lng: 28.9022, stations: [{ n: '2 Nolu', c: 1 }] },
-      { id: 'a6', district: 'Başakşehir', side: 'Avrupa', lat: 41.0932, lng: 28.8020, stations: [{ n: '7 Nolu', c: 2 }] },
-      { id: 'a7', district: 'Beşiktaş', side: 'Avrupa', lat: 41.0430, lng: 29.0094, stations: [{ n: '7 Nolu', c: 3 }] },
-      { id: 'a8', district: 'Beylikdüzü', side: 'Avrupa', lat: 41.0011, lng: 28.6419, stations: [{ n: '3 Nolu', c: 2 }] },
-      { id: 'a9', district: 'Büyükçekmece', side: 'Avrupa', lat: 41.0201, lng: 28.5855, stations: [{ n: '8 Nolu', c: 4 }] },
-      { id: 'a10', district: 'Çatalca', side: 'Avrupa', lat: 41.1433, lng: 28.4614, stations: [{ n: '6 Nolu', c: 1 }, { n: '7 Nolu', c: 1 }] },
-      { id: 'a11', district: 'Esenler', side: 'Avrupa', lat: 41.0430, lng: 28.8756, stations: [{ n: '8 Nolu', c: 1 }] },
-      { id: 'a12', district: 'Esenyurt', side: 'Avrupa', lat: 41.0342, lng: 28.6801, stations: [{ n: '3 Nolu', c: 2 }, { n: '12 Nolu', c: 3 }, { n: '16 Nolu', c: 1 }, { n: '19 Nolu', c: 4 }] },
-      { id: 'a13', district: 'Fatih', side: 'Avrupa', lat: 41.0186, lng: 28.9497, stations: [{ n: '12 Nolu', c: 3 }] },
-      { id: 'a14', district: 'Gaziosmanpaşa', side: 'Avrupa', lat: 41.0642, lng: 28.9125, stations: [{ n: '4 Nolu', c: 3 }] },
-      { id: 'a15', district: 'Güngören', side: 'Avrupa', lat: 41.0226, lng: 28.8722, stations: [{ n: '5 Nolu', c: 1 }, { n: '6 Nolu', c: 1 }] },
-      { id: 'a16', district: 'Kadıköy', side: 'Anadolu', lat: 40.9819, lng: 29.0576, stations: [{ n: '8 Nolu', c: 1 }] },
-      { id: 'a17', district: 'Kağıthane', side: 'Avrupa', lat: 41.0811, lng: 28.9722, stations: [{ n: '7 Nolu', c: 3 }, { n: '11 Nolu', c: 3 }] },
-      { id: 'a18', district: 'Kartal', side: 'Anadolu', lat: 40.8997, lng: 29.1936, stations: [{ n: '11 Nolu', c: 3 }] },
-      { id: 'a19', district: 'Küçükçekmece', side: 'Avrupa', lat: 41.0005, lng: 28.7803, stations: [{ n: '13 Nolu', c: 2 }] },
-      { id: 'a20', district: 'Maltepe', side: 'Anadolu', lat: 40.9357, lng: 29.1551, stations: [{ n: '3 Nolu', c: 1 }] },
-      { id: 'a21', district: 'Pendik', side: 'Anadolu', lat: 40.8794, lng: 29.2581, stations: [{ n: '5 Nolu', c: 2 }, { n: '13 Nolu', c: 1 }, { n: '16 Nolu', c: 3 }] },
-      { id: 'a22', district: 'Sancaktepe', side: 'Anadolu', lat: 41.0029, lng: 29.2314, stations: [{ n: '10 Nolu', c: 7 }] },
-      { id: 'a23', district: 'Sarıyer', side: 'Avrupa', lat: 41.1669, lng: 29.0572, stations: [{ n: '7 Nolu', c: 2 }, { n: '8 Nolu', c: 3 }] },
-      { id: 'a24', district: 'Silivri', side: 'Avrupa', lat: 41.0736, lng: 28.2464, stations: [{ n: '10 Nolu', c: 5 }, { n: '11 Nolu', c: 2 }] },
-      { id: 'a25', district: 'Sultanbeyli', side: 'Anadolu', lat: 40.9607, lng: 29.2707, stations: [{ n: '2 Nolu', c: 3 }] },
-      { id: 'a26', district: 'Ümraniye', side: 'Anadolu', lat: 41.0165, lng: 29.1248, stations: [{ n: '6 Nolu', c: 1 }, { n: '16 Nolu', c: 10 }] },
-      { id: 'a27', district: 'Üsküdar', side: 'Anadolu', lat: 41.0233, lng: 29.0156, stations: [{ n: '12 Nolu (FAAL DEĞİL)', c: 4 }, { n: '16 Nolu', c: 4 }] },
-      { id: 'a28', district: 'Zeytinburnu', side: 'Avrupa', lat: 40.9944, lng: 28.9044, stations: [{ n: '6 Nolu', c: 5 }] }
-    ];
+  {
+    "id": "a1",
+    "district": "Arnavutköy",
+    "side": "Avrupa",
+    "lat": 41.1856,
+    "lng": 28.7419,
+    "stations": [
+      {
+        "osym": "203020811",
+        "sb": "176058",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL ARNAVUTKÖY 2 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "87,88163",
+        "scorePeriod": "2025/4",
+        "scoreMax": "89,21188",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-arnavutkoy-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,88163"
+      },
+      {
+        "osym": "203023576",
+        "sb": "335143",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL ARNAVUTKÖY 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "87,79009",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,85533",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-arnavutkoy-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,79009"
+      },
+      {
+        "osym": "203019929",
+        "sb": "694278",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL ARNAVUTKÖY 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 5,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023639",
+        "sb": "694279",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL ARNAVUTKÖY 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "87,82027",
+        "scorePeriod": "2025/4",
+        "scoreMax": "89,02591",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-arnavutkoy-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,82027"
+      },
+      {
+        "osym": "203022449",
+        "sb": "694280",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL ARNAVUTKÖY 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,70023",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,70023",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-arnavutkoy-7-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,91669"
+      },
+      {
+        "osym": "203019887",
+        "sb": "224199",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL ARNAVUTKÖY 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a2",
+    "district": "Ataşehir",
+    "side": "Anadolu",
+    "lat": 40.9847,
+    "lng": 29.1067,
+    "stations": [
+      {
+        "osym": "203022463",
+        "sb": "10703",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL ATAŞEHİR 3 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,34285",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,34285",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-atasehir-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,63819"
+      },
+      {
+        "osym": "203020076",
+        "sb": "694287",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL ATAŞEHİR 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "86,49590",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,49590",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/iistanbul-atasehir-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,76767"
+      },
+      {
+        "osym": "203020125",
+        "sb": "90033",
+        "n": "10 Nolu",
+        "fullName": "İSTANBUL ATAŞEHİR 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,70512",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,70512",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-atasehir-10-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023653",
+        "sb": "205624",
+        "n": "11 Nolu",
+        "fullName": "İSTANBUL ATAŞEHİR 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 10,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a3",
+    "district": "Avcılar",
+    "side": "Avrupa",
+    "lat": 41.0153,
+    "lng": 28.7315,
+    "stations": [
+      {
+        "osym": "203023751",
+        "sb": "10639",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL AVCILAR 2 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,38483",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,38483",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-avcilar-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020580",
+        "sb": "10640",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL AVCILAR 3 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022575",
+        "sb": "724143",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL AVCILAR 4 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "87,92157",
+        "scorePeriod": "2025/5",
+        "scoreMax": "87,92157",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-avcilar-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,74422"
+      },
+      {
+        "osym": "203023744",
+        "sb": "724146",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL AVCILAR 6 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "87,46876",
+        "scorePeriod": "2025/4",
+        "scoreMax": "89,69686",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-avcilar-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,46876"
+      }
+    ]
+  },
+  {
+    "id": "a4",
+    "district": "Bahçelievler",
+    "side": "Avrupa",
+    "lat": 41.0018,
+    "lng": 28.8615,
+    "stations": [
+      {
+        "osym": "203020685",
+        "sb": "10648",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL BAHÇELİEVLER 2 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "87,46288",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,82515",
+        "scoreKont": 5,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bahcelievler-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,46288"
+      },
+      {
+        "osym": "203022484",
+        "sb": "10649",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL BAHÇELİEVLER 3 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "89,86629",
+        "scorePeriod": "2025/4",
+        "scoreMax": "89,86629",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bahcelievler-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "89,86629"
+      },
+      {
+        "osym": "203022491",
+        "sb": "10651",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL BAHÇELİEVLER 5 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "87,10937",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,35869",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bahcelievler-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,10937"
+      },
+      {
+        "osym": "203019992",
+        "sb": "10652",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL BAHÇELİEVLER 6 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "ASM çakışma uyarısı",
+        "score": "86,16281",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,16281",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bahcelievler-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,15624"
+      },
+      {
+        "osym": "203022554",
+        "sb": "724157",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL BAHÇELİEVLER 7 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "89,05121",
+        "scorePeriod": "2025/4",
+        "scoreMax": "89,05121",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bahcelievler-7-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "89,05121"
+      },
+      {
+        "osym": "203020608",
+        "sb": "724160",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL BAHÇELİEVLER 9 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "87,18438",
+        "scorePeriod": "2025/4",
+        "scoreMax": "90,20715",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bahcelievler-9-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,18438"
+      },
+      {
+        "osym": "203020601",
+        "sb": "724161",
+        "n": "10 Nolu",
+        "fullName": "İSTANBUL BAHÇELİEVLER 10 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "87,33628",
+        "scorePeriod": "2025/4",
+        "scoreMax": "88,48345",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bahcelievler-10-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,33628"
+      }
+    ]
+  },
+  {
+    "id": "a5",
+    "district": "Bakırköy",
+    "side": "Avrupa",
+    "lat": 40.9832,
+    "lng": 28.8536,
+    "stations": [
+      {
+        "osym": "203020783",
+        "sb": "694292",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL BAKIRKÖY 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "87,56806",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,91181",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bakirkoy-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,56806"
+      }
+    ]
+  },
+  {
+    "id": "a6",
+    "district": "Bayrampaşa",
+    "side": "Avrupa",
+    "lat": 41.0468,
+    "lng": 28.9022,
+    "stations": [
+      {
+        "osym": "203020097",
+        "sb": "10657",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL BAYRAMPAŞA 2 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,32547",
+        "scorePeriod": "2025/5",
+        "scoreMax": "87,45999",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bayrampasa-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023716",
+        "sb": "726765",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL BAYRAMPAŞA 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "87,57683",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,95275",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bayrampasa-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,57683"
+      },
+      {
+        "osym": "203022533",
+        "sb": "233504",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL BAYRAMPAŞA 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a7",
+    "district": "Bağcılar",
+    "side": "Avrupa",
+    "lat": 41.039,
+    "lng": 28.8567,
+    "stations": [
+      {
+        "osym": "203023709",
+        "sb": "10642",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL BAĞCILAR 2 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "86,46860",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,46860",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bagcilar-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,81434"
+      },
+      {
+        "osym": "203022512",
+        "sb": "724149",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL BAĞCILAR 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "88,32279",
+        "scorePeriod": "2025/4",
+        "scoreMax": "88,32279",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-bagcilar-9-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,32279"
+      },
+      {
+        "osym": "203019999",
+        "sb": "724156",
+        "n": "13 Nolu",
+        "fullName": "İSTANBUL BAĞCILAR 13 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 8,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022498",
+        "sb": "79519",
+        "n": "15 Nolu",
+        "fullName": "İSTANBUL BAĞCILAR 15 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a8",
+    "district": "Başakşehir",
+    "side": "Avrupa",
+    "lat": 41.0932,
+    "lng": 28.802,
+    "stations": [
+      {
+        "osym": "203022589",
+        "sb": "10673",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL BAŞAKŞEHİR 2 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,54649",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,54649",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-basaksehir-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,84572"
+      },
+      {
+        "osym": "203020650",
+        "sb": "335146",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL BAŞAKŞEHİR 3 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "89,82635",
+        "scorePeriod": "2025/4",
+        "scoreMax": "89,93542",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-basaksehir-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "89,82635"
+      },
+      {
+        "osym": "203023471",
+        "sb": "694297",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL BAŞAKŞEHİR 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 5,
+        "warn": "",
+        "score": "87,89527",
+        "scorePeriod": "2025/4",
+        "scoreMax": "89,30929",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-basaksehir-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,89527"
+      },
+      {
+        "osym": "203019782",
+        "sb": "694298",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL BAŞAKŞEHİR 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,98362",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,98362",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-basaksehir-7-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,55846"
+      },
+      {
+        "osym": "203020636",
+        "sb": "224200",
+        "n": "10 Nolu",
+        "fullName": "İSTANBUL BAŞAKŞEHİR 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a9",
+    "district": "Beykoz",
+    "side": "Anadolu",
+    "lat": 41.125,
+    "lng": 29.1056,
+    "stations": [
+      {
+        "osym": "203022428",
+        "sb": "726768",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL BEYKOZ 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023611",
+        "sb": "694296",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL BEYKOZ 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a10",
+    "district": "Beylikdüzü",
+    "side": "Avrupa",
+    "lat": 41.0011,
+    "lng": 28.6419,
+    "stations": [
+      {
+        "osym": "203022386",
+        "sb": "188049",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL BEYLİKDÜZÜ 2 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,97196",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,33712",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-beylikduzu-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "90,18085"
+      },
+      {
+        "osym": "203019915",
+        "sb": "335148",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL BEYLİKDÜZÜ 3 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "87,49306",
+        "scorePeriod": "2025/4",
+        "scoreMax": "88,08712",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-beylikduzu-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,49306"
+      },
+      {
+        "osym": "203020790",
+        "sb": "335151",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL BEYLİKDÜZÜ 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,86578",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,65845",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-beylikduzu-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020755",
+        "sb": "896435",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL BEYLİKDÜZÜ 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,16381",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,82699",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-beylikduzu-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,36257"
+      },
+      {
+        "osym": "203020559",
+        "sb": "694326",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL BEYLİKDÜZÜ 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,70512",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,01191",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-beylikduzu-7-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,94991"
+      },
+      {
+        "osym": "203022596",
+        "sb": "694331",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL BEYLİKDÜZÜ 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,65352",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,65641",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-beylikduzu-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,52424"
+      },
+      {
+        "osym": "203022435",
+        "sb": "233508",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL BEYLİKDÜZÜ 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a11",
+    "district": "Beyoğlu",
+    "side": "Avrupa",
+    "lat": 41.0258,
+    "lng": 28.9723,
+    "stations": [
+      {
+        "osym": "203023590",
+        "sb": "10668",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL BEYOĞLU 3 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,81907",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,81907",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-beyoglu-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "89,22552"
+      },
+      {
+        "osym": "203023583",
+        "sb": "726770",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL BEYOĞLU 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "88,17377",
+        "scorePeriod": "2025/4",
+        "scoreMax": "88,17377",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-beyoglu-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,17377"
+      },
+      {
+        "osym": "203020804",
+        "sb": "726771",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL BEYOĞLU 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020797",
+        "sb": "603642",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL BEYOĞLU 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "87,09284",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,59436",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-beyoglu-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,09284"
+      }
+    ]
+  },
+  {
+    "id": "a12",
+    "district": "Beşiktaş",
+    "side": "Avrupa",
+    "lat": 41.043,
+    "lng": 29.0094,
+    "stations": [
+      {
+        "osym": "203020692",
+        "sb": "10662",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL BEŞİKTAŞ 3 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,80542",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,94079",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-besiktas-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,49794"
+      },
+      {
+        "osym": "203020762",
+        "sb": "726767",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL BEŞİKTAŞ 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,77813",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,86793",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-besiktas-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,44450"
+      },
+      {
+        "osym": "203019978",
+        "sb": "224201",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL BEŞİKTAŞ 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a13",
+    "district": "Büyükçekmece",
+    "side": "Avrupa",
+    "lat": 41.0201,
+    "lng": 28.5855,
+    "stations": [
+      {
+        "osym": "203023793",
+        "sb": "726773",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL BÜYÜKÇEKMECE 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,79277",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,96708",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-buyukcekmece-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "92,40019"
+      },
+      {
+        "osym": "203020573",
+        "sb": "603641",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL BÜYÜKÇEKMECE 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,47921",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,47921",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-buyukcekmece-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "90,32399"
+      },
+      {
+        "osym": "203023786",
+        "sb": "694350",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL BÜYÜKÇEKMECE 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,68758",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,82295",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-buyukcekmece-7-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "90,32010"
+      },
+      {
+        "osym": "203020069",
+        "sb": "224202",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL BÜYÜKÇEKMECE 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a14",
+    "district": "Çatalca",
+    "side": "Avrupa",
+    "lat": 41.1433,
+    "lng": 28.4614,
+    "stations": [
+      {
+        "osym": "203022624",
+        "sb": "603645",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL ÇATALCA 3 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020146",
+        "sb": "224203",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL ÇATALCA 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020160",
+        "sb": "233511",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL ÇATALCA 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a15",
+    "district": "Çekmeköy",
+    "side": "Anadolu",
+    "lat": 41.0382,
+    "lng": 29.2003,
+    "stations": [
+      {
+        "osym": "203022505",
+        "sb": "188193",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL ÇEKMEKÖY 2 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,07615",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,23781",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-cekmekoy-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022603",
+        "sb": "694353",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL ÇEKMEKÖY 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a16",
+    "district": "Esenler",
+    "side": "Avrupa",
+    "lat": 41.043,
+    "lng": 28.8756,
+    "stations": [
+      {
+        "osym": "203020615",
+        "sb": "10675",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL ESENLER 4 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,51227",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,51227",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenler-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020622",
+        "sb": "10676",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL ESENLER 5 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,48409",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,48409",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenler-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020671",
+        "sb": "726774",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL ESENLER 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,43438",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,43438",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenler-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023667",
+        "sb": "726775",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL ESENLER 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020013",
+        "sb": "726776",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL ESENLER 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,54834",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,81518",
+        "scoreKont": 7,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenler-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020678",
+        "sb": "726777",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL ESENLER 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,57175",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,13074",
+        "scoreKont": 8,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenler-9-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a17",
+    "district": "Esenyurt",
+    "side": "Avrupa",
+    "lat": 41.0342,
+    "lng": 28.6801,
+    "stations": [
+      {
+        "osym": "203020706",
+        "sb": "188050",
+        "n": "2 Nolu Ahmediye",
+        "fullName": "İSTANBUL ESENYURT 2 NOLU AHMEDİYE ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "87,13667",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,13667",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-2-nolu-ahmediye-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,13667"
+      },
+      {
+        "osym": "203019901",
+        "sb": "335178",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL ESENYURT 3 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "86,58644",
+        "scorePeriod": "2025/4",
+        "scoreMax": "86,72957",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,58644"
+      },
+      {
+        "osym": "203022421",
+        "sb": "335179",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL ESENYURT 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,54157",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,56587",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,70327"
+      },
+      {
+        "osym": "203022330",
+        "sb": "722492",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL ESENYURT 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "87,16197",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,16197",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,16197"
+      },
+      {
+        "osym": "203023499",
+        "sb": "722493",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL ESENYURT 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,75687",
+        "scorePeriod": "2025/4",
+        "scoreMax": "88,20007",
+        "scoreKont": 6,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,75687"
+      },
+      {
+        "osym": "203022323",
+        "sb": "726779",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL ESENYURT 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,57951",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,81807",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,63515"
+      },
+      {
+        "osym": "203020839",
+        "sb": "694355",
+        "n": "11 Nolu",
+        "fullName": "İSTANBUL ESENYURT 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,70716",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,24086",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-11-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,70716"
+      },
+      {
+        "osym": "203019831",
+        "sb": "694361",
+        "n": "12 Nolu",
+        "fullName": "İSTANBUL ESENYURT 12 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "86,77340",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,05389",
+        "scoreKont": 6,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-12-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,77340"
+      },
+      {
+        "osym": "203022337",
+        "sb": "694365",
+        "n": "14 Nolu",
+        "fullName": "İSTANBUL ESENYURT 14 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,97585",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,97585",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-14-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,89612"
+      },
+      {
+        "osym": "203019817",
+        "sb": "79523",
+        "n": "16 Nolu",
+        "fullName": "İSTANBUL ESENYURT 16 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,60969",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,90572",
+        "scoreKont": 7,
+        "scoreUrl": "https://atamarehberi.com/istanbul-esenyurt-16-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203019908",
+        "sb": "233514",
+        "n": "19 Nolu",
+        "fullName": "İSTANBUL ESENYURT 19 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a18",
+    "district": "Eyüpsultan",
+    "side": "Avrupa",
+    "lat": 41.0352,
+    "lng": 28.9228,
+    "stations": [
+      {
+        "osym": "203023723",
+        "sb": "10678",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL EYÜP 2 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "87,47164",
+        "scorePeriod": "2025/4",
+        "scoreMax": "89,49526",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-eyup-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,47164"
+      },
+      {
+        "osym": "203022561",
+        "sb": "10679",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL EYÜP 3 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,06739",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,06739",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-eyup-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020776",
+        "sb": "726780",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL EYÜP 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "86,89024",
+        "scorePeriod": "2025/4",
+        "scoreMax": "86,89024",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-eyup-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,89024"
+      },
+      {
+        "osym": "203020769",
+        "sb": "726781",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL EYÜP 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "88,13871",
+        "scorePeriod": "2025/4",
+        "scoreMax": "88,13871",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-eyup-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,13871"
+      },
+      {
+        "osym": "203022456",
+        "sb": "694367",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL EYÜP 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,12875",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,12875",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-eyup-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,93506"
+      },
+      {
+        "osym": "203023730",
+        "sb": "233515",
+        "n": "10 Nolu",
+        "fullName": "İSTANBUL EYÜP 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a19",
+    "district": "Fatih",
+    "side": "Avrupa",
+    "lat": 41.0186,
+    "lng": 28.9497,
+    "stations": [
+      {
+        "osym": "203022407",
+        "sb": "10682",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL FATİH 2 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,59704",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,92814",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-fatih-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,24574"
+      },
+      {
+        "osym": "203022393",
+        "sb": "10683",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL FATİH 3 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "87,18926",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,62066",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-fatih-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,18926"
+      },
+      {
+        "osym": "203023562",
+        "sb": "10686",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL FATİH 6 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "85,58240",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,68858",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-fatih-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,85817"
+      },
+      {
+        "osym": "203019873",
+        "sb": "335181",
+        "n": "12 Nolu",
+        "fullName": "İSTANBUL FATİH 12 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,64376",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,64376",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-fatih-12-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a20",
+    "district": "Gaziosmanpaşa",
+    "side": "Avrupa",
+    "lat": 41.0642,
+    "lng": 28.9125,
+    "stations": [
+      {
+        "osym": "203022344",
+        "sb": "10688",
+        "n": "2 Nolu Sultançiftliği",
+        "fullName": "İSTANBUL G.O.P. 2 NOLU SULTANÇİFTLİĞİ ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023513",
+        "sb": "10689",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL G.O.P. 3 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,85717",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,41128",
+        "scoreKont": 5,
+        "scoreUrl": "https://atamarehberi.com/istanbul-g-o-p-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,85717"
+      },
+      {
+        "osym": "203019824",
+        "sb": "188179",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL G.O.P. 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "86,76563",
+        "scorePeriod": "2025/4",
+        "scoreMax": "92,49661",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-g-o-p-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,76563"
+      },
+      {
+        "osym": "203023506",
+        "sb": "188180",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL G.O.P. 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "85,53957",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,53957",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-g-o-p-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,74522"
+      },
+      {
+        "osym": "203022302",
+        "sb": "726783",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL G.O.P. 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "86,83964",
+        "scorePeriod": "2025/4",
+        "scoreMax": "88,20007",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-g-o-p-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,83964"
+      },
+      {
+        "osym": "203023478",
+        "sb": "726784",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL G.O.P. 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020881",
+        "sb": "726785",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL G.O.P. 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "85,60581",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,60581",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-g-o-p-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,63027"
+      },
+      {
+        "osym": "203022295",
+        "sb": "79524",
+        "n": "10 Nolu",
+        "fullName": "İSTANBUL G.O.P. 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,65840",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,59520",
+        "scoreKont": 8,
+        "scoreUrl": "https://atamarehberi.com/istanbul-g-o-p-10-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a21",
+    "district": "Güngören",
+    "side": "Avrupa",
+    "lat": 41.0226,
+    "lng": 28.8722,
+    "stations": [
+      {
+        "osym": "203022470",
+        "sb": "10695",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL GÜNGÖREN 4 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,69535",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,69535",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-gungoren-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,91365"
+      },
+      {
+        "osym": "203019957",
+        "sb": "726787",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL GÜNGÖREN 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,61273",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,97316",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-gungoren-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,61273"
+      },
+      {
+        "osym": "203019964",
+        "sb": "726788",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL GÜNGÖREN 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,95747",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,50671",
+        "scoreKont": 5,
+        "scoreUrl": "https://atamarehberi.com/istanbul-gungoren-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,95747"
+      },
+      {
+        "osym": "203023660",
+        "sb": "726789",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL GÜNGÖREN 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,73934",
+        "scorePeriod": "2025/4",
+        "scoreMax": "86,83864",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-gungoren-7-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,73934"
+      }
+    ]
+  },
+  {
+    "id": "a22",
+    "district": "Kadıköy",
+    "side": "Anadolu",
+    "lat": 40.9819,
+    "lng": 29.0576,
+    "stations": [
+      {
+        "osym": "203022288",
+        "sb": "10701",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL KADIKÖY 5 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,61746",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,96320",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-kadikoy-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "89,58680"
+      },
+      {
+        "osym": "203023464",
+        "sb": "10702",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL KADIKÖY 6 NOLU ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,73530",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,55138",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-kadikoy-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,67325"
+      },
+      {
+        "osym": "203020174",
+        "sb": "726790",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL KADIKÖY 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "88,07447",
+        "scorePeriod": "2025/4",
+        "scoreMax": "88,55846",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-kadikoy-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,07447"
+      },
+      {
+        "osym": "203020902",
+        "sb": "205625",
+        "n": "15 Nolu",
+        "fullName": "İSTANBUL KADIKÖY 15 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 10,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022267",
+        "sb": "205626",
+        "n": "16 Nolu",
+        "fullName": "İSTANBUL KADIKÖY 16 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 8,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a23",
+    "district": "Kartal",
+    "side": "Anadolu",
+    "lat": 40.8997,
+    "lng": 29.1936,
+    "stations": [
+      {
+        "osym": "203022316",
+        "sb": "188057",
+        "n": "5 Nolu Soğanlık",
+        "fullName": "İSTANBUL KARTAL 5 NOLU SOĞANLIK ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,76259",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,76259",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-kartal-5-nolu-soganlik-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020825",
+        "sb": "726800",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL KARTAL 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,84825",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,84825",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-kartal-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022351",
+        "sb": "726801",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL KARTAL 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "Uyarı: Google Haritalar’da Orhantepe, Kamp Yolu Cd. No:8 kaydı 'Kalıcı olarak kapalı' görünüyor.",
+        "score": "85,63987",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,73530",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-kartal-9-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,76295"
+      },
+      {
+        "osym": "203023520",
+        "sb": "43800",
+        "n": "12 Nolu",
+        "fullName": "İSTANBUL KARTAL 12 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 8,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022358",
+        "sb": "90039",
+        "n": "13 Nolu",
+        "fullName": "İSTANBUL KARTAL 13 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "89,08527",
+        "scorePeriod": "2025/4",
+        "scoreMax": "89,08527",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-kartal-13-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "89,08527"
+      }
+    ]
+  },
+  {
+    "id": "a24",
+    "district": "Kağıthane",
+    "side": "Avrupa",
+    "lat": 41.0811,
+    "lng": 28.9722,
+    "stations": [
+      {
+        "osym": "203020895",
+        "sb": "10705",
+        "n": "2 Nolu Alibeyköy",
+        "fullName": "İSTANBUL KAĞITHANE 2 NOLU ALİBEYKÖY ACIL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 3,
+        "warn": "Uyarı: Google Haritalar’da Gürsel, Darülaceze Cd. kaydı 'Kalıcı olarak kapalı' görünüyor.",
+        "score": "86,90288",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,91769",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-kagithane-2-nolu-alibeykoy-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,90288"
+      },
+      {
+        "osym": "203019810",
+        "sb": "726795",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL KAĞITHANE 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023492",
+        "sb": "726797",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL KAĞITHANE 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,61358",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,75298",
+        "scoreKont": 5,
+        "scoreUrl": "https://atamarehberi.com/istanbul-kagithane-9-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203019803",
+        "sb": "233518",
+        "n": "11 Nolu",
+        "fullName": "İSTANBUL KAĞITHANE 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a25",
+    "district": "Küçükçekmece",
+    "side": "Avrupa",
+    "lat": 41.0005,
+    "lng": 28.7803,
+    "stations": [
+      {
+        "osym": "203022379",
+        "sb": "10716",
+        "n": "4 Nolu Altınşehir",
+        "fullName": "İSTANBUL K.ÇEKMECE 4 NOLU ALTINŞEHİR ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "88,54381",
+        "scorePeriod": "2025/4",
+        "scoreMax": "88,54381",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-k-cekmece-4-nolu-altinsehir-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,54381"
+      },
+      {
+        "osym": "203022442",
+        "sb": "726804",
+        "n": "10 Nolu",
+        "fullName": "İSTANBUL K.ÇEKMECE 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,64764",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,08492",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-k-cekmece-10-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023625",
+        "sb": "726805",
+        "n": "11 Nolu",
+        "fullName": "İSTANBUL K.ÇEKMECE 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "87,13567",
+        "scorePeriod": "2025/4",
+        "scoreMax": "87,93034",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-k-cekmece-11-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,13567"
+      },
+      {
+        "osym": "203019922",
+        "sb": "726807",
+        "n": "13 Nolu",
+        "fullName": "İSTANBUL K.ÇEKMECE 13 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "86,86105",
+        "scorePeriod": "2025/4",
+        "scoreMax": "86,95648",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-k-cekmece-13-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,86105"
+      },
+      {
+        "osym": "203023548",
+        "sb": "233519",
+        "n": "16 Nolu",
+        "fullName": "İSTANBUL KÜÇÜKÇEKMECE 16 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a26",
+    "district": "Maltepe",
+    "side": "Anadolu",
+    "lat": 40.9357,
+    "lng": 29.1551,
+    "stations": [
+      {
+        "osym": "203020083",
+        "sb": "183432",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL MALTEPE 3 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,39155",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,44026",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-maltepe-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "94,07130"
+      },
+      {
+        "osym": "203023821",
+        "sb": "726809",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL MALTEPE 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,41297",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,10045",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-maltepe-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022610",
+        "sb": "726810",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL MALTEPE 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,45191",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,00603",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-maltepe-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "90,85668"
+      },
+      {
+        "osym": "203022617",
+        "sb": "726811",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL MALTEPE 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "87,32263",
+        "scorePeriod": "2025/5",
+        "scoreMax": "87,32263",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-maltepe-7-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "91,02223"
+      },
+      {
+        "osym": "203023828",
+        "sb": "726812",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL MALTEPE 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,81907",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,09268",
+        "scoreKont": 5,
+        "scoreUrl": "https://atamarehberi.com/istanbul-maltepe-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023835",
+        "sb": "726813",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL MALTEPE 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "Adres: Bağlarbaşı, Sakızağacı Sk. No:14 (Uyarı: Maltepe 9 Nolu ASM ile aynı adres, Kaynak: AtamaRehberi).",
+        "score": "85,60870",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,00115",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-maltepe-9-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020552",
+        "sb": "694400",
+        "n": "10 Nolu",
+        "fullName": "İSTANBUL MALTEPE 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,46656",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,58440",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-maltepe-10-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023800",
+        "sb": "694404",
+        "n": "11 Nolu",
+        "fullName": "İSTANBUL MALTEPE 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,01579",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,80069",
+        "scoreKont": 6,
+        "scoreUrl": "https://atamarehberi.com/istanbul-maltepe-11-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020524",
+        "sb": "86313",
+        "n": "12 Nolu",
+        "fullName": "İSTANBUL MALTEPE 12 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,55322",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,72653",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-maltepe-12-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a27",
+    "district": "Pendik",
+    "side": "Anadolu",
+    "lat": 40.8794,
+    "lng": 29.2581,
+    "stations": [
+      {
+        "osym": "203019789",
+        "sb": "188188",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL PENDİK 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,82295",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,35953",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-pendik-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022281",
+        "sb": "188189",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL PENDİK 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,82395",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,84536",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-pendik-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023527",
+        "sb": "726815",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL PENDİK 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "86,01091",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,50855",
+        "scoreKont": 5,
+        "scoreUrl": "https://atamarehberi.com/istanbul-pendik-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "90,87810"
+      },
+      {
+        "osym": "203023534",
+        "sb": "726816",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL PENDİK 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,67494",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,87082",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-pendik-9-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "90,74761"
+      },
+      {
+        "osym": "203022365",
+        "sb": "726817",
+        "n": "10 Nolu",
+        "fullName": "İSTANBUL PENDİK 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "88,20883",
+        "scorePeriod": "2025/4",
+        "scoreMax": "91,58023",
+        "scoreKont": 9,
+        "scoreUrl": "https://atamarehberi.com/istanbul-pendik-10-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,20883"
+      },
+      {
+        "osym": "203022372",
+        "sb": "726818",
+        "n": "11 Nolu",
+        "fullName": "İSTANBUL PENDİK 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,91349",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,91349",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-pendik-11-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023541",
+        "sb": "726819",
+        "n": "12 Nolu",
+        "fullName": "İSTANBUL PENDİK 12 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203019859",
+        "sb": "726820",
+        "n": "13 Nolu",
+        "fullName": "İSTANBUL PENDİK 13 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,83948",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,62150",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-pendik-13-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203019768",
+        "sb": "43801",
+        "n": "16 Nolu",
+        "fullName": "İSTANBUL PENDİK 16 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,75383",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,26799",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-pendik-16-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "91,99997"
+      },
+      {
+        "osym": "203023569",
+        "sb": "90043",
+        "n": "17 Nolu",
+        "fullName": "İSTANBUL PENDİK 17 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,74118",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,15504",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-pendik-17-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a28",
+    "district": "Sancaktepe",
+    "side": "Anadolu",
+    "lat": 41.0029,
+    "lng": 29.2314,
+    "stations": [
+      {
+        "osym": "203023842",
+        "sb": "335275",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL SANCAKTEPE 3 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "91,66400",
+        "scorePeriod": "2025/4",
+        "scoreMax": "96,57113",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sancaktepe-3-nolu-acil-saglik-hizmetleri-istasyonuu",
+        "score2025_4": "91,66400"
+      },
+      {
+        "osym": "203020517",
+        "sb": "722490",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL SANCAKTEPE 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,90184",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,90184",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sancaktepe-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023779",
+        "sb": "694467",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL SANCAKTEPE 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,74795",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,54550",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sancaktepe-7-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,49421"
+      },
+      {
+        "osym": "203023758",
+        "sb": "40218",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL SANCAKTEPE 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,72165",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,73141",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sancaktepe-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020531",
+        "sb": "40219",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL SANCAKTEPE 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020034",
+        "sb": "90044",
+        "n": "10 Nolu",
+        "fullName": "İSTANBUL SANCAKTEPE 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 7,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020734",
+        "sb": "205631",
+        "n": "11 Nolu",
+        "fullName": "İSTANBUL SANCAKTEPE 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 8,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a29",
+    "district": "Sarıyer",
+    "side": "Avrupa",
+    "lat": 41.1669,
+    "lng": 29.0572,
+    "stations": [
+      {
+        "osym": "203022274",
+        "sb": "10724",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL SARIYER 2 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,74795",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,21440",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sariyer-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,80678"
+      },
+      {
+        "osym": "203020867",
+        "sb": "188053",
+        "n": "4 Nolu Tarabya",
+        "fullName": "İSTANBUL SARIYER 4 NOLU TARABYA ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 5,
+        "warn": "",
+        "score": "85,16465",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,16465",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sariyer-4-nolu-tarabya-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,67529"
+      },
+      {
+        "osym": "203020748",
+        "sb": "726822",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL SARIYER 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,81807",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,94079",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sariyer-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203019950",
+        "sb": "694461",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL SARIYER 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203019943",
+        "sb": "694463",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL SARIYER 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,39743",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,53957",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sariyer-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020720",
+        "sb": "694465",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL SARIYER 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,80154",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,91653",
+        "scoreKont": 7,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sariyer-9-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a30",
+    "district": "Silivri",
+    "side": "Avrupa",
+    "lat": 41.0736,
+    "lng": 28.2464,
+    "stations": [
+      {
+        "osym": "203023814",
+        "sb": "176059",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL SİLİVRİ 2 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "85,64376",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,76059",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-silivri-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,09976"
+      },
+      {
+        "osym": "203020566",
+        "sb": "603650",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL SİLİVRİ 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,69635",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,93979",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-silivri-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020545",
+        "sb": "224204",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL SİLİVRİ 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 6,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020139",
+        "sb": "224205",
+        "n": "10 Nolu",
+        "fullName": "İSTANBUL SİLİVRİ 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 5,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020132",
+        "sb": "233520",
+        "n": "11 Nolu",
+        "fullName": "İSTANBUL SİLİVRİ 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a31",
+    "district": "Şişli",
+    "side": "Avrupa",
+    "lat": 41.0644,
+    "lng": 28.9742,
+    "stations": [
+      {
+        "osym": "203020538",
+        "sb": "188054",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL ŞİŞLİ 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,61846",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,61846",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sisli-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,21456"
+      },
+      {
+        "osym": "203020594",
+        "sb": "726829",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL ŞİŞLİ 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "Adres: Merkez, Darülaceze Cd. No:12/1 (Kaynak: AtamaRehberi — Şişli Belediyesi Sosyal Destek ile aynı adres).",
+        "score": "86,05862",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,05862",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sisli-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "86,88635"
+      },
+      {
+        "osym": "203023765",
+        "sb": "726830",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL ŞİŞLİ 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,50451",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,75671",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sisli-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,10061"
+      },
+      {
+        "osym": "203020727",
+        "sb": "603648",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL ŞİŞLİ 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "91,39915",
+        "scorePeriod": "2025/4",
+        "scoreMax": "91,39915",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sisli-7-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "91,39915"
+      },
+      {
+        "osym": "203022519",
+        "sb": "694505",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL ŞİŞLİ 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,52692",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,60093",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sisli-9-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023604",
+        "sb": "233523",
+        "n": "11 Nolu",
+        "fullName": "İSTANBUL ŞİŞLİ 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a32",
+    "district": "Sultanbeyli",
+    "side": "Anadolu",
+    "lat": 40.9607,
+    "lng": 29.2707,
+    "stations": [
+      {
+        "osym": "203020104",
+        "sb": "10754",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL SULTANBEYLİ 2 NOLU ACİL SAĞLIK HİZMETLERİ ISTASYONU",
+        "c": 3,
+        "warn": "",
+        "score": "85,97585",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,15016",
+        "scoreKont": 4,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sultanbeyli-2-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023772",
+        "sb": "188190",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL SULTANBEYLİ 3 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,47821",
+        "scorePeriod": "2025/5",
+        "scoreMax": "87,79497",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sultanbeyli-3-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023737",
+        "sb": "726824",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL SULTANBEYLİ 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,48409",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,90184",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sultanbeyli-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022568",
+        "sb": "694494",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL SULTANBEYLİ 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,42074",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,60381",
+        "scoreKont": 3,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sultanbeyli-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022540",
+        "sb": "90045",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL SULTANBEYLİ 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023807",
+        "sb": "205630",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL SULTANBEYLİ 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 8,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a33",
+    "district": "Sultangazi",
+    "side": "Avrupa",
+    "lat": 41.1065,
+    "lng": 28.8685,
+    "stations": [
+      {
+        "osym": "203022260",
+        "sb": "188181",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL SULTANGAZİ 2 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020699",
+        "sb": "188183",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL SULTANGAZİ 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 5,
+        "warn": "",
+        "score": "86,47737",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,47737",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sultangazi-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023632",
+        "sb": "335263",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL SULTANGAZİ 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,54734",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,16669",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sultangazi-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022414",
+        "sb": "726827",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL SULTANGAZİ 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "86,32059",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,32059",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-sultangazi-8-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a34",
+    "district": "Tuzla",
+    "side": "Anadolu",
+    "lat": 40.8526,
+    "lng": 29.2989,
+    "stations": [
+      {
+        "osym": "203022547",
+        "sb": "726831",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL TUZLA 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020587",
+        "sb": "883340",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL TUZLA 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a35",
+    "district": "Ümraniye",
+    "side": "Anadolu",
+    "lat": 41.0165,
+    "lng": 29.1248,
+    "stations": [
+      {
+        "osym": "203022400",
+        "sb": "188191",
+        "n": "5 Nolu Acil Sağlık Hizmetlri İstasyonu",
+        "fullName": "İSTANBUL ÜMRANİYE 5 NOLU ACİL SAĞLIK HİZMETLRİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "85,96997",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,96997",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-umraniye-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,09588"
+      },
+      {
+        "osym": "203019894",
+        "sb": "187669",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL ÜMRANİYE 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,33812",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,33812",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-umraniye-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020874",
+        "sb": "726834",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL ÜMRANİYE 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "88,85060",
+        "scorePeriod": "2025/4",
+        "scoreMax": "89,95395",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-umraniye-9-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "88,85060"
+      },
+      {
+        "osym": "203023485",
+        "sb": "726836",
+        "n": "11 Nolu",
+        "fullName": "İSTANBUL ÜMRANİYE 11 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020888",
+        "sb": "694510",
+        "n": "13 Nolu",
+        "fullName": "İSTANBUL ÜMRANİYE 13 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020832",
+        "sb": "90048",
+        "n": "15 Nolu",
+        "fullName": "İSTANBUL ÜMRANİYE 15 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203019880",
+        "sb": "205632",
+        "n": "16 Nolu",
+        "fullName": "İSTANBUL ÜMRANİYE 16 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 10,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a36",
+    "district": "Üsküdar",
+    "side": "Anadolu",
+    "lat": 41.0233,
+    "lng": 29.0156,
+    "stations": [
+      {
+        "osym": "203023674",
+        "sb": "726837",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL ÜSKÜDAR 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "85,83560",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,24170",
+        "scoreKont": 2,
+        "scoreUrl": "https://atamarehberi.com/istanbul-uskudar-7-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023681",
+        "sb": "726838",
+        "n": "8 Nolu",
+        "fullName": "İSTANBUL ÜSKÜDAR 8 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 3,
+        "warn": "Adres: Yavuztürk Mah., Gonca Gül Sok., 26 (Kaynak: Yandex Haritalar — sokak koordinatı bekleniyor).",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020664",
+        "sb": "726839",
+        "n": "9 Nolu",
+        "fullName": "İSTANBUL ÜSKÜDAR 9 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "Adres: Barbaros, Bahar Sk. No:10 (Uyarı: Anadolu İl Ambulans Servisi Başhekimliği / Komuta ile aynı adres, Kaynak: AtamaRehberi).",
+        "score": "85,78401",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,78401",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-uskudar-9-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022526",
+        "sb": "726840",
+        "n": "10 Nolu",
+        "fullName": "İSTANBUL ÜSKÜDAR 10 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020027",
+        "sb": "694511",
+        "n": "12 Nolu",
+        "fullName": "İSTANBUL ÜSKÜDAR 12 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 4,
+        "warn": "FAAL DEĞİL — Sağlık Bakanlığı resmi sayfası",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203022477",
+        "sb": "43807",
+        "n": "14 Nolu",
+        "fullName": "İSTANBUL ÜSKÜDAR 14 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203019971",
+        "sb": "205636",
+        "n": "16 Nolu",
+        "fullName": "İSTANBUL ÜSKÜDAR 16 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 4,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  },
+  {
+    "id": "a37",
+    "district": "Zeytinburnu",
+    "side": "Avrupa",
+    "lat": 40.9944,
+    "lng": 28.9044,
+    "stations": [
+      {
+        "osym": "203023688",
+        "sb": "10740",
+        "n": "2 Nolu",
+        "fullName": "İSTANBUL ZEYTİNBURNU 2 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020657",
+        "sb": "10741",
+        "n": "3 Nolu",
+        "fullName": "İSTANBUL ZEYTİNBURNU 3 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203023695",
+        "sb": "188194",
+        "n": "4 Nolu",
+        "fullName": "İSTANBUL ZEYTİNBURNU 4 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 1,
+        "warn": "",
+        "score": "86,44330",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,44330",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-zeytinburnu-4-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": ""
+      },
+      {
+        "osym": "203020643",
+        "sb": "726842",
+        "n": "5 Nolu",
+        "fullName": "İSTANBUL ZEYTİNBURNU 5 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 5,
+        "warn": "",
+        "score": "86,04986",
+        "scorePeriod": "2025/5",
+        "scoreMax": "86,04986",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-zeytinburnu-5-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "87,27980"
+      },
+      {
+        "osym": "203020041",
+        "sb": "726843",
+        "n": "6 Nolu",
+        "fullName": "İSTANBUL ZEYTİNBURNU 6 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 5,
+        "warn": "",
+        "score": "85,63111",
+        "scorePeriod": "2025/5",
+        "scoreMax": "85,63111",
+        "scoreKont": 1,
+        "scoreUrl": "https://atamarehberi.com/istanbul-zeytinburnu-6-nolu-acil-saglik-hizmetleri-istasyonu",
+        "score2025_4": "89,33359"
+      },
+      {
+        "osym": "203023702",
+        "sb": "694513",
+        "n": "7 Nolu",
+        "fullName": "İSTANBUL ZEYTİNBURNU 7 NOLU ACİL SAĞLIK HİZMETLERİ İSTASYONU",
+        "c": 2,
+        "warn": "",
+        "score": "",
+        "scorePeriod": "",
+        "scoreMax": "",
+        "scoreKont": 0,
+        "scoreUrl": "",
+        "score2025_4": ""
+      }
+    ]
+  }
+];
 
-    // Summary stats
-    document.getElementById('stat-eu-hosp').textContent = hospitals.filter(h => h.side === 'Avrupa').length;
-    document.getElementById('stat-as-hosp').textContent = hospitals.filter(h => h.side === 'Anadolu').length;
-    document.getElementById('stat-vashi').textContent = `${verifiedAshi.length} (${verifiedAshi.reduce((s, v) => s + v.count, 0)} kişi)`;
-    document.getElementById('stat-ashi').textContent = ashiDistricts.reduce((sum, a) => sum + a.stations.reduce((s, st) => s + st.c, 0), 0);
+    // Compute and display summary stats
+    const euStations = verifiedAshi.filter(v => v.side === 'Avrupa').length +
+      ashiDistricts.filter(a => a.side === 'Avrupa').reduce((s, a) => s + a.stations.length, 0);
+    const euPos = verifiedAshi.filter(v => v.side === 'Avrupa').reduce((s, v) => s + v.count, 0) +
+      ashiDistricts.filter(a => a.side === 'Avrupa').reduce((s, a) => s + a.stations.reduce((x, st) => x + st.c, 0), 0);
+    const asStations = verifiedAshi.filter(v => v.side === 'Anadolu').length +
+      ashiDistricts.filter(a => a.side === 'Anadolu').reduce((s, a) => s + a.stations.length, 0);
+    const asPos = verifiedAshi.filter(v => v.side === 'Anadolu').reduce((s, v) => s + v.count, 0) +
+      ashiDistricts.filter(a => a.side === 'Anadolu').reduce((s, a) => s + a.stations.reduce((x, st) => x + st.c, 0), 0);
+
+    document.getElementById('stat-eu').textContent = `${euStations} ist • ${euPos} kişi`;
+    document.getElementById('stat-as').textContent = `${asStations} ist • ${asPos} kişi`;
+    document.getElementById('stat-total').textContent = `${euStations + asStations} ist • ${euPos + asPos} kişi`;
 
     // Map init with keyless ArcGIS MapServer HTTPS tiles
     const baseLayers = {
@@ -619,11 +4012,9 @@
     const markerRefs = {};
 
     const state = {
-      mode: 'hosp', // 'hosp' | 'all' | 'ashi'
       side: 'all',  // 'all' | 'Avrupa' | 'Anadolu'
-      branch: 'all',
       search: '',
-      showLabels: true,
+      showLabels: false,
       basemap: 'street',
       selectedId: null
     };
@@ -637,74 +4028,77 @@
     function getFilteredData() {
       const q = state.search.trim().toLocaleLowerCase('tr');
 
-      let filtHosp = [];
-      if (state.mode === 'hosp' || state.mode === 'all') {
-        if (state.branch !== 'İlk ve Acil Yardım') {
-          filtHosp = hospitals.filter(h => {
-            if (state.side !== 'all' && h.side !== state.side) return false;
-            if (state.branch !== 'all' && !h.positions.some(p => p.branch === state.branch)) return false;
-            if (q) {
-              const hay = `${h.short} ${h.full} ${h.district} ${h.side} ${h.positions.map(p => p.branch).join(' ')}`.toLocaleLowerCase('tr');
-              if (!hay.includes(q)) return false;
-            }
-            return true;
-          });
+      const filtVashi = verifiedAshi.filter(v => {
+        if (state.side !== 'all' && v.side !== state.side) return false;
+        if (q) {
+          const hay = `${v.name} ${v.fullName} ${v.district} ${v.side} ${v.address} ${v.source} ${v.osym} ${v.sb} ${v.score || 'kadro yok'} ${v.scorePeriod || ''} ${v.score2025_4 || ''} 112 ashi`.toLocaleLowerCase('tr');
+          if (!hay.includes(q)) return false;
         }
-      }
+        return true;
+      });
 
-      let filtVashi = [];
-      if (state.mode === 'ashi' || state.mode === 'all' || state.branch === 'İlk ve Acil Yardım') {
-        if (state.branch === 'all' || state.branch === 'İlk ve Acil Yardım') {
-          filtVashi = verifiedAshi.filter(v => {
-            if (state.side !== 'all' && v.side !== state.side) return false;
-            if (q) {
-              const hay = `${v.name} ${v.district} ${v.side} ${v.address} ${v.source} 112 ashi ilk ve acil yardım`.toLocaleLowerCase('tr');
-              if (!hay.includes(q)) return false;
-            }
-            return true;
-          });
-        }
-      }
+      const filtAshi = ashiDistricts.map(a => {
+        if (state.side !== 'all' && a.side !== state.side) return null;
+        if (!q) return a;
+        const dHay = `${a.district} ${a.side} 112 ashi`.toLocaleLowerCase('tr');
+        if (dHay.includes(q)) return a;
+        const matchedStations = a.stations.filter(st =>
+          `${st.n} ${st.fullName} ${st.osym} ${st.sb} ${st.warn} ${st.score || 'kadro yok'} ${st.scorePeriod || ''} ${st.score2025_4 || ''}`.toLocaleLowerCase('tr').includes(q)
+        );
+        if (matchedStations.length === 0) return null;
+        return { ...a, stations: matchedStations };
+      }).filter(Boolean);
 
-      let filtAshi = [];
-      if (state.mode === 'ashi' || state.mode === 'all' || state.branch === 'İlk ve Acil Yardım') {
-        if (state.branch === 'all' || state.branch === 'İlk ve Acil Yardım') {
-          filtAshi = ashiDistricts.filter(a => {
-            if (state.side !== 'all' && a.side !== state.side) return false;
-            if (q) {
-              const hay = `${a.district} ${a.side} 112 ashi ilk ve acil yardım ${a.stations.map(s => s.n).join(' ')}`.toLocaleLowerCase('tr');
-              if (!hay.includes(q)) return false;
-            }
-            return true;
-          });
-        }
-      }
-
-      return { filtHosp, filtVashi, filtAshi };
+      return { filtVashi, filtAshi };
     }
 
-    function buildHospitalPopup(h) {
-      const badgeCls = h.side === 'Avrupa'
-        ? 'bg-blue-50 text-blue-700 border-blue-200'
-        : 'bg-teal-50 text-teal-700 border-teal-200';
-      const rows = h.positions.map(p => `
-        <div class="flex items-center justify-between gap-2 text-xs py-1 border-t border-slate-100">
-          <span class="text-slate-700">${escapeHtml(p.branch)}</span>
-          <span class="font-semibold text-slate-900 shrink-0">${p.count} kişi</span>
-        </div>
-      `).join('');
-      const total = h.positions.reduce((s, p) => s + p.count, 0);
-      return `
-        <div class="min-w-[210px] max-w-[270px]">
-          <div class="flex items-start justify-between gap-2 mb-1">
-            <h3 class="text-sm font-bold text-slate-900 leading-tight">${escapeHtml(h.short)}</h3>
-            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${badgeCls}">${escapeHtml(h.side)}</span>
+    function formatScoreShort(scoreStr) {
+      if (!scoreStr) return '';
+      const num = parseFloat(String(scoreStr).replace(',', '.'));
+      if (Number.isNaN(num)) return String(scoreStr);
+      return num.toFixed(2).replace('.', ',');
+    }
+
+    function renderScorePill(obj) {
+      if (obj.score && obj.scorePeriod) {
+        const isLatest = obj.scorePeriod === '2025/5';
+        const cls = isLatest
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-sky-50 text-sky-700 border-sky-200';
+        return `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 whitespace-nowrap ${cls}" title="KPSS ${escapeHtml(obj.scorePeriod)} taban puan: ${escapeHtml(obj.score)}">${escapeHtml(obj.scorePeriod)}: ${escapeHtml(formatScoreShort(obj.score))}</span>`;
+      }
+      return `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-400 shrink-0 whitespace-nowrap">2025/5–4 yok</span>`;
+    }
+
+    function renderScorePopupBlock(obj) {
+      if (obj.score && obj.scorePeriod) {
+        const isLatest = obj.scorePeriod === '2025/5';
+        const badgeCls = isLatest
+          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          : 'bg-sky-50 text-sky-800 border-sky-200';
+        const extra = (isLatest && obj.score2025_4)
+          ? `<div class="text-[10px] text-slate-500 mt-0.5">2025/4 taban: <strong>${escapeHtml(obj.score2025_4)}</strong></div>`
+          : '';
+        const parts = [];
+        if (obj.scoreMax && obj.scoreMax !== obj.score) parts.push(`Tavan: ${obj.scoreMax}`);
+        if (obj.scoreKont) parts.push(`${obj.scoreKont} kont.`);
+        const metaLine = parts.join(' • ');
+        const srcLink = obj.scoreUrl
+          ? `<a href="${escapeHtml(obj.scoreUrl)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-700">ÖSYM KPSS-${escapeHtml(obj.scorePeriod)} (AtamaRehberi)</a>`
+          : `ÖSYM KPSS-${escapeHtml(obj.scorePeriod)} (AtamaRehberi)`;
+        return `
+          <div class="mt-1.5 rounded-lg border px-2 py-1.5 ${badgeCls}">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-semibold">
+              <span>KPSS ${escapeHtml(obj.scorePeriod)} Taban</span>
+              <span>${escapeHtml(obj.score)}</span>
+            </div>
+            ${metaLine ? `<div class="text-[10px] opacity-85 mt-0.5">${escapeHtml(metaLine)}</div>` : ''}
+            ${extra}
+            <div class="text-[10px] opacity-80 mt-0.5">Kaynak: ${srcLink}</div>
           </div>
-          <p class="text-[11px] text-slate-500 mb-1.5 leading-snug">${escapeHtml(h.full)}</p>
-          <div class="text-[11px] font-medium text-slate-600 mb-1">İlçe: ${escapeHtml(h.district)} • Toplam: <strong>${total} kişi</strong></div>
-          <div class="mt-1">${rows}</div>
-        </div>
-      `;
+        `;
+      }
+      return `<div class="mt-1 text-[10px] text-slate-400">KPSS 2025/5 ve 2025/4 alımlarında kadro açılmadı.</div>`;
     }
 
     function buildVerifiedAshiPopup(v) {
@@ -714,14 +4108,16 @@
         : 'bg-rose-50 text-rose-700 border-rose-200';
       const badgeText = isConflict ? 'Uyarı / Çakışmalı' : 'Doğrulandı';
       return `
-        <div class="min-w-[215px] max-w-[275px]">
+        <div class="min-w-[225px] max-w-[290px]">
           <div class="flex items-start justify-between gap-2 mb-1">
             <h3 class="text-sm font-bold text-slate-900 leading-tight">${escapeHtml(v.name)} ASHİ</h3>
             <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${badgeCls}">${badgeText}</span>
           </div>
           <div class="text-[11px] text-slate-600 mb-1">${escapeHtml(v.district)} • ${escapeHtml(v.side)} • <strong>${v.count} kişi</strong></div>
+          <div class="text-[10px] text-slate-500 mb-1.5">ÖSYM: <code>${escapeHtml(v.osym)}</code> • Kurum: <code>${escapeHtml(v.sb)}</code></div>
           <p class="text-[11px] text-slate-700 bg-slate-50 border border-slate-100 rounded-lg p-2 leading-snug mb-1.5">${escapeHtml(v.address)}</p>
-          <div class="text-[10px] text-slate-500 leading-snug"><strong>Kaynak:</strong> ${escapeHtml(v.source)}</div>
+          ${renderScorePopupBlock(v)}
+          <div class="text-[10px] text-slate-500 leading-snug mt-1.5"><strong>Kaynak:</strong> ${escapeHtml(v.source)}</div>
           <div class="text-[10px] ${isConflict ? 'text-orange-700 font-medium' : 'text-slate-500'} mt-1 leading-snug">${escapeHtml(v.note)}</div>
         </div>
       `;
@@ -730,20 +4126,27 @@
     function buildAshiPopup(a) {
       const total = a.stations.reduce((s, st) => s + st.c, 0);
       const list = a.stations.map(st => `
-        <div class="flex items-center justify-between gap-2 text-xs py-1 border-t border-slate-100">
-          <span class="text-slate-700">${escapeHtml(st.n)} ASHİ</span>
-          <span class="font-semibold text-amber-700 shrink-0">${st.c} kişi</span>
+        <div class="py-1.5 border-t border-slate-100">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0 flex items-center gap-1.5 flex-wrap">
+              <span class="text-slate-800 font-medium leading-tight">${escapeHtml(st.n)} ASHİ</span>
+              ${renderScorePill(st)}
+            </div>
+            <span class="font-semibold text-amber-700 shrink-0">${st.c} kişi</span>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-0.5">ÖSYM: ${escapeHtml(st.osym)} • Kurum: ${escapeHtml(st.sb)}${st.score ? ` • Taban: ${escapeHtml(st.score)}${st.scorePeriod === '2025/5' && st.score2025_4 ? ` (2025/4: ${escapeHtml(st.score2025_4)})` : ''}` : ''}</div>
+          ${st.warn ? `<div class="text-[10px] text-orange-700 font-medium mt-0.5">${escapeHtml(st.warn)}</div>` : ''}
         </div>
       `).join('');
       return `
-        <div class="min-w-[200px] max-w-[260px]">
+        <div class="min-w-[235px] max-w-[300px]">
           <div class="flex items-start justify-between gap-2 mb-1">
-            <h3 class="text-sm font-bold text-slate-900 leading-tight">${escapeHtml(a.district)} (112)</h3>
+            <h3 class="text-sm font-bold text-slate-900 leading-tight">${escapeHtml(a.district)} ASHİ</h3>
             <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border bg-amber-50 text-amber-800 border-amber-200 shrink-0">${escapeHtml(a.side)}</span>
           </div>
           <div class="text-[11px] text-slate-500 mb-1.5">${a.stations.length} istasyon • Toplam: <strong>${total} kişi</strong></div>
-          <div>${list}</div>
-          <p class="text-[10px] text-slate-400 mt-1.5">Konum ilçe merkezini temsil eder.</p>
+          <div class="popup-scroll">${list}</div>
+          <p class="text-[10px] text-slate-400 mt-1.5 pt-1 border-t border-slate-100">Kaynak: KPSS 2026-3 SB Tablo 2 • Taban puan: ÖSYM KPSS-2025/5 &amp; 2025/4 (AtamaRehberi) • Konum ilçe merkezini temsil eder.</p>
         </div>
       `;
     }
@@ -752,78 +4155,19 @@
       markerLayer.clearLayers();
       Object.keys(markerRefs).forEach(k => delete markerRefs[k]);
 
-      const { filtHosp, filtVashi, filtAshi } = getFilteredData();
+      const { filtVashi, filtAshi } = getFilteredData();
       const bounds = [];
 
-      // Hospital markers
-      filtHosp.forEach(h => {
-        const total = h.positions.reduce((s, p) => s + p.count, 0);
-        const color = h.side === 'Avrupa' ? '#2563eb' : '#0d9488';
-        const marker = L.circleMarker([h.lat, h.lng], {
-          radius: Math.min(11, 7 + total * 0.7),
-          fillColor: color,
-          color: '#ffffff',
-          weight: 2.2,
-          opacity: 1,
-          fillOpacity: 0.95
-        }).bindPopup(buildHospitalPopup(h));
-
-        marker.bindTooltip(escapeHtml(h.short), {
-          permanent: true,
-          direction: h.dir || 'top',
-          offset: h.offset || [0, -10],
-          className: `hosp-label ${h.side.toLocaleLowerCase('tr') === 'avrupa' ? 'avrupa' : 'anadolu'}`
-        });
-
-        marker.on('click', () => {
-          state.selectedId = h.id;
-          highlightSidebarItem(h.id);
-        });
-
-        marker.addTo(markerLayer);
-        markerRefs[h.id] = marker;
-        bounds.push([h.lat, h.lng]);
-      });
-
-      // Individually pinpointed ASHİ markers
-      filtVashi.forEach(v => {
-        const isConflict = v.status === 'conflict';
-        const marker = L.circleMarker([v.lat, v.lng], {
-          radius: Math.min(11, 6.5 + v.count * 0.8),
-          fillColor: isConflict ? '#ea580c' : '#e11d48',
-          color: '#ffffff',
-          weight: 2,
-          opacity: 1,
-          fillOpacity: 0.94
-        }).bindPopup(buildVerifiedAshiPopup(v));
-
-        marker.bindTooltip(`${escapeHtml(v.name)} (${v.count})`, {
-          permanent: true,
-          direction: 'top',
-          offset: [0, -8],
-          className: `vashi-label ${isConflict ? 'conflict' : ''}`
-        });
-
-        marker.on('click', () => {
-          state.selectedId = v.id;
-          highlightSidebarItem(v.id);
-        });
-
-        marker.addTo(markerLayer);
-        markerRefs[v.id] = marker;
-        bounds.push([v.lat, v.lng]);
-      });
-
-      // ASHİ district markers
+      // District-grouped ASHİ markers (drawn underneath verified pins for clarity)
       filtAshi.forEach(a => {
         const total = a.stations.reduce((s, st) => s + st.c, 0);
         const marker = L.circleMarker([a.lat, a.lng], {
-          radius: Math.min(14, 6 + Math.sqrt(total) * 2),
+          radius: Math.min(18, 7 + Math.sqrt(total) * 2.1),
           fillColor: '#f59e0b',
           color: '#ffffff',
-          weight: 1.8,
+          weight: 2,
           opacity: 1,
-          fillOpacity: 0.85
+          fillOpacity: 0.84
         }).bindPopup(buildAshiPopup(a));
 
         marker.bindTooltip(`${escapeHtml(a.district)} (${total})`, {
@@ -843,60 +4187,50 @@
         bounds.push([a.lat, a.lng]);
       });
 
-      // Render sidebar list
+      // Individually pinpointed ASHİ markers
+      filtVashi.forEach(v => {
+        const isConflict = v.status === 'conflict';
+        const marker = L.circleMarker([v.lat, v.lng], {
+          radius: Math.min(11, 6.5 + v.count * 0.8),
+          fillColor: isConflict ? '#ea580c' : '#e11d48',
+          color: '#ffffff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.95
+        }).bindPopup(buildVerifiedAshiPopup(v));
+
+        marker.bindTooltip(`${escapeHtml(v.name)} (${v.count})`, {
+          permanent: true,
+          direction: 'top',
+          offset: [0, -8],
+          className: `vashi-label ${isConflict ? 'conflict' : ''}`
+        });
+
+        marker.on('click', () => {
+          state.selectedId = v.id;
+          highlightSidebarItem(v.id);
+        });
+
+        marker.addTo(markerLayer);
+        markerRefs[v.id] = marker;
+        bounds.push([v.lat, v.lng]);
+      });
+
+      // Sidebar summary & unified ASHİ list
       const listEl = document.getElementById('sidebar-list');
-      const totalItems = filtHosp.length + filtVashi.length + filtAshi.length;
+      const totalStations = filtVashi.length + filtAshi.reduce((s, a) => s + a.stations.length, 0);
       const totalQuota =
-        filtHosp.reduce((s, h) => s + h.positions.reduce((x, p) => x + p.count, 0), 0) +
         filtVashi.reduce((s, v) => s + v.count, 0) +
         filtAshi.reduce((s, a) => s + a.stations.reduce((x, st) => x + st.c, 0), 0);
 
-      document.getElementById('result-count').textContent = `${totalItems} nokta gösteriliyor`;
+      document.getElementById('result-count').textContent = `${totalStations} istasyon gösteriliyor`;
       document.getElementById('quota-count').textContent = `${totalQuota} kontenjan`;
 
-      if (totalItems === 0) {
-        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Filtreye uygun görevlendirme yeri bulunamadı.</div>`;
+      if (totalStations === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Aramanıza uygun ASHİ istasyonu bulunamadı.</div>`;
       } else {
-        const hospHtml = filtHosp.map(h => {
-          const total = h.positions.reduce((s, p) => s + p.count, 0);
-          const dotCls = h.side === 'Avrupa' ? 'bg-blue-600' : 'bg-teal-600';
-          const branchText = h.positions.map(p => `${p.branch} (${p.count})`).join(', ');
-          const active = state.selectedId === h.id ? 'bg-blue-50/70' : '';
-          return `
-            <button type="button" data-id="${h.id}" data-lat="${h.lat}" data-lng="${h.lng}" data-zoom="14" class="list-item w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition flex items-start gap-2.5 ${active}">
-              <span class="w-2.5 h-2.5 rounded-full ${dotCls} mt-1.5 shrink-0"></span>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(h.short)}</span>
-                  <span class="text-[10px] font-semibold text-slate-500 shrink-0">${total} kişi</span>
-                </div>
-                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(h.district)} • ${escapeHtml(h.side)}</div>
-                <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(branchText)}</div>
-              </div>
-            </button>
-          `;
-        }).join('');
-
-        const ashiHtml = filtAshi.map(a => {
-          const total = a.stations.reduce((s, st) => s + st.c, 0);
-          const stText = a.stations.map(st => st.n).join(', ');
-          const active = state.selectedId === a.id ? 'bg-amber-50/70' : '';
-          return `
-            <button type="button" data-id="${a.id}" data-lat="${a.lat}" data-lng="${a.lng}" data-zoom="12" class="list-item w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition flex items-start gap-2.5 ${active}">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(a.district)} (112)</span>
-                  <span class="text-[10px] font-semibold text-amber-700 shrink-0">${total} kişi</span>
-                </div>
-                <div class="text-[11px] text-slate-500 truncate">${a.stations.length} istasyon • ${escapeHtml(a.side)}</div>
-                <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(stText)}</div>
-              </div>
-            </button>
-          `;
-        }).join('');
-
-        const vashiHtml = filtVashi.map(v => {
+        // Combine into a single unified ASHİ list sorted by district name (no split tabs)
+        const vashiHtml = [...filtVashi].sort((a, b) => a.district.localeCompare(b.district, 'tr') || a.name.localeCompare(b.name, 'tr')).map(v => {
           const isConflict = v.status === 'conflict';
           const dotCls = isConflict ? 'bg-orange-500' : 'bg-rose-600';
           const countCls = isConflict ? 'text-orange-700' : 'text-rose-700';
@@ -905,8 +4239,11 @@
             <button type="button" data-id="${v.id}" data-lat="${v.lat}" data-lng="${v.lng}" data-zoom="14" class="list-item w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition flex items-start gap-2.5 ${active}">
               <span class="w-2.5 h-2.5 rounded-full ${dotCls} mt-1.5 shrink-0"></span>
               <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(v.name)} ASHİ</span>
+                <div class="flex items-center justify-between gap-1.5">
+                  <div class="min-w-0 flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(v.name)} ASHİ</span>
+                    ${renderScorePill(v)}
+                  </div>
                   <span class="text-[10px] font-semibold ${countCls} shrink-0">${v.count} kişi</span>
                 </div>
                 <div class="text-[11px] text-slate-500 truncate">${escapeHtml(v.district)} • Kaynak: ${escapeHtml(v.source)}</div>
@@ -916,7 +4253,30 @@
           `;
         }).join('');
 
-        listEl.innerHTML = hospHtml + vashiHtml + ashiHtml;
+        const ashiHtml = filtAshi.map(a => {
+          const total = a.stations.reduce((s, st) => s + st.c, 0);
+          const hasWarn = a.stations.some(st => st.warn);
+          const stText = a.stations.map(st => {
+            const sc = st.score && st.scorePeriod ? ` [${st.scorePeriod}: ${formatScoreShort(st.score)}]` : ' [yok]';
+            return `${st.n}${st.warn ? ' (!)' : ''}${sc}`;
+          }).join(', ');
+          const active = state.selectedId === a.id ? 'bg-amber-50/70' : '';
+          return `
+            <button type="button" data-id="${a.id}" data-lat="${a.lat}" data-lng="${a.lng}" data-zoom="12" class="list-item w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition flex items-start gap-2.5 ${active}">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(a.district)} ASHİ</span>
+                  <span class="text-[10px] font-semibold text-amber-700 shrink-0">${total} kişi</span>
+                </div>
+                <div class="text-[11px] text-slate-500 truncate">${a.stations.length} istasyon • ${escapeHtml(a.side)} • Kaynak: KPSS Tablo 2</div>
+                <div class="text-[10px] ${hasWarn ? 'text-orange-700' : 'text-slate-400'} truncate mt-0.5">${escapeHtml(stText)}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        listEl.innerHTML = vashiHtml + ashiHtml;
         listEl.querySelectorAll('.list-item').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.id;
@@ -934,14 +4294,13 @@
       }
 
       if (shouldFit && bounds.length > 0) {
-        map.fitBounds(bounds, { paddingTopLeft: [76, 48], paddingBottomRight: [48, 48], maxZoom: 13 });
+        map.fitBounds(bounds, { paddingTopLeft: [64, 48], paddingBottomRight: [48, 48], maxZoom: 13 });
       }
     }
 
     function highlightSidebarItem(id) {
       document.querySelectorAll('.list-item').forEach(el => {
-        el.classList.toggle('bg-blue-50/70', el.dataset.id === id && id.startsWith('h'));
-        el.classList.toggle('bg-rose-50/70', el.dataset.id === id && id.startsWith('v'));
+        el.classList.toggle('bg-rose-50/70', el.dataset.id === id && id.startsWith('v_'));
         el.classList.toggle('bg-amber-50/70', el.dataset.id === id && id.startsWith('a'));
       });
     }
@@ -954,27 +4313,6 @@
       activeEl.classList.add(...activeClasses);
       activeEl.classList.remove('text-slate-600');
     }
-
-    // Mode buttons
-    document.getElementById('mode-hosp').addEventListener('click', e => {
-      state.mode = 'hosp';
-      if (state.branch === 'İlk ve Acil Yardım') {
-        state.branch = 'all';
-        document.getElementById('branch-filter').value = 'all';
-      }
-      setActiveGroup('.mode-btn', e.currentTarget, ['bg-white', 'text-slate-900', 'shadow-sm']);
-      render(true);
-    });
-    document.getElementById('mode-all').addEventListener('click', e => {
-      state.mode = 'all';
-      setActiveGroup('.mode-btn', e.currentTarget, ['bg-white', 'text-slate-900', 'shadow-sm']);
-      render(true);
-    });
-    document.getElementById('mode-ashi').addEventListener('click', e => {
-      state.mode = 'ashi';
-      setActiveGroup('.mode-btn', e.currentTarget, ['bg-white', 'text-slate-900', 'shadow-sm']);
-      render(true);
-    });
 
     // Side buttons
     document.getElementById('side-all').addEventListener('click', e => {
@@ -990,16 +4328,6 @@
     document.getElementById('side-anadolu').addEventListener('click', e => {
       state.side = 'Anadolu';
       setActiveGroup('.side-btn', e.currentTarget, ['bg-white', 'text-slate-900', 'shadow-sm']);
-      render(true);
-    });
-
-    // Branch select
-    document.getElementById('branch-filter').addEventListener('change', e => {
-      state.branch = e.target.value;
-      if (state.branch === 'İlk ve Acil Yardım' && state.mode === 'hosp') {
-        state.mode = 'ashi';
-        setActiveGroup('.mode-btn', document.getElementById('mode-ashi'), ['bg-white', 'text-slate-900', 'shadow-sm']);
-      }
       render(true);
     });
 
